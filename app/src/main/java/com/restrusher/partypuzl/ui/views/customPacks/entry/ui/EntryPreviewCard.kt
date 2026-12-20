@@ -111,6 +111,8 @@ internal fun EntryPreviewCard(state: CreateCustomEntryState, modifier: Modifier 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     PreviewOption(state.optionA, stringResource(R.string.custom_entry_option_a))
                     PreviewOption(state.optionB, stringResource(R.string.custom_entry_option_b))
+                    state.optionC.takeIf(String::isNotBlank)?.let { PreviewOption(it, it) }
+                    state.optionD.takeIf(String::isNotBlank)?.let { PreviewOption(it, it) }
                 }
             }
 

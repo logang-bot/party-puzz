@@ -426,134 +426,6 @@
     </integer-array>
 
     <!-- Trivia — pregunta, sus dos opciones y la respuesta correcta -->
-    <string-array name="quiz_questions">
-        <item>¿Cuántos planetas hay en el sistema solar?</item>
-        <item>¿Cuál es la capital de Francia?</item>
-        <item>¿Cuál es el océano más grande de la Tierra?</item>
-        <item>¿Cuántos lados tiene un hexágono?</item>
-        <item>¿Qué gas absorben las plantas del aire?</item>
-        <item>¿Qué planeta está más cerca del Sol?</item>
-        <item>¿Cuántas patas tiene una araña?</item>
-        <item>¿Cuál es la sustancia natural más dura?</item>
-        <item>¿Cuántos continentes hay en la Tierra?</item>
-        <item>¿Qué color obtienes al mezclar azul y amarillo?</item>
-        <item>¿En qué país se construyó la Torre Eiffel?</item>
-        <item>¿Cuántas horas hay en dos días?</item>
-        <item>¿Cuál es el animal terrestre más rápido?</item>
-        <item>¿Cuál es el planeta más pequeño del sistema solar?</item>
-        <item>¿Cuántas cuerdas tiene una guitarra estándar?</item>
-        <item>¿Cuál es la capital de Japón?</item>
-        <item>¿Cuántos huesos tiene el cuerpo humano adulto?</item>
-        <item>¿Cuál es el símbolo químico del agua?</item>
-        <item>¿Cuál es el país más grande del mundo por extensión?</item>
-        <item>¿Cuál es el planeta más grande del sistema solar?</item>
-        <item>¿Cuántas teclas tiene un piano estándar?</item>
-        <item>¿Cuál es la capital de Australia?</item>
-        <item>¿Cuántos colores tiene el arcoíris?</item>
-        <item>¿En qué deporte se usa un volante?</item>
-        <item>¿Cuál es el océano más pequeño de la Tierra?</item>
-        <item>¿Cuánto es la raíz cuadrada de 144?</item>
-        <item>¿Quién pintó la Mona Lisa?</item>
-        <item>¿Cuántos días tiene un año bisiesto?</item>
-        <item>¿Cuál es el río más largo del mundo?</item>
-        <item>¿Qué planeta es famoso por sus anillos?</item>
-    </string-array>
-    <string-array name="quiz_options_a">
-        <item>8</item>
-        <item>Londres</item>
-        <item>Atlántico</item>
-        <item>5</item>
-        <item>Oxígeno</item>
-        <item>Venus</item>
-        <item>6</item>
-        <item>Diamante</item>
-        <item>7</item>
-        <item>Verde</item>
-        <item>Italia</item>
-        <item>36</item>
-        <item>León</item>
-        <item>Mercurio</item>
-        <item>6</item>
-        <item>Tokio</item>
-        <item>206</item>
-        <item>H2O</item>
-        <item>Rusia</item>
-        <item>Saturno</item>
-        <item>80</item>
-        <item>Sídney</item>
-        <item>6</item>
-        <item>Bádminton</item>
-        <item>Ártico</item>
-        <item>12</item>
-        <item>Miguel Ángel</item>
-        <item>365</item>
-        <item>Amazonas</item>
-        <item>Saturno</item>
-    </string-array>
-    <string-array name="quiz_options_b">
-        <item>9</item>
-        <item>París</item>
-        <item>Pacífico</item>
-        <item>6</item>
-        <item>Dióxido de carbono</item>
-        <item>Mercurio</item>
-        <item>8</item>
-        <item>Oro</item>
-        <item>6</item>
-        <item>Morado</item>
-        <item>Francia</item>
-        <item>48</item>
-        <item>Guepardo</item>
-        <item>Marte</item>
-        <item>7</item>
-        <item>Pekín</item>
-        <item>212</item>
-        <item>HO2</item>
-        <item>Canadá</item>
-        <item>Júpiter</item>
-        <item>88</item>
-        <item>Canberra</item>
-        <item>7</item>
-        <item>Squash</item>
-        <item>Índico</item>
-        <item>14</item>
-        <item>Leonardo da Vinci</item>
-        <item>366</item>
-        <item>Nilo</item>
-        <item>Marte</item>
-    </string-array>
-    <string-array name="quiz_correct_options">
-        <item>A</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>A</item>
-    </string-array>
 
     <!-- Game screen UI -->
     <string name="active_dares_title">Retos activos</string>
@@ -861,7 +733,7 @@
     <string name="custom_entry_type_sticky">Reto persistente</string>
     <string name="custom_entry_type_sticky_hint">Corre con temporizador — acompaña al jugador hasta que termina.</string>
     <string name="custom_entry_type_trivia">Pregunta de trivia</string>
-    <string name="custom_entry_type_trivia_hint">Dos opciones, una es la correcta.</string>
+    <string name="custom_entry_type_trivia_hint">De dos a cuatro opciones, una es la correcta.</string>
     <string name="custom_entry_step_kind">¿Verdad o reto?</string>
     <string name="custom_entry_step_kind_sub">Los jugadores ven esta etiqueta antes de comprometerse.</string>
     <string name="custom_entry_step_truth">Escribe la pregunta</string>
@@ -876,9 +748,11 @@
     <string name="custom_entry_step_trivia">Escribe la pregunta</string>
     <string name="custom_entry_trivia_hint">p. ej. ¿Qué país bebe más vino por habitante?</string>
     <string name="custom_entry_step_options">Dos opciones</string>
-    <string name="custom_entry_step_options_sub">Solo dos respuestas por pregunta — toca un círculo para marcar la correcta.</string>
+    <string name="custom_entry_step_options_sub">Dos respuestas son obligatorias y dos más opcionales — toca un círculo para marcar la correcta.</string>
     <string name="custom_entry_option_a">Opción A</string>
     <string name="custom_entry_option_b">Opción B</string>
+    <string name="custom_entry_option_c">Opción C (opcional)</string>
+    <string name="custom_entry_option_d">Opción D (opcional)</string>
     <string name="custom_entry_step_preview">Cómo se jugará</string>
     <string name="custom_entry_preview_placeholder">Tu entrada aparecerá aquí, en la tarjeta que lee la sala.</string>
     <string name="custom_entry_preview_quoted">«%1$s»</string>
@@ -896,6 +770,9 @@
     <string name="pack_world_geography">Geografía mundial</string>
     <string name="pack_space_science">Espacio y ciencia</string>
     <string name="pack_mixed_bag">Cajón de sastre</string>
+    <string name="pack_history">Historia</string>
+    <string name="pack_arts_culture">Arte y cultura</string>
+    <string name="pack_sports_pop">Deportes y cultura pop</string>
     <string name="pack_mini_games">Minijuegos</string>
     <string name="pack_movie_night">Noche de Cine</string>
     <string name="pack_spicy">Picante</string>

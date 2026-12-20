@@ -74,6 +74,12 @@ Step-by-step procedures (editing, adding a pack or language, rebuilding the repo
   their cache when they see an unknown version. For an incompatible change, publish to a new path
   (`v2/packs.json`) and leave `v1` in place for older installs.
 
+Four-option trivia did **not** need a format change. `optionC` and `optionD` are optional fields,
+and older apps ignore fields they don't know. The one thing an older app rejects is a `correct` of
+`"C"` or `"D"`, so the content keeps the right answer in A or B and uses C and D for wrong answers
+only. Older apps then still play every question with its first two options; current apps show all
+four, shuffled.
+
 ## Migration notes
 
 - Premium prompts used to be `R.array.movie_quiz_*`, `spicy_sticky_dares_*` and `nsfw_*` in both
@@ -81,6 +87,9 @@ Step-by-step procedures (editing, adding a pack or language, rebuilding the repo
   `NSFW_TRUTHS`/`NSFW_DARES`. All of that was removed. `QuestionCatalog.MAPPING_VERSION` 3 rebuilds
   the `questions` table without the premium rows. The table is only read after the seeder runs, so
   old rows naming the removed enum values are never loaded.
+- `contentVersion` 2 gave every Movie Night question four options and added 16 questions (40 in
+  all). It is the first content that needs the four-option app to show C and D; older apps keep
+  playing it as two-option questions.
 - `partypuzl-packs/tools/export_from_strings.py` produced the first `packs.json` from those arrays.
   The app checkout before the removal is the source if it ever needs re-running.
 

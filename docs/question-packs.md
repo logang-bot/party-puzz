@@ -55,14 +55,17 @@ As a backstop, `QuestionPackSeeder` drops any index that no longer resolves and 
 ### Where the prompts live
 
 Official prompts live in a banner-marked **Official pack content** section of both `strings.xml`
-files, grouped by deck with **every parallel array of a deck kept adjacent**. Premium prompts are
-not in the app at all; they are downloaded (see [Premium](#premium) below).
+files, grouped by deck with **every parallel array of a deck kept adjacent**. The quiz deck is the
+exception: its six arrays live together in their own `strings_quiz.xml` (one per language). Premium
+prompts are not in the app at all; they are downloaded (see [Premium](#premium) below).
 
 ```
 Official pack content
   Truth or Dare        truth_texts, dare_texts
   Sticky dares         sticky_dares, _present_continuous, _duration_labels, _duration_seconds
-  Quiz    quiz_questions, quiz_options_a, quiz_options_b, quiz_correct_options
+
+strings_quiz.xml
+  Quiz                 quiz_questions, quiz_options_a … quiz_options_d, quiz_correct_options
 ```
 
 Adjacency is the point, not tidiness. The sticky-dare text used to sit 136 lines from the three
@@ -77,7 +80,7 @@ array is what breaks pack membership.
 
 ## The packs
 
-14 built-in packs — 11 official + 3 premium — plus however many the user writes themselves. Official packs are the original flat decks split by theme, so a group can pick the *kind* of night they want.
+17 built-in packs — 14 official + 3 premium — plus however many the user writes themselves. Official packs are the original flat decks split by theme, so a group can pick the *kind* of night they want.
 
 The three values of `PackTier` are what the setup screen groups by: `OFFICIAL` (free, on by default), `PREMIUM` (needs unlocking) and `CUSTOM` (authored, always unlocked).
 
@@ -100,13 +103,24 @@ Every Truth-or-Dare pack deliberately holds **both** halves — see the empty-po
 | **Verbal Tics** | 7 | speech patterns and word rules |
 | **Body & Persona** | 8 | gestures, posture, character |
 
-### Quiz — `quiz_questions` (30)
+### Quiz — `quiz_questions` (150)
 
-| Pack | Count |
-|---|---|
-| **World Geography** | 9 |
-| **Space & Science** | 12 |
-| **Mixed Bag** — math, art, music, sports | 9 |
+Every question has four options. Indices 0–29 are the original, easier questions; 30–149 are
+general culture pitched harder, but never needing specialist knowledge.
+
+| Pack | Count | Indices |
+|---|---|---|
+| **World Geography** | 19 | 9 originals + 30–39 |
+| **Space & Science** | 22 | 12 originals + 40–49 |
+| **Mixed Bag** — math, language, nature, everyday | 19 | 9 originals + 50–59 |
+| **History** | 30 | 60–89 |
+| **Arts & Culture** — painting, literature, music, myth | 30 | 90–119 |
+| **Sports & Pop Culture** | 30 | 120–149 |
+
+Avoid questions whose answer is disputed or depends on where the player went to school, especially
+in Spanish: the number of continents (Latin America often teaches 5 or 6), the longest river in the
+world (Nile vs. Amazon). Avoid answers that will change soon, such as records likely to be broken
+or "most World Cups".
 
 ### Mini-games
 
@@ -116,7 +130,7 @@ Every Truth-or-Dare pack deliberately holds **both** halves — see the empty-po
 
 | Pack | Category | Content (pack bank `v1/packs.json`) |
 |---|---|---|
-| **Movie Night** | Quiz | `premium_movie_night.trivia` (24) |
+| **Movie Night** | Quiz | `premium_movie_night.trivia` (40, four options each) |
 | **Spicy** | Sticky Dare | `premium_spicy.sticky` (20) |
 | **NSFW Confessions** | Truth or Dare | `premium_nsfw.truths` + `.dares` (20 + 20) |
 
@@ -205,7 +219,8 @@ Because both passes feed one set of pools, the game screen never learns that cus
 `GameScreenViewModel` calls it once in `init` — packs cannot be toggled mid-game — and stores the result in `packContent`. Two things follow:
 
 - **Prompt draws** — `buildChallengeContent()` reads from `packContent`. Two enabled Icebreakers-and-Confessions packs become one pooled truth list; the game doesn't know which pack a prompt came from.
-- **Trivia options are swapped at deal time.** `TriviaPrompt.toQuestion()` flips the pair on a coin toss, so the stored `correctOption` never decides which button the answer sits under. Without it the key is learnable: Movie Night shipped `A` correct 67% of the time, and always tapping the left button won two thirds of the paid pack. The swap covers official, premium and custom trivia alike, so **an authored key no longer has to be balanced to be fair** — though `movie_quiz_correct_options` is still kept near 12/12 with no run past three, because a lopsided stored key is a smell. It has to happen when the deal is built, not while rendering; the result is held in state, and re-rolling on recomposition would move the buttons under the player's thumb.
+- **Trivia options are shuffled at deal time.** `TriviaPrompt.toQuizQuestion()` (`TriviaShuffle.kt`) shuffles all the options, so the stored key never decides which tile the answer sits under. Without it the key is learnable: Movie Night once shipped `A` correct 67% of the time, and always tapping the left button won two thirds of the paid pack. The shuffle covers official, premium and custom trivia alike, so **an authored key no longer has to be balanced to be fair**. Official keys are still spread across A–D. Premium keys stay on A or B on purpose, for older app versions (see [pack-bank.md](pack-bank.md)). It has to happen when the deal is built, not while rendering; the result is held in state, and re-shuffling on recomposition would move the tiles under the player's thumb.
+- **A trivia prompt is an option list.** `TriviaPrompt(question, options, correctIndex)` holds two to four options. Every source builds it through `triviaPromptOf()` (`PackPrompts.kt`), which drops blank options and returns null when fewer than two remain or the key points at a dropped one, so a malformed row is skipped rather than dealt unanswerable.
 - **Deal availability** — `availableCategories` is written into `GameScreenState.enabledCategories` and `availableDealTypes` filters on it. See [game-deal-flow.md](game-deal-flow.md).
 
 `enabledCategories` defaults to all four so the first frame renders normally, then narrows when the load returns. The picker is never drawn against that default: the turn intro awaits the load before opening it, so its hero card is right on its first frame. See [game-deal-flow.md](game-deal-flow.md#the-turn-intro).
@@ -217,10 +232,11 @@ Because both passes feed one set of pools, the game screen never learns that cus
 | File | Role |
 |---|---|
 | `res/values/strings.xml`, `res/values-es/strings.xml` | **The prompts themselves**, in two banner-marked sections, grouped by deck |
+| `res/values/strings_quiz.xml`, `res/values-es/strings_quiz.xml` | The quiz deck: questions, four option arrays and the key |
 | `data/models/QuestionSource.kt` | Stable source enum + `QuestionRef` |
 | `data/local/appData/appDataSource/QuestionCatalog.kt` | **The categorisation** — index lists per pack, `MAPPING_VERSION` |
 | `app/src/androidTest/.../QuestionPackIntegrityTest.kt` | The only automated guard on the index seam |
-| `data/local/appData/appDataSource/QuestionPackCatalog.kt` | The 14 pack definitions, and `CATALOG_VERSION` |
+| `data/local/appData/appDataSource/QuestionPackCatalog.kt` | The 17 pack definitions, and `CATALOG_VERSION` |
 | `ui/common/SpiceLook.kt` | Spice → icon and accent, for built-in and authored packs alike. The `ic_spice_*` drawables are spice-only and untinted — see [custom-packs.md](custom-packs.md#the-spice-icons) |
 | `data/local/entities/QuestionEntity.kt` | Question → pack row |
 | `data/local/entities/QuestionPackEntity.kt` | Pack enabled / unlocked row |

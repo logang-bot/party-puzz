@@ -28,6 +28,19 @@ class CreateCustomEntryStateTest {
     }
 
     @Test
+    fun `trivia cannot mark a blank optional answer as correct`() {
+        val trivia = CreateCustomEntryState(
+            type = CustomEntryType.TRIVIA,
+            text = "2 + 2?",
+            optionA = "3",
+            optionB = "5",
+            correctOption = 'C'
+        )
+        assertFalse(trivia.canSave)
+        assertTrue(trivia.copy(optionC = "4").canSave)
+    }
+
+    @Test
     fun `truths dares and sticky dares need only their text`() {
         listOf(CustomEntryType.TRUTH, CustomEntryType.DARE, CustomEntryType.STICKY_DARE).forEach { type ->
             assertTrue(CreateCustomEntryState(type = type, text = "something").canSave)

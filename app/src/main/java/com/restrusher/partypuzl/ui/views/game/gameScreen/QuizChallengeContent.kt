@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,11 +36,11 @@ import com.restrusher.partypuzl.ui.theme.ink
 @Composable
 internal fun QuizChallengeContent(
     uiState: GameScreenState,
-    onAnswerSelected: (Char) -> Unit,
+    onAnswerSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val question = uiState.quizQuestion ?: return
-    val answered = uiState.selectedAnswerOption != null
+    val answered = uiState.selectedAnswerIndex != null
 
     Box(modifier = modifier) {
         Column(
@@ -64,27 +66,11 @@ internal fun QuizChallengeContent(
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(32.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                AnswerOptionButton(
-                    text = question.optionA,
-                    option = 'A',
-                    selectedOption = uiState.selectedAnswerOption,
-                    correctOption = question.correctOption,
-                    onClick = { if (!answered) onAnswerSelected('A') },
-                    modifier = Modifier.weight(1f)
-                )
-                AnswerOptionButton(
-                    text = question.optionB,
-                    option = 'B',
-                    selectedOption = uiState.selectedAnswerOption,
-                    correctOption = question.correctOption,
-                    onClick = { if (!answered) onAnswerSelected('B') },
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            AnswerGrid(
+                question = question,
+                selectedIndex = uiState.selectedAnswerIndex,
+                onAnswerSelected = { if (!answered) onAnswerSelected(it) }
+            )
             if (answered) {
                 Spacer(Modifier.height(12.dp))
                 Text(
@@ -111,12 +97,53 @@ internal fun QuizChallengeContent(
     }
 }
 
+/** The options two to a row, each tile bubbling in after the one before it. */
+@Composable
+private fun AnswerGrid(
+    question: QuizQuestion,
+    selectedIndex: Int?,
+    onAnswerSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        question.options.indices.chunked(2).forEach { row ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min)
+            ) {
+                row.forEach { index ->
+                    BubbleInTile(
+                        order = index,
+                        key = question,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    ) {
+                        AnswerOptionButton(
+                            text = question.options[index],
+                            index = index,
+                            selectedIndex = selectedIndex,
+                            correctIndex = question.correctIndex,
+                            onClick = { onAnswerSelected(index) },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 private val previewPlayer = Player(1, "Carlos", Gender.Male, InterestedIn.Both)
 private val previewQuestion = QuizQuestion(
     question = "What is the capital of France?",
-    optionA = "Berlin",
-    optionB = "Paris",
-    correctOption = 'B'
+    options = listOf("Berlin", "Paris", "Madrid", "Lisbon"),
+    correctIndex = 1
 )
 
 @Preview(name = "Quiz – unanswered – Light", showBackground = true, widthDp = 360, heightDp = 500)
@@ -145,7 +172,7 @@ private fun QuizAnsweredDarkPreview() {
                 uiState = GameScreenState(
                     selectedPlayer = previewPlayer,
                     quizQuestion = previewQuestion,
-                    selectedAnswerOption = 'A'
+                    selectedAnswerIndex = 0
                 ),
                 onAnswerSelected = {},
                 modifier = Modifier.fillMaxSize()

@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -17,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.restrusher.partypuzl.data.preferences.ThemeMode
@@ -62,15 +65,15 @@ internal fun DealOptionButton(
 @Composable
 internal fun AnswerOptionButton(
     text: String,
-    option: Char,
-    selectedOption: Char?,
-    correctOption: Char,
+    index: Int,
+    selectedIndex: Int?,
+    correctIndex: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isAnswered = selectedOption != null
-    val isCorrect = option == correctOption
-    val isWrongPick = isAnswered && option == selectedOption && !isCorrect
+    val isAnswered = selectedIndex != null
+    val isCorrect = index == correctIndex
+    val isWrongPick = isAnswered && index == selectedIndex && !isCorrect
 
     val containerColor = when {
         !isAnswered -> MaterialTheme.colorScheme.onBackground.wash(Wash.Fill)
@@ -93,13 +96,16 @@ internal fun AnswerOptionButton(
             disabledContentColor = contentColor
         ),
         enabled = !isAnswered,
-        modifier = modifier.height(56.dp)
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        modifier = modifier.heightIn(min = 64.dp)
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -125,17 +131,17 @@ private fun AnswerOptionButtonDarkPreview() {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AnswerOptionButton(
                     text = "Paris",
-                    option = 'A',
-                    selectedOption = 'A',
-                    correctOption = 'B',
+                    index = 0,
+                    selectedIndex = 0,
+                    correctIndex = 1,
                     onClick = {},
                     modifier = Modifier.weight(1f)
                 )
                 AnswerOptionButton(
                     text = "London",
-                    option = 'B',
-                    selectedOption = 'A',
-                    correctOption = 'B',
+                    index = 1,
+                    selectedIndex = 0,
+                    correctIndex = 1,
                     onClick = {},
                     modifier = Modifier.weight(1f)
                 )

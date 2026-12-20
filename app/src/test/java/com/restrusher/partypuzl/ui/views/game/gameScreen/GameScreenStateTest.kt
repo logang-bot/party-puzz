@@ -72,7 +72,7 @@ class GameScreenStateTest {
         assertTrue(party.copy(dealType = GameDealType.STICKY_DARE).isChallengeDismissible)
         val quiz = party.copy(dealType = GameDealType.QUIZ)
         assertFalse(quiz.isChallengeDismissible)
-        assertTrue(quiz.copy(selectedAnswerOption = 'A').isChallengeDismissible)
+        assertTrue(quiz.copy(selectedAnswerIndex = 0).isChallengeDismissible)
     }
 
     @Test

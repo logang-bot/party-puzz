@@ -38,16 +38,16 @@ import com.restrusher.partypuzl.ui.theme.wash
 import com.restrusher.partypuzl.ui.views.customPacks.create.ui.CharacterCounter
 import com.restrusher.partypuzl.ui.views.customPacks.create.ui.PackTextField
 import com.restrusher.partypuzl.ui.views.customPacks.entry.CreateCustomEntryState
+import com.restrusher.partypuzl.data.models.ANSWER_LETTERS
 import com.restrusher.partypuzl.ui.views.customPacks.previewTriviaEntryState
 import com.restrusher.partypuzl.ui.views.customPacks.ui.NumberedStep
 
-/** Steps 02 and 03 for trivia — the question, then the two answers and which one is right. */
+/** Steps 02 and 03 for trivia — the question, then up to four answers and which one is right. */
 @Composable
 internal fun TriviaForm(
     state: CreateCustomEntryState,
     onTextChange: (String) -> Unit,
-    onOptionAChange: (String) -> Unit,
-    onOptionBChange: (String) -> Unit,
+    onOptionChange: (Int, String) -> Unit,
     onCorrectChange: (Char) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -68,24 +68,26 @@ internal fun TriviaForm(
             label = stringResource(R.string.custom_entry_step_options),
             subtitle = stringResource(R.string.custom_entry_step_options_sub)
         )
-        Spacer(modifier = Modifier.height(10.dp))
-        TriviaOptionField(
-            value = state.optionA,
-            onValueChange = onOptionAChange,
-            placeholder = stringResource(R.string.custom_entry_option_a),
-            isCorrect = state.correctOption == 'A',
-            onMarkCorrect = { onCorrectChange('A') }
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        TriviaOptionField(
-            value = state.optionB,
-            onValueChange = onOptionBChange,
-            placeholder = stringResource(R.string.custom_entry_option_b),
-            isCorrect = state.correctOption == 'B',
-            onMarkCorrect = { onCorrectChange('B') }
-        )
+        state.options.forEachIndexed { index, value ->
+            val letter = ANSWER_LETTERS[index]
+            Spacer(modifier = Modifier.height(if (index == 0) 10.dp else 8.dp))
+            TriviaOptionField(
+                value = value,
+                onValueChange = { onOptionChange(index, it) },
+                placeholder = stringResource(optionPlaceholders[index]),
+                isCorrect = state.correctOption == letter,
+                onMarkCorrect = { onCorrectChange(letter) }
+            )
+        }
     }
 }
+
+private val optionPlaceholders = listOf(
+    R.string.custom_entry_option_a,
+    R.string.custom_entry_option_b,
+    R.string.custom_entry_option_c,
+    R.string.custom_entry_option_d
+)
 
 /** One answer, with the radio that marks it as the right one. */
 @Composable
@@ -150,8 +152,7 @@ private fun TriviaFormSample() {
         TriviaForm(
             state = previewTriviaEntryState,
             onTextChange = {},
-            onOptionAChange = {},
-            onOptionBChange = {},
+            onOptionChange = { _, _ -> },
             onCorrectChange = {}
         )
     }

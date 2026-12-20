@@ -75,7 +75,7 @@ class CreateCustomEntryViewModelTest {
     @Test
     fun `a saved truth is trimmed and carries no sticky or trivia fields`() = runTest(mainRule.dispatcher) {
         viewModel.onTextChange("  a truth  ")
-        viewModel.onOptionAChange("leftover")
+        viewModel.onOptionChange(0, "leftover")
         val draft = savedDraft()
         assertEquals("a truth", draft.text)
         assertNull(draft.durationSeconds)
@@ -95,13 +95,25 @@ class CreateCustomEntryViewModelTest {
     fun `a saved trivia entry keeps its trimmed answers`() = runTest(mainRule.dispatcher) {
         viewModel.onDealChange(EntryDeal.TRIVIA)
         viewModel.onTextChange("2 + 2?")
-        viewModel.onOptionAChange(" 4 ")
-        viewModel.onOptionBChange("5")
+        viewModel.onOptionChange(0, " 4 ")
+        viewModel.onOptionChange(1, "5")
         viewModel.onCorrectOptionChange('A')
         val draft = savedDraft()
         assertEquals(listOf("4", "5"), listOf(draft.optionA, draft.optionB))
         assertEquals('A', draft.correctOption)
     }
+
+    @Test
+    fun `a saved trivia entry keeps a filled fourth answer and drops a blank third`() =
+        runTest(mainRule.dispatcher) {
+            viewModel.onDealChange(EntryDeal.TRIVIA)
+            viewModel.onTextChange("2 + 2?")
+            listOf("3", "5", "  ", "4").forEachIndexed(viewModel::onOptionChange)
+            viewModel.onCorrectOptionChange('D')
+            val draft = savedDraft()
+            assertEquals(listOf(null, "4"), listOf(draft.optionC, draft.optionD))
+            assertEquals('D', draft.correctOption)
+        }
 
     @Test
     fun `loading an existing entry fills the form`() = runTest(mainRule.dispatcher) {
@@ -159,5 +171,5 @@ class CreateCustomEntryViewModelTest {
     }
 
     private fun stickyEntry() =
-        CustomEntryEntity("e1", "pack", CustomEntryType.STICKY_DARE, "spin", 1800, null, null, null)
+        CustomEntryEntity("e1", "pack", CustomEntryType.STICKY_DARE, "spin", 1800, null, null, correctOption = null)
 }

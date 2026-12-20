@@ -18,7 +18,7 @@ class PackBankParserTest {
         assertEquals(listOf("t1"), prompts.truths)
         assertEquals(listOf("d1"), prompts.dares)
         assertEquals(listOf(RemoteStickyDare("s", "doing s", 180)), prompts.stickyDares)
-        assertEquals(listOf(TriviaPrompt("q", "a", "b", 'B')), prompts.trivia)
+        assertEquals(listOf(TriviaPrompt("q", listOf("a", "b"), 1)), prompts.trivia)
     }
 
     @Test
@@ -42,6 +42,15 @@ class PackBankParserTest {
         assertEquals(listOf("ok", "3"), prompts.truths)
         assertEquals(1, prompts.stickyDares.size)
         assertTrue(prompts.trivia.isEmpty())
+    }
+
+    @Test
+    fun `trivia reads the optional third and fourth options and a key up to D`() {
+        val pack = """{"en": {"trivia": [
+            {"question": "q", "optionA": "a", "optionB": "b", "optionC": "c", "optionD": "d", "correct": "D"}
+        ]}}"""
+        val trivia = parser.parse(document(pack))!!.promptsFor("premium_mix", "en")!!.trivia
+        assertEquals(listOf(TriviaPrompt("q", listOf("a", "b", "c", "d"), 3)), trivia)
     }
 
     @Test

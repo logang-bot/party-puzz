@@ -23,6 +23,7 @@ import com.restrusher.partypuzl.data.local.entities.QuestionEntity
 import com.restrusher.partypuzl.data.local.entities.QuestionPackEntity
 import com.restrusher.partypuzl.data.local.migrations.MIGRATION_12_13
 import com.restrusher.partypuzl.data.local.migrations.MIGRATION_13_14
+import com.restrusher.partypuzl.data.local.migrations.MIGRATION_14_15
 import kotlinx.coroutines.InternalCoroutinesApi
 import kotlinx.coroutines.internal.synchronized
 
@@ -37,7 +38,7 @@ import kotlinx.coroutines.internal.synchronized
         CustomPackEntity::class,
         CustomEntryEntity::class
     ],
-    version = 14,
+    version = 15,
     exportSchema = true
 )
 abstract class PartyPuzlDatabase : RoomDatabase() {
@@ -216,7 +217,8 @@ abstract class PartyPuzlDatabase : RoomDatabase() {
                         MIGRATION_10_11,
                         MIGRATION_11_12,
                         MIGRATION_12_13,
-                        MIGRATION_13_14
+                        MIGRATION_13_14,
+                        MIGRATION_14_15
                     )
                     .fallbackToDestructiveMigration()
                     .build()

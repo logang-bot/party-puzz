@@ -7,7 +7,7 @@ import org.junit.Test
 class EnabledPackContentTest {
 
     private val sticky = StickyDarePrompt("Talk like a pirate", "talking like a pirate", "5 min", 300)
-    private val trivia = TriviaPrompt("2 + 2?", "4", "5", 'A')
+    private val trivia = TriviaPrompt("2 + 2?", listOf("4", "5"), 0)
 
     @Test
     fun `truth or dare needs both halves`() {

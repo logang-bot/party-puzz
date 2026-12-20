@@ -1,6 +1,7 @@
 package com.restrusher.partypuzl.data.packBank
 
 import com.restrusher.partypuzl.data.models.TriviaPrompt
+import com.restrusher.partypuzl.data.models.triviaPromptOf
 import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject
@@ -43,11 +44,10 @@ class PackBankParser @Inject constructor() {
     }.getOrNull()
 
     private fun trivia(entry: JSONObject): TriviaPrompt? = runCatching {
-        TriviaPrompt(
+        triviaPromptOf(
             question = entry.requireText("question"),
-            optionA = entry.requireText("optionA"),
-            optionB = entry.requireText("optionB"),
-            correctOption = entry.getString("correct").single().also { require(it in VALID_ANSWERS) }
+            options = OPTION_KEYS.map { entry.optString(it) },
+            correctLetter = entry.getString("correct").single()
         )
     }.getOrNull()
 
@@ -56,7 +56,7 @@ class PackBankParser @Inject constructor() {
         const val SCHEMA_KEY = "schemaVersion"
         const val CONTENT_VERSION_KEY = "contentVersion"
         const val PACKS_KEY = "packs"
-        val VALID_ANSWERS = setOf('A', 'B')
+        val OPTION_KEYS = listOf("optionA", "optionB", "optionC", "optionD")
     }
 }
 

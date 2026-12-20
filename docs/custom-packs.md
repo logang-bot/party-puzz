@@ -84,9 +84,9 @@ There is deliberately **no mini-game type** — mini-games are code, not prompts
 |---|---|---|
 | `TRUTH` / `DARE` | `text` | Pooled straight into `truths` / `dares`. |
 | `STICKY_DARE` | `text`, `durationSeconds` | Duration is picked from `StickyDurationPresets` — 60 / 300 / 600 / 1800 s. |
-| `TRIVIA` | `text`, `optionA`, `optionB`, `correctOption` | **Two** options, matching `TriviaPrompt` and the two answer cards the game screen renders. The game swaps the pair at deal time, so an author who puts the right answer in slot A every time does not make their pack guessable — see [question-packs.md](question-packs.md). |
+| `TRIVIA` | `text`, `optionA`, `optionB`, optional `optionC` / `optionD`, `correctOption` | **Two to four** options. A and B are required; C and D are optional and a blank one is dropped, so the game shows two, three or four tiles. The game shuffles the options at deal time, so an author who puts the right answer in slot A every time does not make their pack guessable — see [question-packs.md](question-packs.md). |
 
-`correctOption` is stored as a one-character `TEXT` (`"A"` / `"B"`) because Room has no built-in `Char` converter; it is widened back to a `Char` at the boundary.
+`correctOption` is stored as a one-character `TEXT` (`"A"` to `"D"`) because Room has no built-in `Char` converter; it is widened back to a `Char` at the boundary. The form refuses to save when the option marked correct is blank. `optionC` and `optionD` were added in database v15 (`MIGRATION_14_15`); entries written before that keep null in both and play as two-option questions.
 
 ### Sticky dares: the two generated fields
 
@@ -156,7 +156,7 @@ Every path through the entry screen is four steps, so the preview is always `04`
 |---|---|---|
 | Truth or Dare | Which half | The prompt |
 | Sticky dare | The dare | How long it sticks |
-| Quiz question | The question | The two options |
+| Quiz question | The question | Two required options and two optional ones |
 
 Colour follows the *deal*, not the half: `CustomEntryType.accent` gives truths and dares the same pink, so the page tint no longer flips as the author swaps sides, and the editor list tells them apart by label. The one place the two are contrasted rather than grouped — the step-02 toggle — is the one place they keep separate colours.
 

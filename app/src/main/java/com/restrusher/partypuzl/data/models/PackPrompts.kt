@@ -8,13 +8,29 @@ data class StickyDarePrompt(
     val durationSeconds: Int
 )
 
-/** One quiz question with its two options. */
+/** One quiz question with two to four options, [correctIndex] pointing at the right one. */
 data class TriviaPrompt(
     val question: String,
-    val optionA: String,
-    val optionB: String,
-    val correctOption: Char
+    val options: List<String>,
+    val correctIndex: Int
 )
+
+/** Answer letters as authored in resources, JSON and Room: `A` is option 0, `D` option 3. */
+val ANSWER_LETTERS: List<Char> = listOf('A', 'B', 'C', 'D')
+
+/** Index of an authored answer letter, or null for anything outside A–D. */
+fun answerIndexOf(letter: Char?): Int? = ANSWER_LETTERS.indexOf(letter).takeIf { it >= 0 }
+
+/**
+ * Builds a prompt from authored options, dropping blank or missing ones. Null when fewer than two
+ * remain or the key points at an option that was dropped.
+ */
+fun triviaPromptOf(question: String, options: List<String?>, correctLetter: Char?): TriviaPrompt? {
+    val correctText = answerIndexOf(correctLetter)?.let(options::getOrNull)
+    if (correctText.isNullOrBlank()) return null
+    val kept = options.filterNotNull().filter(String::isNotBlank)
+    return TriviaPrompt(question, kept, kept.indexOf(correctText)).takeIf { kept.size >= 2 }
+}
 
 /**
  * The playable deck for one game: every prompt from every enabled question in every enabled

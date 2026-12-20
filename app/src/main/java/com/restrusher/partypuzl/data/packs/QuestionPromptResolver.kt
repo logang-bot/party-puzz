@@ -5,6 +5,7 @@ import com.restrusher.partypuzl.R
 import com.restrusher.partypuzl.data.models.QuestionSource
 import com.restrusher.partypuzl.data.models.StickyDarePrompt
 import com.restrusher.partypuzl.data.models.TriviaPrompt
+import com.restrusher.partypuzl.data.models.triviaPromptOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -56,18 +57,21 @@ class QuestionPromptResolver @Inject constructor(
         val arrays = when (source) {
             QuestionSource.OFFICIAL_TRIVIA -> TriviaArrays(
                 R.array.quiz_questions,
-                R.array.quiz_options_a,
-                R.array.quiz_options_b,
+                listOf(
+                    R.array.quiz_options_a,
+                    R.array.quiz_options_b,
+                    R.array.quiz_options_c,
+                    R.array.quiz_options_d
+                ),
                 R.array.quiz_correct_options
             )
 
             else -> return null
         }
         val question = strings(arrays.questions).getOrNull(index) ?: return null
-        val optionA = strings(arrays.optionsA).getOrNull(index) ?: return null
-        val optionB = strings(arrays.optionsB).getOrNull(index) ?: return null
-        val correct = strings(arrays.correct).getOrNull(index)?.firstOrNull() ?: return null
-        return TriviaPrompt(question, optionA, optionB, correct)
+        val options = arrays.options.map { strings(it).getOrNull(index) }
+        val correct = strings(arrays.correct).getOrNull(index)?.firstOrNull()
+        return triviaPromptOf(question, options, correct)
     }
 
     /**
@@ -105,8 +109,7 @@ class QuestionPromptResolver @Inject constructor(
 
     private data class TriviaArrays(
         val questions: Int,
-        val optionsA: Int,
-        val optionsB: Int,
+        val options: List<Int>,
         val correct: Int
     )
 

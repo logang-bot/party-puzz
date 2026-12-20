@@ -62,6 +62,8 @@ internal val previewTrivia = CustomEntryEntity(
     durationSeconds = null,
     optionA = "Portugal",
     optionB = "France",
+    optionC = "Italy",
+    optionD = "Spain",
     correctOption = "A"
 )
 
@@ -115,6 +117,7 @@ internal val previewTriviaEntryState = CreateCustomEntryState(
     text = "Which country drinks the most wine per capita?",
     optionA = "Portugal",
     optionB = "France",
+    optionC = "Italy",
     correctOption = 'A'
 )
 

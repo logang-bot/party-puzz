@@ -41,7 +41,7 @@ internal fun GameDealSection(
     onTruthOrDareSkipped: () -> Unit,
     onStickyDareSkipped: () -> Unit,
     onMiniGameDealFinished: () -> Unit,
-    onQuizAnswered: (Char) -> Unit,
+    onQuizAnswered: (Int) -> Unit,
     onMiniGameOpponentSelected: (Player) -> Unit,
     onGlobalMiniGameStarted: () -> Unit,
     onModeEventDismissed: () -> Unit,
@@ -134,7 +134,7 @@ private fun ChallengeContent(
     onTruthOrDareSkipped: () -> Unit,
     onStickyDareSkipped: () -> Unit,
     onMiniGameDealFinished: () -> Unit,
-    onQuizAnswered: (Char) -> Unit,
+    onQuizAnswered: (Int) -> Unit,
     onMiniGameOpponentSelected: (Player) -> Unit,
     onGlobalMiniGameStarted: () -> Unit,
     modifier: Modifier = Modifier

@@ -24,9 +24,8 @@ enum class TruthOrDareChoice { TRUTH, DARE }
 
 data class QuizQuestion(
     val question: String,
-    val optionA: String,
-    val optionB: String,
-    val correctOption: Char
+    val options: List<String>,
+    val correctIndex: Int
 )
 
 sealed interface MiniGameResult
@@ -75,7 +74,7 @@ data class GameScreenState(
     val truthOrDareChoice: TruthOrDareChoice? = null,
     // Quiz
     val quizQuestion: QuizQuestion? = null,
-    val selectedAnswerOption: Char? = null,
+    val selectedAnswerIndex: Int? = null,
     // Sticky dare metadata (set alongside challengeText when dealType = STICKY_DARE)
     val stickyDarePresentContinuous: String? = null,
     val stickyDareDurationLabel: String? = null,
@@ -137,7 +136,7 @@ data class GameScreenState(
         get() = when (dealType) {
             GameDealType.TRUTH_OR_DARE -> truthOrDareChoice != null
             GameDealType.STICKY_DARE -> true
-            GameDealType.QUIZ -> selectedAnswerOption != null
+            GameDealType.QUIZ -> selectedAnswerIndex != null
             GameDealType.MINI_GAME -> miniGameResult != null
             null -> false
         }

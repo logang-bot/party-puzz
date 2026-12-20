@@ -20,7 +20,8 @@ import com.restrusher.partypuzl.data.models.CustomEntryType
  *
  * Only the columns the [type] needs are filled:
  * - [CustomEntryType.STICKY_DARE] uses [durationSeconds]
- * - [CustomEntryType.TRIVIA] uses [optionA], [optionB] and [correctOption]
+ * - [CustomEntryType.TRIVIA] uses [optionA], [optionB], the optional [optionC] and [optionD],
+ *   and [correctOption]
  * - truths and dares use [text] alone
  */
 @Entity(
@@ -44,8 +45,10 @@ data class CustomEntryEntity(
     val durationSeconds: Int?,
     val optionA: String?,
     val optionB: String?,
+    val optionC: String? = null,
+    val optionD: String? = null,
     /**
-     * `"A"` or `"B"`, stored as text because Room has no built-in `Char` converter. Widened back
+     * `"A"` to `"D"`, stored as text because Room has no built-in `Char` converter. Widened back
      * to a `Char` at the boundary, where `TriviaPrompt.correctOption` expects one.
      */
     val correctOption: String?,

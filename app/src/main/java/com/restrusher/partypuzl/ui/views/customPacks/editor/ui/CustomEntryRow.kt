@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,6 +47,7 @@ import com.restrusher.partypuzl.ui.views.customPacks.ui.AccentIconTile
 import com.restrusher.partypuzl.ui.views.customPacks.ui.RowActionButton
 
 /** One authored entry in the pack editor, showing whatever its type actually carries. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CustomEntryRow(
     entry: CustomEntryEntity,
@@ -94,9 +97,14 @@ internal fun CustomEntryRow(
 
         if (entry.type == CustomEntryType.TRIVIA) {
             Spacer(modifier = Modifier.height(9.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 TriviaOption(label = entry.optionA, isCorrect = entry.correctOption == "A")
                 TriviaOption(label = entry.optionB, isCorrect = entry.correctOption == "B")
+                TriviaOption(label = entry.optionC, isCorrect = entry.correctOption == "C")
+                TriviaOption(label = entry.optionD, isCorrect = entry.correctOption == "D")
             }
         }
 
@@ -118,7 +126,7 @@ internal fun CustomEntryRow(
 
 @Composable
 private fun TriviaOption(label: String?, isCorrect: Boolean, modifier: Modifier = Modifier) {
-    if (label == null) return
+    if (label.isNullOrBlank()) return
     val tone = if (isCorrect) AccentLime else MaterialTheme.colorScheme.onSurface
     Row(
         verticalAlignment = Alignment.CenterVertically,

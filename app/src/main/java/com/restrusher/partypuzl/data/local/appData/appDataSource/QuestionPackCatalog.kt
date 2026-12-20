@@ -119,6 +119,12 @@ object QuestionPackCatalog {
         spice = SpiceLevel.MEDIUM
     )
 
+    val OFFICIAL_HISTORY = officialQuiz("official_history", R.string.pack_history)
+
+    val OFFICIAL_ARTS_CULTURE = officialQuiz("official_arts_culture", R.string.pack_arts_culture)
+
+    val OFFICIAL_SPORTS_POP = officialQuiz("official_sports_pop", R.string.pack_sports_pop)
+
     // ── Official · Mini-games ────────────────────────────────────────────────
     // The only pack with no question rows — mini-games are code, not prompts.
 
@@ -168,6 +174,9 @@ object QuestionPackCatalog {
         OFFICIAL_GEOGRAPHY,
         OFFICIAL_SPACE_SCIENCE,
         OFFICIAL_MIXED_BAG,
+        OFFICIAL_HISTORY,
+        OFFICIAL_ARTS_CULTURE,
+        OFFICIAL_SPORTS_POP,
         OFFICIAL_MINI_GAMES,
         PREMIUM_MOVIE_NIGHT,
         PREMIUM_SPICY,
@@ -194,4 +203,12 @@ object QuestionPackCatalog {
             isUnlocked = definition.tier != PackTier.PREMIUM
         )
     }
+
+    private fun officialQuiz(id: String, nameRes: Int) = QuestionPackDefinition(
+        id = id,
+        tier = PackTier.OFFICIAL,
+        category = PackCategory.QUIZ,
+        nameRes = nameRes,
+        spice = SpiceLevel.MILD
+    )
 }

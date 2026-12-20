@@ -1,5 +1,7 @@
 package com.restrusher.partypuzl.data.packs
 
+import android.content.Context
+import android.content.res.Configuration
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.restrusher.partypuzl.data.local.appData.appDataSource.QuestionCatalog
@@ -13,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 
 /**
  * Guards the seam between [QuestionCatalog]'s hardcoded indices and the `string-array`s they point
@@ -53,19 +56,28 @@ class QuestionPackIntegrityTest {
         }
     }
 
-    /** A trivia answer key that is neither A nor B leaves the question unanswerable. */
+    /**
+     * Every official question ships four distinct answers in every language, and its key points
+     * at one of them. The resolver drops blank options and a key outside A–D, so a short array or
+     * a bad key shows up here as fewer than four options or no prompt at all.
+     */
     @Test
-    fun everyTriviaKeyIsAOrB() {
-        QuestionCatalog.allEntries()
-            .filter { (_, ref) -> ref.source.category == PackCategory.QUIZ }
-            .forEach { (packId, ref) ->
-                val trivia = resolver.triviaAt(ref.source, ref.index)
-                assertNotNull("$packId: ${ref.source}[${ref.index}] did not resolve", trivia)
-                assertTrue(
-                    "$packId: ${ref.source}[${ref.index}] has key '${trivia!!.correctOption}'",
-                    trivia.correctOption == 'A' || trivia.correctOption == 'B'
-                )
+    fun everyOfficialQuestionHasFourDistinctOptionsInEveryLanguage() {
+        LANGUAGES.forEach { language ->
+            val localized = QuestionPromptResolver(contextFor(language))
+            quizRefs().forEach { (packId, ref) ->
+                val options = localized.triviaAt(ref.source, ref.index)?.options.orEmpty()
+                val where = "$language $packId ${ref.source}[${ref.index}]: $options"
+                assertEquals(where, 4, options.toSet().size)
             }
+        }
+    }
+
+    /** An array item the catalog never points at is a question that can never be dealt. */
+    @Test
+    fun everyQuizQuestionBelongsToAPack() {
+        val cataloged = quizRefs().map { (_, ref) -> ref.index }.toSet()
+        assertEquals(cataloged, (0 until resolver.sizeOf(QuestionSource.OFFICIAL_TRIVIA)).toSet())
     }
 
     /**
@@ -107,5 +119,19 @@ class QuestionPackIntegrityTest {
                     )
                 }
             }
+    }
+
+    private fun quizRefs() = QuestionCatalog.allEntries()
+        .filter { (_, ref) -> ref.source.category == PackCategory.QUIZ }
+
+    private fun contextFor(language: String): Context {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val configuration = Configuration(base.resources.configuration)
+        configuration.setLocale(Locale.forLanguageTag(language))
+        return base.createConfigurationContext(configuration)
+    }
+
+    private companion object {
+        val LANGUAGES = listOf("en", "es")
     }
 }

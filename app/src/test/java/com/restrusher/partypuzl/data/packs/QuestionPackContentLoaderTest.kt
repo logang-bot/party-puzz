@@ -99,7 +99,22 @@ class QuestionPackContentLoaderTest {
             entry(CustomEntryType.TRIVIA, "no option b").copy(optionA = "a", correctOption = "A"),
             entry(CustomEntryType.TRIVIA, "no answer").copy(optionA = "a", optionB = "b")
         )
-        assertEquals(listOf(TriviaPrompt("complete", "a", "b", 'B')), loader.loadEnabledContent().trivia)
+        assertEquals(listOf(TriviaPrompt("complete", listOf("a", "b"), 1)), loader.loadEnabledContent().trivia)
+    }
+
+    @Test
+    fun `custom trivia keeps its optional options and skips blank ones`() = runTest {
+        givenEntries(
+            entry(CustomEntryType.TRIVIA, "four")
+                .copy(optionA = "a", optionB = "b", optionC = "c", optionD = "d", correctOption = "C"),
+            entry(CustomEntryType.TRIVIA, "three")
+                .copy(optionA = "a", optionB = "b", optionC = " ", optionD = "d", correctOption = "D")
+        )
+        val expected = listOf(
+            TriviaPrompt("four", listOf("a", "b", "c", "d"), 2),
+            TriviaPrompt("three", listOf("a", "b", "d"), 2)
+        )
+        assertEquals(expected, loader.loadEnabledContent().trivia)
     }
 
     @Test
@@ -138,5 +153,5 @@ class QuestionPackContentLoaderTest {
         QuestionEntity(id = "${source.name}_$index", packId = "pack", source = source, sourceIndex = index)
 
     private fun entry(type: CustomEntryType, text: String) =
-        CustomEntryEntity(text, "custom", type, text, null, null, null, null)
+        CustomEntryEntity(text, "custom", type, text, null, null, null, correctOption = null)
 }

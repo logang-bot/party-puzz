@@ -77,6 +77,8 @@ class CustomPackRepositoryImpl(
                 durationSeconds = draft.durationSeconds,
                 optionA = draft.optionA,
                 optionB = draft.optionB,
+                optionC = draft.optionC,
+                optionD = draft.optionD,
                 correctOption = draft.correctOption?.toString(),
                 isEnabled = existing?.isEnabled ?: true,
                 // An edit keeps its slot; a new entry goes to the end of the pack.

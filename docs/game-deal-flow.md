@@ -250,13 +250,16 @@ Each row shows:
 
 ### 3. Quiz (`QUIZ`)
 
-A trivia question with exactly two answer options.
+A trivia question with two to four answer options. Official and premium questions always have four; a custom question can have two or three.
 
 **Initial state:**
 - Title: "Quiz" (Spanish: "Trivia") — `R.string.quiz_title`
 - Question text
-- Two option buttons: **A** and **B**
+- The options as tiles, two to a row (`AnswerGrid` in `QuizChallengeContent.kt`). A tile grows to fit up to three lines, and both tiles in a row share the taller height
+- The tiles bubble in one after another: `BubbleInTile` (`AnswerTileEntrance.kt`) runs one bouncy spring per tile, 70 ms apart, that fades it in and scales it from 0.6 past full size before it settles. It is keyed on the question, so every new deal replays it
 - Player name anchored to the bottom
+
+The options are shuffled when the deal is built (`TriviaPrompt.toQuizQuestion()` in `TriviaShuffle.kt`), so the stored key never decides where the right answer sits.
 
 **After the player picks an option:**
 - Correct option turns **green**
@@ -266,11 +269,10 @@ A trivia question with exactly two answer options.
 
 **Dismissal:** Only available after an answer is selected. A correct answer rewards, a wrong one punishes — see [outcome-presentation.md](outcome-presentation.md).
 
-**String resources used (4 parallel arrays — indices must stay in sync):**
+**String resources used (6 parallel arrays in `strings_quiz.xml` — indices must stay in sync):**
 - `R.array.quiz_questions` — question text
-- `R.array.quiz_options_a` — option A label
-- `R.array.quiz_options_b` — option B label
-- `R.array.quiz_correct_options` — `"A"` or `"B"` for each question
+- `R.array.quiz_options_a` to `R.array.quiz_options_d` — the four option labels
+- `R.array.quiz_correct_options` — `"A"` to `"D"` for each question
 
 ---
 
@@ -309,8 +311,8 @@ The glass card that used to hold every prompt is gone. Challenge content renders
 | `isSurpriseDealLocked` | `Boolean` | Set by `onSurpriseSettled()`: the picker shows only the landed deal and refuses promotions, re-rolls and other deals. Cleared only by `clearedTurn()` |
 | `challengeText` | `String?` | Question / dare text (Truth or Dare + Sticky Dare) |
 | `truthOrDareChoice` | `TruthOrDareChoice?` | `TRUTH` / `DARE`; set at pick time, never null once the challenge shows |
-| `quizQuestion` | `QuizQuestion?` | Full quiz question object |
-| `selectedAnswerOption` | `Char?` | `'A'` or `'B'` once the player has answered |
+| `quizQuestion` | `QuizQuestion?` | Question, its shuffled `options` and `correctIndex` |
+| `selectedAnswerIndex` | `Int?` | Index into `quizQuestion.options` once the player has answered |
 | `stickyDarePresentContinuous` | `String?` | Present-continuous form of the active sticky dare |
 | `stickyDareDurationLabel` | `String?` | Human-readable duration (e.g. `"2 minutes"`) |
 | `stickyDareDurationSeconds` | `Int?` | Duration in seconds; copied into `ActiveStickyDare` on dismissal |
@@ -344,6 +346,9 @@ The glass card that used to hold every prompt is gone. Challenge content renders
 | File | Role |
 |---|---|
 | `GameScreenState.kt` | State, enums (`GameDealPhase`, `GameDealType`, `TruthOrDareChoice`, `OutcomeStage`), `QuizQuestion`, `OUTCOME_SPIN_DURATION_MS` |
+| `TriviaShuffle.kt` | `TriviaPrompt.toQuizQuestion()` — shuffles the options when a quiz is dealt |
+| `QuizChallengeContent.kt` | The quiz deal: question and the `AnswerGrid` of option tiles |
+| `AnswerTileEntrance.kt` | `BubbleInTile` — the staggered fade-and-pop entrance of the answer tiles |
 | `GameScreenViewModel.kt` | Turn machine, challenge content loading, sticky dare countdown jobs, outcome staging |
 | `GameDealSection.kt` | Phase router; `SharedTransitionLayout` for the reveal; challenge, outcome and camera layering |
 | `GameDealOverlays.kt` | `OutcomeOverlay` and `CameraRequestCard` — the two things layered above the phase |
@@ -367,7 +372,8 @@ The glass card that used to hold every prompt is gone. Challenge content renders
 | `PlayersListRow.kt` | Player rail; tapping an avatar opens the bottom sheet filtered to that player's dares |
 | `BouncingDotsAnimation.kt` (`ui/common`) | Reusable 3-dot bouncing animation composable |
 | `GameOptionsSource.kt` (`data/local/…`) | In-memory singleton holding `currentGameModeNameRes`, written by `GameConfigScreen`, read by `GameScreenViewModel` |
-| `res/values/strings.xml` | All localizable challenge strings (truth, dare, sticky dares + parallel arrays, quiz questions) |
+| `res/values/strings.xml` | Localizable challenge strings (truth, dare, sticky dares + parallel arrays) |
+| `res/values/strings_quiz.xml` | The quiz questions and their option and key arrays |
 
 ---
 

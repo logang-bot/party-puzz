@@ -8,6 +8,7 @@ import com.restrusher.partypuzl.data.models.EnabledPackContent
 import com.restrusher.partypuzl.data.models.PackCategory
 import com.restrusher.partypuzl.data.models.StickyDarePrompt
 import com.restrusher.partypuzl.data.models.TriviaPrompt
+import com.restrusher.partypuzl.data.models.triviaPromptOf
 import com.restrusher.partypuzl.data.repositories.interfaces.CustomPackRepository
 import com.restrusher.partypuzl.data.repositories.interfaces.QuestionPackRepository
 import com.restrusher.partypuzl.data.repositories.interfaces.QuestionRepository
@@ -110,12 +111,11 @@ class QuestionPackContentLoader @Inject constructor(
         )
     }
 
-    private fun CustomEntryEntity.toTrivia(): TriviaPrompt? {
-        val a = optionA ?: return null
-        val b = optionB ?: return null
-        val correct = correctOption?.firstOrNull() ?: return null
-        return TriviaPrompt(question = text, optionA = a, optionB = b, correctOption = correct)
-    }
+    private fun CustomEntryEntity.toTrivia(): TriviaPrompt? = triviaPromptOf(
+        question = text,
+        options = listOf(optionA, optionB, optionC, optionD),
+        correctLetter = correctOption?.firstOrNull()
+    )
 
     /** Mini-games are code rather than prompts, so their pack is checked directly. */
     private suspend fun isMiniGamePackEnabled(): Boolean =

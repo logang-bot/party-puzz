@@ -425,136 +425,6 @@
         <item>120</item>
     </integer-array>
 
-    <!-- Quiz — question, its two options, and the key -->
-    <string-array name="quiz_questions">
-        <item>How many planets are in the solar system?</item>
-        <item>What is the capital of France?</item>
-        <item>What is the largest ocean on Earth?</item>
-        <item>How many sides does a hexagon have?</item>
-        <item>What gas do plants absorb from the air?</item>
-        <item>Which planet is closest to the Sun?</item>
-        <item>How many legs does a spider have?</item>
-        <item>What is the hardest natural substance?</item>
-        <item>How many continents are there on Earth?</item>
-        <item>What color do you get mixing blue and yellow?</item>
-        <item>In which country was the Eiffel Tower built?</item>
-        <item>How many hours are in two days?</item>
-        <item>What is the fastest land animal?</item>
-        <item>Which is the smallest planet in the solar system?</item>
-        <item>How many strings does a standard guitar have?</item>
-        <item>What is the capital of Japan?</item>
-        <item>How many bones are in the adult human body?</item>
-        <item>What is the chemical symbol for water?</item>
-        <item>Which is the largest country in the world by area?</item>
-        <item>What is the largest planet in the solar system?</item>
-        <item>How many keys does a standard piano have?</item>
-        <item>What is the capital of Australia?</item>
-        <item>How many colors are in a rainbow?</item>
-        <item>Which sport uses a shuttlecock?</item>
-        <item>Which is the smallest ocean on Earth?</item>
-        <item>What is the square root of 144?</item>
-        <item>Who painted the Mona Lisa?</item>
-        <item>How many days are in a leap year?</item>
-        <item>What is the longest river in the world?</item>
-        <item>Which planet is known for its rings?</item>
-    </string-array>
-    <string-array name="quiz_options_a">
-        <item>8</item>
-        <item>London</item>
-        <item>Atlantic</item>
-        <item>5</item>
-        <item>Oxygen</item>
-        <item>Venus</item>
-        <item>6</item>
-        <item>Diamond</item>
-        <item>7</item>
-        <item>Green</item>
-        <item>Italy</item>
-        <item>36</item>
-        <item>Lion</item>
-        <item>Mercury</item>
-        <item>6</item>
-        <item>Tokyo</item>
-        <item>206</item>
-        <item>H2O</item>
-        <item>Russia</item>
-        <item>Saturn</item>
-        <item>80</item>
-        <item>Sydney</item>
-        <item>6</item>
-        <item>Badminton</item>
-        <item>Arctic</item>
-        <item>12</item>
-        <item>Michelangelo</item>
-        <item>365</item>
-        <item>Amazon</item>
-        <item>Saturn</item>
-    </string-array>
-    <string-array name="quiz_options_b">
-        <item>9</item>
-        <item>Paris</item>
-        <item>Pacific</item>
-        <item>6</item>
-        <item>Carbon Dioxide</item>
-        <item>Mercury</item>
-        <item>8</item>
-        <item>Gold</item>
-        <item>6</item>
-        <item>Purple</item>
-        <item>France</item>
-        <item>48</item>
-        <item>Cheetah</item>
-        <item>Mars</item>
-        <item>7</item>
-        <item>Beijing</item>
-        <item>212</item>
-        <item>HO2</item>
-        <item>Canada</item>
-        <item>Jupiter</item>
-        <item>88</item>
-        <item>Canberra</item>
-        <item>7</item>
-        <item>Squash</item>
-        <item>Indian</item>
-        <item>14</item>
-        <item>Leonardo da Vinci</item>
-        <item>366</item>
-        <item>Nile</item>
-        <item>Mars</item>
-    </string-array>
-    <string-array name="quiz_correct_options">
-        <item>A</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>A</item>
-        <item>A</item>
-        <item>A</item>
-        <item>B</item>
-        <item>B</item>
-        <item>B</item>
-        <item>A</item>
-    </string-array>
-
     <!-- Game screen UI -->
     <string name="active_dares_title">Active Dares</string>
     <string name="no_active_dares">No active dares right now</string>
@@ -861,7 +731,7 @@
     <string name="custom_entry_type_sticky">Sticky dare</string>
     <string name="custom_entry_type_sticky_hint">Runs on a timer — stays on the player until it ends.</string>
     <string name="custom_entry_type_trivia">Quiz question</string>
-    <string name="custom_entry_type_trivia_hint">Two options, one of them is correct.</string>
+    <string name="custom_entry_type_trivia_hint">Two to four options, one of them is correct.</string>
     <string name="custom_entry_step_kind">Truth or dare?</string>
     <string name="custom_entry_step_kind_sub">Players see this tag before they commit.</string>
     <string name="custom_entry_step_truth">Write the question</string>
@@ -876,9 +746,11 @@
     <string name="custom_entry_step_trivia">Write the question</string>
     <string name="custom_entry_trivia_hint">e.g. Which country drinks the most wine per capita?</string>
     <string name="custom_entry_step_options">Two options</string>
-    <string name="custom_entry_step_options_sub">Only two answers per question — tap a circle to mark the correct one.</string>
+    <string name="custom_entry_step_options_sub">Two answers are required, two more are optional — tap a circle to mark the correct one.</string>
     <string name="custom_entry_option_a">Option A</string>
     <string name="custom_entry_option_b">Option B</string>
+    <string name="custom_entry_option_c">Option C (optional)</string>
+    <string name="custom_entry_option_d">Option D (optional)</string>
     <string name="custom_entry_step_preview">How it will play</string>
     <string name="custom_entry_preview_placeholder">Your entry shows up here, on the card the room reads.</string>
     <string name="custom_entry_preview_quoted">“%1$s”</string>
@@ -896,6 +768,9 @@
     <string name="pack_world_geography">World Geography</string>
     <string name="pack_space_science">Space &amp; Science</string>
     <string name="pack_mixed_bag">Mixed Bag</string>
+    <string name="pack_history">History</string>
+    <string name="pack_arts_culture">Arts &amp; Culture</string>
+    <string name="pack_sports_pop">Sports &amp; Pop Culture</string>
     <string name="pack_mini_games">Mini-games</string>
     <string name="pack_movie_night">Movie Night</string>
     <string name="pack_spicy">Spicy</string>

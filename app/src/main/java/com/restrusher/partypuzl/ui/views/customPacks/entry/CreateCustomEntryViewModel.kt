@@ -52,6 +52,8 @@ class CreateCustomEntryViewModel @Inject constructor(
                     durationSeconds = entry?.durationSeconds ?: DEFAULT_STICKY_DURATION_SECONDS,
                     optionA = entry?.optionA.orEmpty(),
                     optionB = entry?.optionB.orEmpty(),
+                    optionC = entry?.optionC.orEmpty(),
+                    optionD = entry?.optionD.orEmpty(),
                     correctOption = entry?.correctOption?.firstOrNull() ?: 'A'
                 )
             }
@@ -76,9 +78,8 @@ class CreateCustomEntryViewModel @Inject constructor(
 
     fun onDurationChange(value: Int) = _uiState.update { it.copy(durationSeconds = value) }
 
-    fun onOptionAChange(value: String) = _uiState.update { it.copy(optionA = value) }
-
-    fun onOptionBChange(value: String) = _uiState.update { it.copy(optionB = value) }
+    /** [index] is the answer's position: 0 for A up to 3 for D. */
+    fun onOptionChange(index: Int, value: String) = _uiState.update { it.withOption(index, value) }
 
     fun onCorrectOptionChange(value: Char) = _uiState.update { it.copy(correctOption = value) }
 
@@ -108,5 +109,7 @@ private fun CreateCustomEntryState.toDraft() = CustomEntryDraft(
     durationSeconds = durationSeconds.takeIf { type == CustomEntryType.STICKY_DARE },
     optionA = optionA.trim().takeIf { type == CustomEntryType.TRIVIA },
     optionB = optionB.trim().takeIf { type == CustomEntryType.TRIVIA },
+    optionC = optionC.trim().takeIf { type == CustomEntryType.TRIVIA && it.isNotEmpty() },
+    optionD = optionD.trim().takeIf { type == CustomEntryType.TRIVIA && it.isNotEmpty() },
     correctOption = correctOption.takeIf { type == CustomEntryType.TRIVIA }
 )

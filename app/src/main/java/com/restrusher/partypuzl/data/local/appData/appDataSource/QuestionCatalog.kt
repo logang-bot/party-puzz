@@ -22,9 +22,10 @@ object QuestionCatalog {
 
     /**
      * Bump whenever any source array is edited. Forces a rebuild of the question rows. Version 3
-     * dropped the premium rows, whose content now comes from the pack bank.
+     * dropped the premium rows, whose content now comes from the pack bank. Version 4 added options
+     * C and D and the History, Arts & Culture and Sports & Pop Culture questions.
      */
-    const val MAPPING_VERSION = 3
+    const val MAPPING_VERSION = 4
 
     // ── Truth or Dare ────────────────────────────────────────────────────────
     // truth_texts (40) and dare_texts (52) split across four themed packs.
@@ -53,11 +54,15 @@ object QuestionCatalog {
     private val BODY_PERSONA = listOf(2, 10, 11, 13, 15, 16, 19, 21)
 
     // ── Trivia ───────────────────────────────────────────────────────────────
-    // quiz_questions (30) split by subject.
+    // quiz_questions (150) split by subject. 0–29 are the originals, 30–59 add ten to each of the
+    // first three packs, and the three later packs take thirty each.
 
-    private val GEOGRAPHY = listOf(1, 2, 8, 10, 15, 18, 21, 24, 28)
-    private val SPACE_SCIENCE = listOf(0, 4, 5, 6, 7, 12, 13, 16, 17, 19, 22, 29)
-    private val MIXED_BAG = listOf(3, 9, 11, 14, 20, 23, 25, 26, 27)
+    private val GEOGRAPHY = listOf(1, 2, 8, 10, 15, 18, 21, 24, 28) + (30..39)
+    private val SPACE_SCIENCE = listOf(0, 4, 5, 6, 7, 12, 13, 16, 17, 19, 22, 29) + (40..49)
+    private val MIXED_BAG = listOf(3, 9, 11, 14, 20, 23, 25, 26, 27) + (50..59)
+    private val HISTORY = (60..89).toList()
+    private val ARTS_CULTURE = (90..119).toList()
+    private val SPORTS_POP = (120..149).toList()
 
     /**
      * packId → the questions it contains. Packs absent from this map contribute no text
@@ -96,7 +101,16 @@ object QuestionCatalog {
                 refs(QuestionSource.OFFICIAL_TRIVIA, SPACE_SCIENCE),
 
         QuestionPackCatalog.OFFICIAL_MIXED_BAG.id to
-                refs(QuestionSource.OFFICIAL_TRIVIA, MIXED_BAG)
+                refs(QuestionSource.OFFICIAL_TRIVIA, MIXED_BAG),
+
+        QuestionPackCatalog.OFFICIAL_HISTORY.id to
+                refs(QuestionSource.OFFICIAL_TRIVIA, HISTORY),
+
+        QuestionPackCatalog.OFFICIAL_ARTS_CULTURE.id to
+                refs(QuestionSource.OFFICIAL_TRIVIA, ARTS_CULTURE),
+
+        QuestionPackCatalog.OFFICIAL_SPORTS_POP.id to
+                refs(QuestionSource.OFFICIAL_TRIVIA, SPORTS_POP)
     )
 
     fun questionsFor(packId: String): List<QuestionRef> = byPack[packId].orEmpty()

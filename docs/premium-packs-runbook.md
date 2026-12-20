@@ -21,8 +21,10 @@ No app release is needed.
    lists `truths`, `dares`, `sticky` or `trivia` (format in the repo README).
    - Edit **every language** you ship (`en`, `es`). A language missing from a pack falls back to `en`.
    - Truth or Dare packs need both `truths` and `dares` in each language.
-   - Trivia `correct` must be `"A"` or `"B"`. Sticky dares need `text`, `presentContinuous` and
-     `durationSeconds` (> 0).
+   - Trivia needs `optionA` and `optionB`. Add `optionC` and `optionD` as wrong answers, and keep
+     `correct` as `"A"` or `"B"`: app versions with two-option quizzes drop a `"C"` or `"D"` key,
+     but still play the question with its first two options. Sticky dares need `text`,
+     `presentContinuous` and `durationSeconds` (> 0).
 2. Bump `contentVersion` by one.
 3. Validate, then publish (see [§5](#5-validate-and-publish-a-change)).
 

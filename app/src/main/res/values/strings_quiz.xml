@@ -1,0 +1,922 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quiz: question, its four options and the key. Append-only: indices are
+         stored per pack in QuestionCatalog, so never reorder or delete an item. -->
+    <string-array name="quiz_questions">
+        <item>How many planets are in the solar system?</item>
+        <item>What is the capital of France?</item>
+        <item>What is the largest ocean on Earth?</item>
+        <item>How many sides does a hexagon have?</item>
+        <item>What gas do plants absorb from the air?</item>
+        <item>Which planet is closest to the Sun?</item>
+        <item>How many legs does a spider have?</item>
+        <item>What is the hardest natural substance?</item>
+        <item>How many continents are there on Earth?</item>
+        <item>What color do you get mixing blue and yellow?</item>
+        <item>In which country was the Eiffel Tower built?</item>
+        <item>How many hours are in two days?</item>
+        <item>What is the fastest land animal?</item>
+        <item>Which is the smallest planet in the solar system?</item>
+        <item>How many strings does a standard guitar have?</item>
+        <item>What is the capital of Japan?</item>
+        <item>How many bones are in the adult human body?</item>
+        <item>What is the chemical formula for water?</item>
+        <item>Which is the largest country in the world by area?</item>
+        <item>What is the largest planet in the solar system?</item>
+        <item>How many keys does a standard piano have?</item>
+        <item>What is the capital of Australia?</item>
+        <item>How many colors are in a rainbow?</item>
+        <item>Which sport uses a shuttlecock?</item>
+        <item>Which is the smallest ocean on Earth?</item>
+        <item>What is the square root of 144?</item>
+        <item>Who painted the Mona Lisa?</item>
+        <item>How many days are in a leap year?</item>
+        <item>What is the longest river in Africa?</item>
+        <item>Which planet is known for its rings?</item>
+        <item>What is the capital of Canada?</item>
+        <item>What is the largest hot desert in the world?</item>
+        <item>In which country is the ancient city of Petra?</item>
+        <item>What is the capital of Turkey?</item>
+        <item>Which river flows through Cairo?</item>
+        <item>What is the highest mountain in Africa?</item>
+        <item>Which country has the largest population?</item>
+        <item>Which two countries share the longest international border?</item>
+        <item>What is the capital of Brazil?</item>
+        <item>In which country is the city of Marrakech?</item>
+        <item>What is the most abundant gas in Earth\'s atmosphere?</item>
+        <item>What is the chemical symbol for gold?</item>
+        <item>Roughly how long does sunlight take to reach Earth?</item>
+        <item>Which organ produces insulin?</item>
+        <item>What is the hottest planet in the solar system?</item>
+        <item>Who developed the theory of general relativity?</item>
+        <item>What is the largest organ of the human body?</item>
+        <item>What was the first artificial satellite to orbit Earth?</item>
+        <item>How many chromosomes do humans normally have?</item>
+        <item>Which blood type is known as the universal donor?</item>
+        <item>How many minutes are in a full day?</item>
+        <item>What is the currency of the United Kingdom?</item>
+        <item>What is the Roman numeral for 50?</item>
+        <item>What is 15% of 200?</item>
+        <item>Which is the only mammal capable of true flight?</item>
+        <item>How many hearts does an octopus have?</item>
+        <item>Which country gave the Statue of Liberty to the United States?</item>
+        <item>Which language has the most native speakers in the world?</item>
+        <item>How many cards are in a standard deck, without jokers?</item>
+        <item>Which vitamin does your body make when exposed to sunlight?</item>
+        <item>In what year did World War II end?</item>
+        <item>Who was the first person to walk on the Moon?</item>
+        <item>In what year did Christopher Columbus first reach the Americas?</item>
+        <item>Which civilization built Machu Picchu?</item>
+        <item>Who was the first President of the United States?</item>
+        <item>In what year did the Berlin Wall fall?</item>
+        <item>Which empire built the Colosseum?</item>
+        <item>Which ship sank on its maiden voyage in 1912?</item>
+        <item>Which French emperor was defeated at Waterloo?</item>
+        <item>Which was the first country to give women the right to vote in national elections?</item>
+        <item>Who wrote The Communist Manifesto with Friedrich Engels?</item>
+        <item>Which is the only Wonder of the Ancient World still standing?</item>
+        <item>Who was the first woman to win a Nobel Prize?</item>
+        <item>Who invented the movable-type printing press in Europe around 1440?</item>
+        <item>From which country did the United States buy Alaska?</item>
+        <item>Who led the Soviet Union during World War II?</item>
+        <item>In which city was President John F. Kennedy assassinated?</item>
+        <item>Whose expedition was the first to sail all the way around the world?</item>
+        <item>Which city was the capital of the Byzantine Empire?</item>
+        <item>Which Greek city-state sent its famous 300 warriors to Thermopylae?</item>
+        <item>Which British queen reigned for over 70 years, until 2022?</item>
+        <item>What movement did Martin Luther start in 1517?</item>
+        <item>Which Roman city was buried by the eruption of Mount Vesuvius in 79 AD?</item>
+        <item>Which South African leader spent 27 years in prison before becoming president?</item>
+        <item>Abraham Lincoln was president during which war?</item>
+        <item>Which revolution began with the storming of the Bastille in 1789?</item>
+        <item>Which king of Macedonia built a vast empire before dying at 32?</item>
+        <item>On which city was the first atomic bomb used in war dropped?</item>
+        <item>Which Spanish conquistador conquered the Aztec Empire?</item>
+        <item>In what year did the Soviet Union dissolve?</item>
+        <item>Who painted The Starry Night?</item>
+        <item>Who painted the ceiling of the Sistine Chapel?</item>
+        <item>Who wrote Romeo and Juliet?</item>
+        <item>Who wrote Don Quixote?</item>
+        <item>Which composer kept writing music after going deaf, including his Ninth Symphony?</item>
+        <item>Which museum is home to the Mona Lisa?</item>
+        <item>Who wrote One Hundred Years of Solitude?</item>
+        <item>Which Mexican painter is famous for her self-portraits?</item>
+        <item>Pablo Picasso co-founded which art movement?</item>
+        <item>Who wrote the novel 1984?</item>
+        <item>Which Shakespeare character says \"To be, or not to be\"?</item>
+        <item>Who composed The Four Seasons?</item>
+        <item>Who painted Guernica?</item>
+        <item>Which city has a famous opera house with sail-shaped roofs?</item>
+        <item>Who wrote Pride and Prejudice?</item>
+        <item>Which ancient Greek poet is credited with the Iliad and the Odyssey?</item>
+        <item>Who painted The Persistence of Memory, with its melting clocks?</item>
+        <item>Which author created Sherlock Holmes?</item>
+        <item>Which ballet features the Sugar Plum Fairy?</item>
+        <item>Who wrote The Little Prince?</item>
+        <item>Which architect designed the Sagrada Família in Barcelona?</item>
+        <item>Who wrote Les Misérables?</item>
+        <item>What nationality was the composer Frédéric Chopin?</item>
+        <item>In Greek mythology, who is the king of the gods?</item>
+        <item>In Norse mythology, what is the name of Thor\'s hammer?</item>
+        <item>Who wrote The Divine Comedy?</item>
+        <item>Who painted The Birth of Venus?</item>
+        <item>Which Spanish painter created Las Meninas?</item>
+        <item>Which novel opens with the line \"Call me Ishmael\"?</item>
+        <item>What is the name of the technique of painting on wet plaster?</item>
+        <item>How many players does a basketball team have on the court?</item>
+        <item>In which city were the first modern Olympic Games held, in 1896?</item>
+        <item>How long is a marathon?</item>
+        <item>Which Grand Slam tennis tournament is played on grass?</item>
+        <item>How many rings are on the Olympic flag?</item>
+        <item>Which footballer has won the most Ballon d\'Or awards?</item>
+        <item>Which band released Bohemian Rhapsody?</item>
+        <item>Who is known as the King of Pop?</item>
+        <item>Which city did the Beatles come from?</item>
+        <item>Which country hosts the famous Formula 1 street race through Monte Carlo?</item>
+        <item>Who holds the men\'s 100 m world record of 9.58 seconds?</item>
+        <item>What is the name of the wizarding school in Harry Potter?</item>
+        <item>Which video game hero is a plumber in a red cap?</item>
+        <item>Which superhero\'s secret identity is Peter Parker?</item>
+        <item>How many minutes does a regular football (soccer) match last, without stoppage time?</item>
+        <item>In golf, what is a score of one stroke under par called?</item>
+        <item>Which TV series is about the fight for the Iron Throne?</item>
+        <item>In which country was judo created?</item>
+        <item>Which singer released the albums 1989 and Folklore?</item>
+        <item>Which country does the K-pop group BTS come from?</item>
+        <item>In which sport do teams compete for the Stanley Cup?</item>
+        <item>In which sport is the Ryder Cup played?</item>
+        <item>Which social network had a blue bird as its logo?</item>
+        <item>Which singer, called the Queen of Pop, released Like a Prayer?</item>
+        <item>In chess, which piece can only move diagonally?</item>
+        <item>What was Disney\'s first feature-length animated film?</item>
+        <item>Which company makes the PlayStation?</item>
+        <item>What color is the jersey worn by the overall leader of the Tour de France?</item>
+        <item>Which boxer called himself \"The Greatest\"?</item>
+        <item>How many squares are on a chessboard?</item>
+    </string-array>
+
+    <string-array name="quiz_options_a">
+        <item>8</item>
+        <item>London</item>
+        <item>Atlantic</item>
+        <item>5</item>
+        <item>Oxygen</item>
+        <item>Venus</item>
+        <item>6</item>
+        <item>Diamond</item>
+        <item>7</item>
+        <item>Green</item>
+        <item>Italy</item>
+        <item>36</item>
+        <item>Lion</item>
+        <item>Mercury</item>
+        <item>6</item>
+        <item>Tokyo</item>
+        <item>206</item>
+        <item>H2O</item>
+        <item>Russia</item>
+        <item>Saturn</item>
+        <item>80</item>
+        <item>Sydney</item>
+        <item>6</item>
+        <item>Badminton</item>
+        <item>Arctic</item>
+        <item>12</item>
+        <item>Michelangelo</item>
+        <item>365</item>
+        <item>Congo</item>
+        <item>Saturn</item>
+        <item>Toronto</item>
+        <item>Gobi</item>
+        <item>Jordan</item>
+        <item>Istanbul</item>
+        <item>Euphrates</item>
+        <item>Mount Kenya</item>
+        <item>India</item>
+        <item>Russia and China</item>
+        <item>Rio de Janeiro</item>
+        <item>Algeria</item>
+        <item>Nitrogen</item>
+        <item>Ag</item>
+        <item>About 8 seconds</item>
+        <item>Liver</item>
+        <item>Venus</item>
+        <item>Isaac Newton</item>
+        <item>Liver</item>
+        <item>Apollo 11</item>
+        <item>46</item>
+        <item>AB positive</item>
+        <item>1,240</item>
+        <item>Euro</item>
+        <item>L</item>
+        <item>15</item>
+        <item>Flying squirrel</item>
+        <item>1</item>
+        <item>France</item>
+        <item>Spanish</item>
+        <item>48</item>
+        <item>Vitamin C</item>
+        <item>1945</item>
+        <item>Buzz Aldrin</item>
+        <item>1488</item>
+        <item>The Maya</item>
+        <item>George Washington</item>
+        <item>1991</item>
+        <item>Ancient Greece</item>
+        <item>Lusitania</item>
+        <item>Napoleon Bonaparte</item>
+        <item>United States</item>
+        <item>Adam Smith</item>
+        <item>Colossus of Rhodes</item>
+        <item>Marie Curie</item>
+        <item>Galileo Galilei</item>
+        <item>Canada</item>
+        <item>Vladimir Lenin</item>
+        <item>Dallas</item>
+        <item>Vasco da Gama</item>
+        <item>Rome</item>
+        <item>Athens</item>
+        <item>Elizabeth II</item>
+        <item>The Renaissance</item>
+        <item>Rome</item>
+        <item>Desmond Tutu</item>
+        <item>The American Civil War</item>
+        <item>The Russian Revolution</item>
+        <item>Peter the Great</item>
+        <item>Nagasaki</item>
+        <item>Hernán Cortés</item>
+        <item>1989</item>
+        <item>Claude Monet</item>
+        <item>Raphael</item>
+        <item>William Shakespeare</item>
+        <item>Lope de Vega</item>
+        <item>Wolfgang Amadeus Mozart</item>
+        <item>The Prado</item>
+        <item>Gabriel García Márquez</item>
+        <item>Tamara de Lempicka</item>
+        <item>Surrealism</item>
+        <item>Aldous Huxley</item>
+        <item>Hamlet</item>
+        <item>Wolfgang Amadeus Mozart</item>
+        <item>Joan Miró</item>
+        <item>Melbourne</item>
+        <item>Jane Austen</item>
+        <item>Sophocles</item>
+        <item>René Magritte</item>
+        <item>Agatha Christie</item>
+        <item>The Nutcracker</item>
+        <item>Jules Verne</item>
+        <item>Le Corbusier</item>
+        <item>Alexandre Dumas</item>
+        <item>Polish</item>
+        <item>Apollo</item>
+        <item>Gungnir</item>
+        <item>Petrarch</item>
+        <item>Sandro Botticelli</item>
+        <item>Francisco de Goya</item>
+        <item>Treasure Island</item>
+        <item>Mosaic</item>
+        <item>5</item>
+        <item>Paris</item>
+        <item>40 km</item>
+        <item>Roland Garros</item>
+        <item>5</item>
+        <item>Cristiano Ronaldo</item>
+        <item>The Beatles</item>
+        <item>Elvis Presley</item>
+        <item>Liverpool</item>
+        <item>France</item>
+        <item>Carl Lewis</item>
+        <item>Durmstrang</item>
+        <item>Mario</item>
+        <item>Batman</item>
+        <item>80</item>
+        <item>Eagle</item>
+        <item>Game of Thrones</item>
+        <item>China</item>
+        <item>Katy Perry</item>
+        <item>Japan</item>
+        <item>Ice hockey</item>
+        <item>Tennis</item>
+        <item>Facebook</item>
+        <item>Cher</item>
+        <item>Bishop</item>
+        <item>Cinderella</item>
+        <item>Nintendo</item>
+        <item>Green</item>
+        <item>Muhammad Ali</item>
+        <item>49</item>
+    </string-array>
+
+    <string-array name="quiz_options_b">
+        <item>9</item>
+        <item>Paris</item>
+        <item>Pacific</item>
+        <item>6</item>
+        <item>Carbon Dioxide</item>
+        <item>Mercury</item>
+        <item>8</item>
+        <item>Gold</item>
+        <item>9</item>
+        <item>Purple</item>
+        <item>France</item>
+        <item>48</item>
+        <item>Cheetah</item>
+        <item>Mars</item>
+        <item>7</item>
+        <item>Beijing</item>
+        <item>212</item>
+        <item>HO2</item>
+        <item>Canada</item>
+        <item>Jupiter</item>
+        <item>88</item>
+        <item>Canberra</item>
+        <item>7</item>
+        <item>Squash</item>
+        <item>Indian</item>
+        <item>14</item>
+        <item>Leonardo da Vinci</item>
+        <item>366</item>
+        <item>Nile</item>
+        <item>Mars</item>
+        <item>Vancouver</item>
+        <item>Kalahari</item>
+        <item>Egypt</item>
+        <item>Ankara</item>
+        <item>Congo</item>
+        <item>Mount Toubkal</item>
+        <item>China</item>
+        <item>Canada and the US</item>
+        <item>São Paulo</item>
+        <item>Tunisia</item>
+        <item>Oxygen</item>
+        <item>Au</item>
+        <item>About an hour</item>
+        <item>Kidneys</item>
+        <item>Mercury</item>
+        <item>Albert Einstein</item>
+        <item>Brain</item>
+        <item>Explorer 1</item>
+        <item>23</item>
+        <item>O negative</item>
+        <item>1,600</item>
+        <item>Dollar</item>
+        <item>C</item>
+        <item>30</item>
+        <item>Sugar glider</item>
+        <item>2</item>
+        <item>United Kingdom</item>
+        <item>Mandarin Chinese</item>
+        <item>54</item>
+        <item>Vitamin A</item>
+        <item>1939</item>
+        <item>Neil Armstrong</item>
+        <item>1500</item>
+        <item>The Aztecs</item>
+        <item>Thomas Jefferson</item>
+        <item>1989</item>
+        <item>The Ottoman Empire</item>
+        <item>Britannic</item>
+        <item>Louis XIV</item>
+        <item>New Zealand</item>
+        <item>Vladimir Lenin</item>
+        <item>Lighthouse of Alexandria</item>
+        <item>Mother Teresa</item>
+        <item>Johannes Gutenberg</item>
+        <item>United Kingdom</item>
+        <item>Nikita Khrushchev</item>
+        <item>Houston</item>
+        <item>Ferdinand Magellan</item>
+        <item>Athens</item>
+        <item>Corinth</item>
+        <item>Victoria</item>
+        <item>The Protestant Reformation</item>
+        <item>Ostia</item>
+        <item>Steve Biko</item>
+        <item>The War of Independence</item>
+        <item>The French Revolution</item>
+        <item>Philip II</item>
+        <item>Tokyo</item>
+        <item>Francisco Pizarro</item>
+        <item>1991</item>
+        <item>Pablo Picasso</item>
+        <item>Leonardo da Vinci</item>
+        <item>Charles Dickens</item>
+        <item>Miguel de Cervantes</item>
+        <item>Johann Sebastian Bach</item>
+        <item>The Uffizi</item>
+        <item>Mario Vargas Llosa</item>
+        <item>Frida Kahlo</item>
+        <item>Fauvism</item>
+        <item>Ray Bradbury</item>
+        <item>Macbeth</item>
+        <item>Antonio Vivaldi</item>
+        <item>Salvador Dalí</item>
+        <item>Auckland</item>
+        <item>Charlotte Brontë</item>
+        <item>Homer</item>
+        <item>Joan Miró</item>
+        <item>Edgar Allan Poe</item>
+        <item>Swan Lake</item>
+        <item>Antoine de Saint-Exupéry</item>
+        <item>Santiago Calatrava</item>
+        <item>Émile Zola</item>
+        <item>French</item>
+        <item>Zeus</item>
+        <item>Excalibur</item>
+        <item>Boccaccio</item>
+        <item>Titian</item>
+        <item>Diego Velázquez</item>
+        <item>Twenty Thousand Leagues Under the Seas</item>
+        <item>Collage</item>
+        <item>6</item>
+        <item>Athens</item>
+        <item>21.1 km</item>
+        <item>US Open</item>
+        <item>4</item>
+        <item>Lionel Messi</item>
+        <item>Led Zeppelin</item>
+        <item>Prince</item>
+        <item>London</item>
+        <item>Monaco</item>
+        <item>Tyson Gay</item>
+        <item>Beauxbatons</item>
+        <item>Luigi</item>
+        <item>Spider-Man</item>
+        <item>100</item>
+        <item>Bogey</item>
+        <item>The Witcher</item>
+        <item>Japan</item>
+        <item>Adele</item>
+        <item>China</item>
+        <item>Baseball</item>
+        <item>Golf</item>
+        <item>Instagram</item>
+        <item>Whitney Houston</item>
+        <item>Rook</item>
+        <item>Snow White and the Seven Dwarfs</item>
+        <item>Microsoft</item>
+        <item>Pink</item>
+        <item>Mike Tyson</item>
+        <item>64</item>
+    </string-array>
+
+    <string-array name="quiz_options_c">
+        <item>7</item>
+        <item>Berlin</item>
+        <item>Indian</item>
+        <item>7</item>
+        <item>Nitrogen</item>
+        <item>Earth</item>
+        <item>10</item>
+        <item>Iron</item>
+        <item>8</item>
+        <item>Orange</item>
+        <item>Belgium</item>
+        <item>24</item>
+        <item>Horse</item>
+        <item>Venus</item>
+        <item>4</item>
+        <item>Seoul</item>
+        <item>196</item>
+        <item>CO2</item>
+        <item>China</item>
+        <item>Neptune</item>
+        <item>76</item>
+        <item>Melbourne</item>
+        <item>5</item>
+        <item>Tennis</item>
+        <item>Southern</item>
+        <item>11</item>
+        <item>Raphael</item>
+        <item>364</item>
+        <item>Niger</item>
+        <item>Venus</item>
+        <item>Ottawa</item>
+        <item>Arabian</item>
+        <item>Israel</item>
+        <item>Izmir</item>
+        <item>Nile</item>
+        <item>Mount Elgon</item>
+        <item>United States</item>
+        <item>Chile and Argentina</item>
+        <item>Brasília</item>
+        <item>Egypt</item>
+        <item>Carbon dioxide</item>
+        <item>Go</item>
+        <item>About 8 minutes</item>
+        <item>Stomach</item>
+        <item>Mars</item>
+        <item>Stephen Hawking</item>
+        <item>Skin</item>
+        <item>Vostok 1</item>
+        <item>44</item>
+        <item>A positive</item>
+        <item>1,440</item>
+        <item>Franc</item>
+        <item>D</item>
+        <item>20</item>
+        <item>Bat</item>
+        <item>8</item>
+        <item>Spain</item>
+        <item>English</item>
+        <item>52</item>
+        <item>Vitamin B12</item>
+        <item>1944</item>
+        <item>Yuri Gagarin</item>
+        <item>1492</item>
+        <item>The Olmecs</item>
+        <item>Abraham Lincoln</item>
+        <item>1985</item>
+        <item>The Roman Empire</item>
+        <item>Queen Mary</item>
+        <item>Charlemagne</item>
+        <item>United Kingdom</item>
+        <item>Karl Marx</item>
+        <item>Hanging Gardens of Babylon</item>
+        <item>Rosalind Franklin</item>
+        <item>Leonardo da Vinci</item>
+        <item>Russia</item>
+        <item>Leon Trotsky</item>
+        <item>Washington, D.C.</item>
+        <item>Christopher Columbus</item>
+        <item>Constantinople</item>
+        <item>Thebes</item>
+        <item>Elizabeth I</item>
+        <item>The Enlightenment</item>
+        <item>Pompeii</item>
+        <item>Jacob Zuma</item>
+        <item>The Korean War</item>
+        <item>The American Revolution</item>
+        <item>Alexander the Great</item>
+        <item>Osaka</item>
+        <item>Hernando de Soto</item>
+        <item>1985</item>
+        <item>Vincent van Gogh</item>
+        <item>Botticelli</item>
+        <item>Christopher Marlowe</item>
+        <item>Francisco de Quevedo</item>
+        <item>Ludwig van Beethoven</item>
+        <item>The British Museum</item>
+        <item>Julio Cortázar</item>
+        <item>Georgia O\'Keeffe</item>
+        <item>Cubism</item>
+        <item>H. G. Wells</item>
+        <item>Othello</item>
+        <item>Johann Sebastian Bach</item>
+        <item>Pablo Picasso</item>
+        <item>Cape Town</item>
+        <item>Emily Brontë</item>
+        <item>Plato</item>
+        <item>Salvador Dalí</item>
+        <item>Charles Dickens</item>
+        <item>Sleeping Beauty</item>
+        <item>Albert Camus</item>
+        <item>Antoni Gaudí</item>
+        <item>Gustave Flaubert</item>
+        <item>Austrian</item>
+        <item>Poseidon</item>
+        <item>Mjölnir</item>
+        <item>Virgil</item>
+        <item>Raphael</item>
+        <item>El Greco</item>
+        <item>Moby-Dick</item>
+        <item>Watercolor</item>
+        <item>7</item>
+        <item>London</item>
+        <item>42.195 km</item>
+        <item>Australian Open</item>
+        <item>6</item>
+        <item>Michel Platini</item>
+        <item>Queen</item>
+        <item>Justin Timberlake</item>
+        <item>Manchester</item>
+        <item>Italy</item>
+        <item>Usain Bolt</item>
+        <item>Ilvermorny</item>
+        <item>Wario</item>
+        <item>Superman</item>
+        <item>90</item>
+        <item>Albatross</item>
+        <item>Vikings</item>
+        <item>South Korea</item>
+        <item>Taylor Swift</item>
+        <item>Thailand</item>
+        <item>American football</item>
+        <item>Sailing</item>
+        <item>Twitter</item>
+        <item>Kylie Minogue</item>
+        <item>Knight</item>
+        <item>Pinocchio</item>
+        <item>Sony</item>
+        <item>Red</item>
+        <item>Joe Frazier</item>
+        <item>81</item>
+    </string-array>
+
+    <string-array name="quiz_options_d">
+        <item>10</item>
+        <item>Madrid</item>
+        <item>Arctic</item>
+        <item>8</item>
+        <item>Hydrogen</item>
+        <item>Mars</item>
+        <item>12</item>
+        <item>Quartz</item>
+        <item>10</item>
+        <item>Brown</item>
+        <item>Spain</item>
+        <item>72</item>
+        <item>Greyhound</item>
+        <item>Neptune</item>
+        <item>8</item>
+        <item>Osaka</item>
+        <item>230</item>
+        <item>NaCl</item>
+        <item>United States</item>
+        <item>Uranus</item>
+        <item>96</item>
+        <item>Perth</item>
+        <item>8</item>
+        <item>Table tennis</item>
+        <item>Atlantic</item>
+        <item>16</item>
+        <item>Rembrandt</item>
+        <item>360</item>
+        <item>Zambezi</item>
+        <item>Mercury</item>
+        <item>Montreal</item>
+        <item>Sahara</item>
+        <item>Lebanon</item>
+        <item>Antalya</item>
+        <item>Niger</item>
+        <item>Kilimanjaro</item>
+        <item>Indonesia</item>
+        <item>Russia and Kazakhstan</item>
+        <item>Salvador</item>
+        <item>Morocco</item>
+        <item>Argon</item>
+        <item>Gd</item>
+        <item>About a day</item>
+        <item>Pancreas</item>
+        <item>Jupiter</item>
+        <item>Niels Bohr</item>
+        <item>Lungs</item>
+        <item>Sputnik 1</item>
+        <item>48</item>
+        <item>B negative</item>
+        <item>2,400</item>
+        <item>Pound sterling</item>
+        <item>X</item>
+        <item>35</item>
+        <item>Colugo</item>
+        <item>3</item>
+        <item>Italy</item>
+        <item>Hindi</item>
+        <item>56</item>
+        <item>Vitamin D</item>
+        <item>1950</item>
+        <item>Michael Collins</item>
+        <item>1519</item>
+        <item>The Inca</item>
+        <item>John Adams</item>
+        <item>1979</item>
+        <item>The Byzantine Empire</item>
+        <item>Titanic</item>
+        <item>Louis XVI</item>
+        <item>France</item>
+        <item>Max Weber</item>
+        <item>Great Pyramid of Giza</item>
+        <item>Florence Nightingale</item>
+        <item>Martin Luther</item>
+        <item>Spain</item>
+        <item>Joseph Stalin</item>
+        <item>Chicago</item>
+        <item>James Cook</item>
+        <item>Alexandria</item>
+        <item>Sparta</item>
+        <item>Mary I</item>
+        <item>The Counter-Reformation</item>
+        <item>Carthage</item>
+        <item>Nelson Mandela</item>
+        <item>The Mexican-American War</item>
+        <item>The Industrial Revolution</item>
+        <item>Frederick the Great</item>
+        <item>Hiroshima</item>
+        <item>Vasco Núñez de Balboa</item>
+        <item>1995</item>
+        <item>Salvador Dalí</item>
+        <item>Michelangelo</item>
+        <item>Oscar Wilde</item>
+        <item>Benito Pérez Galdós</item>
+        <item>Frédéric Chopin</item>
+        <item>The Louvre</item>
+        <item>Isabel Allende</item>
+        <item>Remedios Varo</item>
+        <item>Baroque</item>
+        <item>George Orwell</item>
+        <item>King Lear</item>
+        <item>George Frideric Handel</item>
+        <item>Francisco de Goya</item>
+        <item>Sydney</item>
+        <item>Virginia Woolf</item>
+        <item>Aristotle</item>
+        <item>Frida Kahlo</item>
+        <item>Arthur Conan Doyle</item>
+        <item>Giselle</item>
+        <item>Marcel Proust</item>
+        <item>Frank Gehry</item>
+        <item>Victor Hugo</item>
+        <item>German</item>
+        <item>Hades</item>
+        <item>Durandal</item>
+        <item>Dante Alighieri</item>
+        <item>Caravaggio</item>
+        <item>Bartolomé Esteban Murillo</item>
+        <item>Robinson Crusoe</item>
+        <item>Fresco</item>
+        <item>4</item>
+        <item>Rome</item>
+        <item>50 km</item>
+        <item>Wimbledon</item>
+        <item>7</item>
+        <item>Johan Cruyff</item>
+        <item>The Rolling Stones</item>
+        <item>Michael Jackson</item>
+        <item>Birmingham</item>
+        <item>Spain</item>
+        <item>Yohan Blake</item>
+        <item>Hogwarts</item>
+        <item>Toad</item>
+        <item>Iron Man</item>
+        <item>120</item>
+        <item>Birdie</item>
+        <item>The Rings of Power</item>
+        <item>Brazil</item>
+        <item>Ariana Grande</item>
+        <item>South Korea</item>
+        <item>Basketball</item>
+        <item>Cricket</item>
+        <item>Snapchat</item>
+        <item>Madonna</item>
+        <item>Queen</item>
+        <item>Fantasia</item>
+        <item>Sega</item>
+        <item>Yellow</item>
+        <item>George Foreman</item>
+        <item>100</item>
+    </string-array>
+
+    <string-array name="quiz_correct_options">
+        <item>A</item>
+        <item>B</item>
+        <item>B</item>
+        <item>B</item>
+        <item>B</item>
+        <item>B</item>
+        <item>B</item>
+        <item>A</item>
+        <item>A</item>
+        <item>A</item>
+        <item>B</item>
+        <item>B</item>
+        <item>B</item>
+        <item>A</item>
+        <item>A</item>
+        <item>A</item>
+        <item>A</item>
+        <item>A</item>
+        <item>A</item>
+        <item>B</item>
+        <item>B</item>
+        <item>B</item>
+        <item>B</item>
+        <item>A</item>
+        <item>A</item>
+        <item>A</item>
+        <item>B</item>
+        <item>B</item>
+        <item>B</item>
+        <item>A</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+        <item>D</item>
+        <item>A</item>
+        <item>B</item>
+    </string-array>
+</resources>

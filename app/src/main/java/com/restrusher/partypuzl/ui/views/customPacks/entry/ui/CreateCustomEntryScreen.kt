@@ -68,8 +68,7 @@ fun CreateCustomEntryScreen(
         onKindChange = viewModel::onKindChange,
         onTextChange = viewModel::onTextChange,
         onDurationChange = viewModel::onDurationChange,
-        onOptionAChange = viewModel::onOptionAChange,
-        onOptionBChange = viewModel::onOptionBChange,
+        onOptionChange = viewModel::onOptionChange,
         onCorrectChange = viewModel::onCorrectOptionChange,
         onSave = { viewModel.onSave(onSaved) },
         modifier = modifier
@@ -83,8 +82,7 @@ private fun CreateCustomEntryContent(
     onKindChange: (CustomEntryType) -> Unit,
     onTextChange: (String) -> Unit,
     onDurationChange: (Int) -> Unit,
-    onOptionAChange: (String) -> Unit,
-    onOptionBChange: (String) -> Unit,
+    onOptionChange: (Int, String) -> Unit,
     onCorrectChange: (Char) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier
@@ -108,8 +106,7 @@ private fun CreateCustomEntryContent(
                 onKindChange = onKindChange,
                 onTextChange = onTextChange,
                 onDurationChange = onDurationChange,
-                onOptionAChange = onOptionAChange,
-                onOptionBChange = onOptionBChange,
+                onOptionChange = onOptionChange,
                 onCorrectChange = onCorrectChange
             )
 
@@ -145,8 +142,7 @@ private fun EntryForm(
     onKindChange: (CustomEntryType) -> Unit,
     onTextChange: (String) -> Unit,
     onDurationChange: (Int) -> Unit,
-    onOptionAChange: (String) -> Unit,
-    onOptionBChange: (String) -> Unit,
+    onOptionChange: (Int, String) -> Unit,
     onCorrectChange: (Char) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -168,8 +164,7 @@ private fun EntryForm(
         CustomEntryType.TRIVIA -> TriviaForm(
             state = state,
             onTextChange = onTextChange,
-            onOptionAChange = onOptionAChange,
-            onOptionBChange = onOptionBChange,
+            onOptionChange = onOptionChange,
             onCorrectChange = onCorrectChange,
             modifier = modifier
         )
@@ -185,8 +180,7 @@ private fun CreateCustomEntrySample(state: CreateCustomEntryState) {
             onKindChange = {},
             onTextChange = {},
             onDurationChange = {},
-            onOptionAChange = {},
-            onOptionBChange = {},
+            onOptionChange = { _, _ -> },
             onCorrectChange = {},
             onSave = {}
         )
