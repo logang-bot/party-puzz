@@ -24,12 +24,12 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 | Phase | State | Notes |
 |---|---|---|
 | 1. Intro | ✅ Done, checked on a device | Background merge and matchup centring fixed after feedback |
-| 2. Shared results | ✅ Built, compiles, tests and lint pass. **Not yet checked on a device** (the only AVD here is the off-limits Pixel_9a) | See the checklist below |
+| 2. Shared results | ✅ Done, checked by the user | |
 | 3. Hot Potato | ⏳ Not started | |
 | 4. Simon Says | ⏳ Not started | |
 | 5. Shape Master | ⏳ Not started | Replaces Circle Master |
 
-Nothing is committed yet. The work sits in the working tree on `main`; commit only when the user asks.
+Phases 1–2 are committed and pushed on `main` (`ed07f9f`). Commit only when the user asks.
 
 ## Phase 2: what to check on a device
 
