@@ -138,7 +138,7 @@ When Party Puzl leaves both sub-modes active, `activeOutcomeMode` resolves Coupl
 
 Couples events keep their existing illustrations (`img_kiss`, `img_choose_kissers`, `img_love_declaration`, `img_love_act`, `img_lovers`) rather than the generic badge.
 
-`BarEvent.GiveDrinksPickTarget` is the one outcome that is not tap-to-dismiss: it renders one `DealOptionButton` per candidate. Choosing one swaps the event for `BarEvent.GiveDrinks` in place, keeping `outcomeStage` at `REVEALED` so it does not re-spin.
+`BarEvent.GiveDrinksPickTarget` is the one outcome that is not tap-to-dismiss: it renders one `DealOptionButton` per candidate. Choosing one swaps the event for `BarEvent.GiveDrinks` in place, keeping `outcomeStage` at `REVEALED` so it does not re-spin. The buttons and the "Tap to dismiss" hint that replaces them sit in one `AnimatedContent` (`OutcomeFooter`), so the panel animates to its new height instead of jumping.
 
 > The animated beer-glass `DrinksFillIndicator` was removed with this redesign. Drink counts are carried by the message copy.
 

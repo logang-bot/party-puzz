@@ -265,7 +265,7 @@ The options are shuffled when the deal is built (`TriviaPrompt.toQuizQuestion()`
 - Correct option turns **green**
 - Wrong option (if selected) turns **red**
 - Unselected wrong option dims
-- "Tap to dismiss" hint appears
+- "Tap to dismiss" hint appears through `DismissHint` (`DismissHint.kt`), which grows its height before fading in, so the centred content above glides up instead of jumping. Use it for any hint that appears only after the player acts
 
 **Dismissal:** Only available after an answer is selected. A correct answer rewards, a wrong one punishes — see [outcome-presentation.md](outcome-presentation.md).
 

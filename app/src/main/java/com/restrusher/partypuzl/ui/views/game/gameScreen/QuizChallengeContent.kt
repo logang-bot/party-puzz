@@ -71,17 +71,12 @@ internal fun QuizChallengeContent(
                 selectedIndex = uiState.selectedAnswerIndex,
                 onAnswerSelected = { if (!answered) onAnswerSelected(it) }
             )
-            if (answered) {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(
-                        if (uiState.isModeActive) R.string.tap_to_continue else R.string.tap_to_dismiss
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onBackground.ink(Ink.Tertiary),
-                    textAlign = TextAlign.Center
+            DismissHint(
+                visible = answered,
+                text = stringResource(
+                    if (uiState.isModeActive) R.string.tap_to_continue else R.string.tap_to_dismiss
                 )
-            }
+            )
         }
         uiState.selectedPlayer?.let { player ->
             Text(

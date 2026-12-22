@@ -1,5 +1,6 @@
 package com.restrusher.partypuzl.ui.views.game.gameScreen.outcome
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -8,6 +9,10 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -147,23 +152,38 @@ internal fun SharedTransitionScope.OutcomeRevealContent(
         }
         Spacer(Modifier.height(24.dp))
 
-        if (barEvent is BarEvent.GiveDrinksPickTarget) {
-            barEvent.candidates.forEach { name ->
-                DealOptionButton(
-                    text = name,
-                    onClick = { onGiveDrinksTargetSelected(name) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(8.dp))
-            }
-        } else {
-            Text(
-                text = stringResource(R.string.tap_to_dismiss),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onBackground.ink(Ink.Tertiary),
-                textAlign = TextAlign.Center
-            )
+        AnimatedContent(
+            targetState = (barEvent as? BarEvent.GiveDrinksPickTarget)?.candidates,
+            transitionSpec = { fadeIn(tween(250, delayMillis = 150)) togetherWith fadeOut(tween(150)) },
+            contentAlignment = Alignment.TopCenter,
+            modifier = Modifier.fillMaxWidth(),
+            label = "outcomeFooter"
+        ) { candidates ->
+            OutcomeFooter(candidates = candidates, onTargetSelected = onGiveDrinksTargetSelected)
         }
+    }
+}
+
+/**
+ * The target buttons while a bar reward still needs a target, then the dismiss hint. The two swap
+ * inside an `AnimatedContent` so the outcome above glides to its new height instead of jumping.
+ */
+@Composable
+private fun OutcomeFooter(candidates: List<String>?, onTargetSelected: (String) -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        candidates?.forEach { name ->
+            DealOptionButton(
+                text = name,
+                onClick = { onTargetSelected(name) },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+        } ?: Text(
+            text = stringResource(R.string.tap_to_dismiss),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onBackground.ink(Ink.Tertiary),
+            textAlign = TextAlign.Center
+        )
     }
 }
 
