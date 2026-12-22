@@ -230,6 +230,7 @@ geometry, so a caller passes at most a tint and never resolves a colour itself:
 | `TintedBright(tint)` | Party detail |
 | `Tinted(tint, strength, baseStop)` | Game config, the pack screens, the deal picker |
 | `TintedGlow(tint, …)` | Challenge reveal, photo moment |
+| `MiniGameIntro(accent)` | Mini-game intro: the accent blooms from the top into the deep teal scene colours (dark) or cream→peach (light). The game screen cross-fades between backgrounds (`AnimatedGameBackground`, 500 ms) |
 | `Flat` | The game shell and the outcome screens, which paint their own |
 | `Drawer` | The navigation drawer sheet |
 

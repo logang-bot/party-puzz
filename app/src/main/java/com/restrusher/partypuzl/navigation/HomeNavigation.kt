@@ -51,6 +51,7 @@ import com.restrusher.partypuzl.ui.theme.appBackground
 import com.restrusher.partypuzl.ui.views.createPlayer.CreatePlayerScreen as CreatePlayerScreenComposable
 import com.restrusher.partypuzl.ui.views.game.gameScreen.GameScreen
 import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGame
+import com.restrusher.partypuzl.ui.views.game.gameScreen.putMiniGameOutcome
 import com.restrusher.partypuzl.ui.views.game.miniGames.circleMaster.CircleMasterScreen
 import com.restrusher.partypuzl.ui.views.game.miniGames.followTheSpot.FollowTheSpotScreen
 import com.restrusher.partypuzl.ui.views.game.miniGames.hotPotato.HotPotatoScreen
@@ -249,31 +250,7 @@ fun HomeNavigation(
                         ) {
                             GameScreen(
                                 onNavigateBack = { navController.popBackStack() },
-                                onNavigateToMiniGame = { miniGame, challenger, opponent ->
-                                    when (miniGame) {
-                                        MiniGame.FOLLOW_THE_SPOT -> navController.navigate(
-                                            FollowTheSpotRoute(
-                                                player1Name = challenger.nickName,
-                                                player1PhotoPath = challenger.photoPath,
-                                                player1AvatarName = challenger.avatarName,
-                                                player2Name = opponent.nickName,
-                                                player2PhotoPath = opponent.photoPath,
-                                                player2AvatarName = opponent.avatarName
-                                            )
-                                        )
-                                        MiniGame.TAP_WAR -> navController.navigate(
-                                            TapWarRoute(
-                                                player1Name = challenger.nickName,
-                                                player1PhotoPath = challenger.photoPath,
-                                                player1AvatarName = challenger.avatarName,
-                                                player2Name = opponent.nickName,
-                                                player2PhotoPath = opponent.photoPath,
-                                                player2AvatarName = opponent.avatarName
-                                            )
-                                        )
-                                        else -> Unit
-                                    }
-                                },
+                                onNavigateToMiniGame = { duel -> duelRouteFor(duel)?.let { navController.navigate(it) } },
                                 onNavigateToGlobalMiniGame = { miniGame ->
                                     when (miniGame) {
                                         MiniGame.HOT_POTATO -> navController.navigate(HotPotatoRoute)
@@ -287,11 +264,8 @@ fun HomeNavigation(
                         }
                         composable<FollowTheSpotRoute> {
                             FollowTheSpotScreen(
-                                onGameFinished = { player1Score, player2Score ->
-                                    navController.previousBackStackEntry?.savedStateHandle?.apply {
-                                        set("mini_game_p1_score", player1Score)
-                                        set("mini_game_p2_score", player2Score)
-                                    }
+                                onGameFinished = { outcome ->
+                                    navController.previousBackStackEntry?.savedStateHandle?.putMiniGameOutcome(outcome)
                                     navController.popBackStack()
                                 },
                                 onAbortGame = {
@@ -304,9 +278,8 @@ fun HomeNavigation(
                         }
                         composable<HotPotatoRoute> {
                             HotPotatoScreen(
-                                onGameFinished = { loserName ->
-                                    navController.previousBackStackEntry?.savedStateHandle
-                                        ?.set("hot_potato_loser", loserName)
+                                onGameFinished = { outcome ->
+                                    navController.previousBackStackEntry?.savedStateHandle?.putMiniGameOutcome(outcome)
                                     navController.popBackStack()
                                 },
                                 onAbortGame = {
@@ -319,9 +292,8 @@ fun HomeNavigation(
                         }
                         composable<SimonSaysRoute> {
                             SimonSaysScreen(
-                                onGameFinished = { loserName ->
-                                    navController.previousBackStackEntry?.savedStateHandle
-                                        ?.set("simon_says_loser", loserName)
+                                onGameFinished = { outcome ->
+                                    navController.previousBackStackEntry?.savedStateHandle?.putMiniGameOutcome(outcome)
                                     navController.popBackStack()
                                 },
                                 onAbortGame = {
@@ -334,9 +306,8 @@ fun HomeNavigation(
                         }
                         composable<CircleMasterRoute> {
                             CircleMasterScreen(
-                                onGameFinished = { loserName ->
-                                    navController.previousBackStackEntry?.savedStateHandle
-                                        ?.set("circle_master_loser", loserName)
+                                onGameFinished = { outcome ->
+                                    navController.previousBackStackEntry?.savedStateHandle?.putMiniGameOutcome(outcome)
                                     navController.popBackStack()
                                 },
                                 onAbortGame = {
@@ -349,11 +320,8 @@ fun HomeNavigation(
                         }
                         composable<TapWarRoute> {
                             TapWarScreen(
-                                onGameFinished = { player1Score, player2Score ->
-                                    navController.previousBackStackEntry?.savedStateHandle?.apply {
-                                        set("mini_game_p1_score", player1Score)
-                                        set("mini_game_p2_score", player2Score)
-                                    }
+                                onGameFinished = { outcome ->
+                                    navController.previousBackStackEntry?.savedStateHandle?.putMiniGameOutcome(outcome)
                                     navController.popBackStack()
                                 },
                                 onAbortGame = {

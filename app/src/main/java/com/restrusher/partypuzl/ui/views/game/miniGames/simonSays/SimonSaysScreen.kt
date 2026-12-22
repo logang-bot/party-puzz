@@ -29,7 +29,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -52,10 +54,12 @@ import com.restrusher.partypuzl.ui.common.LockScreenOrientation
 import com.restrusher.partypuzl.ui.theme.PartyPuzlTheme
 import com.restrusher.partypuzl.ui.views.game.common.MiniGameCountdownOverlay
 import com.restrusher.partypuzl.ui.views.game.common.PlayerPhoto
+import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGameOutcome
+import com.restrusher.partypuzl.ui.views.game.miniGames.results.MiniGameResultGate
 
 @Composable
 fun SimonSaysScreen(
-    onGameFinished: (loserName: String) -> Unit,
+    onGameFinished: (MiniGameOutcome) -> Unit,
     onAbortGame: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SimonSaysViewModel = hiltViewModel()
@@ -66,13 +70,21 @@ fun SimonSaysScreen(
         warningMessage = stringResource(R.string.press_back_again_to_exit),
         onExit = onAbortGame
     )
-    SimonSaysContent(
-        uiState = uiState,
-        onButtonTapped = viewModel::onButtonTapped,
-        onPassConfirmed = viewModel::onPassConfirmed,
-        onDone = { onGameFinished(uiState.loser?.nickName.orEmpty()) },
-        modifier = modifier
-    )
+    var skipBeat by remember { mutableStateOf(false) }
+    Box(modifier = modifier.fillMaxSize()) {
+        SimonSaysContent(
+            uiState = uiState,
+            onButtonTapped = viewModel::onButtonTapped,
+            onPassConfirmed = viewModel::onPassConfirmed,
+            onDone = { skipBeat = true }
+        )
+        MiniGameResultGate(
+            ended = uiState.phase == SimonSaysPhase.GAME_OVER,
+            spec = { uiState.resultSpec() },
+            onContinue = { onGameFinished(MiniGameOutcome.Losers(listOfNotNull(uiState.loser?.nickName))) },
+            skipBeat = skipBeat
+        )
+    }
 }
 
 @Composable

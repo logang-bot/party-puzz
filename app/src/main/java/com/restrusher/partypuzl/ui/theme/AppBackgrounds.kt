@@ -95,6 +95,8 @@ fun Modifier.appBackground(
             baseStop = background.baseStop,
         )
 
+        is PageBackground.MiniGameIntro -> miniGameIntroWash(background.accent, palette.isDark)
+
         PageBackground.Flat -> drawBehind { drawRect(color = palette.base) }
 
         PageBackground.Drawer -> verticalRamp(palette.drawerRamp, midStop = null)
@@ -157,6 +159,19 @@ private fun Modifier.glow(
             radius = size.width * GLOW_RADIUS_RATIO,
         )
     )
+}
+
+/**
+ * The intro's radial bloom, from the top centre down to the page bottom: the design's
+ * `radial-gradient(120% 50% at 50% 0%, <accent> 0%, <mid> 50–55%, <end> 100%)`.
+ */
+private fun Modifier.miniGameIntroWash(accent: Color, isDark: Boolean): Modifier = drawBehind {
+    val stops = if (isDark) {
+        arrayOf(0f to accent.copy(alpha = 0.2f).compositeOver(MiniGameSceneRaised), 0.5f to MiniGameSceneRaised, 1f to MiniGameSceneBase)
+    } else {
+        arrayOf(0f to accent.copy(alpha = 0.33f).compositeOver(MiniGameIntroLightMid), 0.55f to MiniGameIntroLightMid, 1f to MiniGameIntroLightEnd)
+    }
+    drawRect(Brush.radialGradient(*stops, center = Offset(size.width / 2f, 0f), radius = size.height))
 }
 
 /**

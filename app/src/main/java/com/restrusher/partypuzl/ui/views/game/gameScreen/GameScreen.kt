@@ -38,17 +38,15 @@ import com.restrusher.partypuzl.ui.camera.InAppCameraDialog
 import com.restrusher.partypuzl.ui.common.LockScreenOrientation
 import com.restrusher.partypuzl.ui.common.ads.rememberGameSessionExit
 import com.restrusher.partypuzl.ui.common.hasCameraPermission
-import com.restrusher.partypuzl.ui.theme.appBackground
 import kotlinx.coroutines.flow.filterNotNull
 
-private const val KEY_MINI_GAME_P1_SCORE = "mini_game_p1_score"
-private const val KEY_MINI_GAME_P2_SCORE = "mini_game_p2_score"
+private const val KEY_MINI_GAME_ABORTED = "mini_game_aborted"
 private const val PLAYER_RAIL_HEIGHT_DP = 72
 
 @Composable
 fun GameScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToMiniGame: (miniGame: MiniGame, challenger: Player, opponent: Player) -> Unit,
+    onNavigateToMiniGame: (MiniGameDuel) -> Unit,
     onNavigateToGlobalMiniGame: (miniGame: MiniGame) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: GameScreenViewModel = hiltViewModel()
@@ -58,52 +56,14 @@ fun GameScreen(
     val context = LocalContext.current
     val backStackEntry = LocalViewModelStoreOwner.current as? NavBackStackEntry
     LaunchedEffect(backStackEntry) {
-        backStackEntry?.savedStateHandle
-            ?.getStateFlow<Int?>(KEY_MINI_GAME_P1_SCORE, null)
-            ?.filterNotNull()
-            ?.collect { p1Score ->
-                val p2Score = backStackEntry.savedStateHandle
-                    .get<Int>(KEY_MINI_GAME_P2_SCORE) ?: return@collect
-                viewModel.onMiniGameResultReceived(p1Score, p2Score)
-                backStackEntry.savedStateHandle.remove<Int>(KEY_MINI_GAME_P1_SCORE)
-                backStackEntry.savedStateHandle.remove<Int>(KEY_MINI_GAME_P2_SCORE)
-            }
+        backStackEntry?.savedStateHandle?.miniGameOutcomes()?.collect(viewModel::onMiniGameOutcome)
     }
     LaunchedEffect(backStackEntry) {
-        backStackEntry?.savedStateHandle
-            ?.getStateFlow<Boolean?>("mini_game_aborted", null)
-            ?.filterNotNull()
-            ?.collect {
-                viewModel.onMiniGameAborted()
-                backStackEntry.savedStateHandle.remove<Boolean>("mini_game_aborted")
-            }
-    }
-    LaunchedEffect(backStackEntry) {
-        backStackEntry?.savedStateHandle
-            ?.getStateFlow<String?>("hot_potato_loser", null)
-            ?.filterNotNull()
-            ?.collect { loserName ->
-                viewModel.onHotPotatoResultReceived(loserName)
-                backStackEntry.savedStateHandle.remove<String>("hot_potato_loser")
-            }
-    }
-    LaunchedEffect(backStackEntry) {
-        backStackEntry?.savedStateHandle
-            ?.getStateFlow<String?>("simon_says_loser", null)
-            ?.filterNotNull()
-            ?.collect { loserName ->
-                viewModel.onSimonSaysResultReceived(loserName)
-                backStackEntry.savedStateHandle.remove<String>("simon_says_loser")
-            }
-    }
-    LaunchedEffect(backStackEntry) {
-        backStackEntry?.savedStateHandle
-            ?.getStateFlow<String?>("circle_master_loser", null)
-            ?.filterNotNull()
-            ?.collect { loserName ->
-                viewModel.onCircleMasterResultReceived(loserName)
-                backStackEntry.savedStateHandle.remove<String>("circle_master_loser")
-            }
+        val handle = backStackEntry?.savedStateHandle ?: return@LaunchedEffect
+        handle.getStateFlow<Boolean?>(KEY_MINI_GAME_ABORTED, null).filterNotNull().collect {
+            handle.remove<Boolean>(KEY_MINI_GAME_ABORTED)
+            viewModel.onMiniGameAborted()
+        }
     }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -150,11 +110,8 @@ fun GameScreen(
         )
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .appBackground(gameBackground)
-    ) {
+    Box(modifier = modifier.fillMaxSize()) {
+        AnimatedGameBackground(gameBackground)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -199,19 +156,18 @@ fun GameScreen(
                 onChallengeDismissed = viewModel::onChallengeDismissed,
                 onTruthOrDareSkipped = viewModel::onTruthOrDareSkipped,
                 onStickyDareSkipped = viewModel::onStickyDareSkipped,
-                onMiniGameDealFinished = viewModel::onMiniGameDealFinished,
                 onQuizAnswered = viewModel::onQuizAnswered,
-                onMiniGameOpponentSelected = { opponent ->
-                    viewModel.onMiniGameOpponentSelected(opponent)
+                onMiniGameStarted = {
                     val miniGame = uiState.miniGame
                     val challenger = uiState.selectedPlayer
-                    if (miniGame != null && challenger != null) {
-                        onNavigateToMiniGame(miniGame, challenger, opponent)
+                    val rival = uiState.miniGameOpponent
+                    if (miniGame != null) viewModel.onMiniGameStarted()
+                    when {
+                        miniGame == null -> Unit
+                        miniGame.isGlobal -> onNavigateToGlobalMiniGame(miniGame)
+                        challenger != null && rival != null ->
+                            onNavigateToMiniGame(MiniGameDuel(miniGame, challenger, rival, uiState.isModeActive))
                     }
-                },
-                onGlobalMiniGameStarted = {
-                    val miniGame = uiState.miniGame
-                    if (miniGame != null) onNavigateToGlobalMiniGame(miniGame)
                 },
                 onModeEventDismissed = viewModel::onModeEventDismissed,
                 onGiveDrinksTargetSelected = viewModel::onGiveDrinksTargetSelected,

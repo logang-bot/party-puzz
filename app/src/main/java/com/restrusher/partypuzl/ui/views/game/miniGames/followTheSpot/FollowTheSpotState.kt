@@ -15,5 +15,7 @@ data class FollowTheSpotState(
     val player2SpotNormY: Float = 0.5f,
     val isGameRunning: Boolean = false,
     val isCountingDown: Boolean = false,
-    val countdownValue: Int = 3
+    val countdownValue: Int = 3,
+    val hasEnded: Boolean = false,
+    val showLoser: Boolean = false
 )

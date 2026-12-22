@@ -58,7 +58,9 @@ data class FollowTheSpotRoute(
     val player1AvatarName: String?,
     val player2Name: String,
     val player2PhotoPath: String?,
-    val player2AvatarName: String?
+    val player2AvatarName: String?,
+    /** The results show the loser rather than the winner, as a punishment follows. */
+    val showLoser: Boolean = false
 )
 
 @Serializable
@@ -77,5 +79,7 @@ data class TapWarRoute(
     val player1AvatarName: String?,
     val player2Name: String,
     val player2PhotoPath: String?,
-    val player2AvatarName: String?
+    val player2AvatarName: String?,
+    /** The results show the loser rather than the winner, as a punishment follows. */
+    val showLoser: Boolean = false
 )

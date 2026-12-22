@@ -135,7 +135,7 @@ class OutcomeDeckTest {
         ScoredMiniGameResult("Alice", 5, "Bruno", 1),
         ScoredMiniGameResult("Alice", 1, "Bruno", 5),
         ScoredMiniGameResult("Alice", 3, "Bruno", 3),
-        LoserMiniGameResult("Alice")
+        LoserMiniGameResult(listOf("Alice"))
     )
 
     private companion object {

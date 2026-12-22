@@ -15,6 +15,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.restrusher.partypuzl.data.local.appData.appDataSource.GamePlayersList
+import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGameOutcome
+import com.restrusher.partypuzl.ui.views.game.miniGames.results.MiniGameResultGate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.res.stringResource
@@ -33,7 +39,7 @@ import com.restrusher.partypuzl.ui.views.game.common.MiniGameCountdownOverlay
 
 @Composable
 fun TapWarScreen(
-    onGameFinished: (player1Score: Int, player2Score: Int) -> Unit,
+    onGameFinished: (MiniGameOutcome) -> Unit,
     onAbortGame: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TapWarViewModel = hiltViewModel()
@@ -44,13 +50,21 @@ fun TapWarScreen(
         warningMessage = stringResource(R.string.press_back_again_to_exit),
         onExit = onAbortGame
     )
-    TapWarContent(
-        uiState = uiState,
-        onPlayer1Tapped = viewModel::onPlayer1Tapped,
-        onPlayer2Tapped = viewModel::onPlayer2Tapped,
-        onGameFinished = onGameFinished,
-        modifier = modifier
-    )
+    var skipBeat by remember { mutableStateOf(false) }
+    Box(modifier = modifier.fillMaxSize()) {
+        TapWarContent(
+            uiState = uiState,
+            onPlayer1Tapped = viewModel::onPlayer1Tapped,
+            onPlayer2Tapped = viewModel::onPlayer2Tapped,
+            onGameFinished = { _, _ -> skipBeat = true }
+        )
+        MiniGameResultGate(
+            ended = uiState.hasEnded,
+            spec = { uiState.resultSpec(GamePlayersList.PlayersList) },
+            onContinue = { onGameFinished(uiState.outcome()) },
+            skipBeat = skipBeat
+        )
+    }
 }
 
 @Composable

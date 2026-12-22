@@ -57,6 +57,13 @@ sealed interface PageBackground {
         val baseStop: Float = 0.6f,
     ) : PageBackground
 
+    /**
+     * The mini-game intro: [accent] blooms from the top and falls into the deep teal scene
+     * colours in dark, or into a warm cream→peach in light. Covers the whole page, header
+     * included, so the intro never sits on a patch of its own.
+     */
+    data class MiniGameIntro(val accent: Color) : PageBackground
+
     /** The flat page base. The game shell and the outcome screens, which draw their own. */
     data object Flat : PageBackground
 

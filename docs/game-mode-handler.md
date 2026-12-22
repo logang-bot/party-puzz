@@ -62,7 +62,7 @@ All methods are pure state transformers — they receive the current `GameScreen
 |---|---|---|
 | `applyPunishment(state, currentPlayer)` | Player skips or fails a challenge | Builds the punishment deck and picks from it; `currentPlayer` identifies who to exclude from target selection |
 | `applyReward(state)` | Player succeeds at a challenge | Builds the reward deck and picks from it |
-| `applyMiniGameResult(state)` | Finish button tapped on mini-game results | Branches on `state.miniGameResult` (see below). Tie / no result → state unchanged, ViewModel then calls `resetDeal()` |
+| `applyMiniGameResult(state)` | A mini-game route returned its outcome (Continue on the results screen) | Branches on `state.miniGameResult` (see below). Tie / no result → state unchanged, ViewModel then calls `resetDeal()` |
 | `clearEvent(state)` | User taps the landed outcome | Clears the active mode event **and its deck**; the ViewModel then returns the turn to the deal picker |
 
 ### Decks
@@ -94,7 +94,7 @@ data class ScoredMiniGameResult(
     val winner: String? // p1 / p2 name, or null on a tie
 }
 
-data class LoserMiniGameResult(val loserName: String) : MiniGameResult
+data class LoserMiniGameResult(val loserNames: List<String>) : MiniGameResult
 ```
 
 `applyMiniGameResult` pattern-matches on the variant:
@@ -104,7 +104,7 @@ data class LoserMiniGameResult(val loserName: String) : MiniGameResult
 | `ScoredMiniGameResult` with `winner == selectedPlayer.nickName` | Reward the current player (Bar: `GiveDrinks(opponent)`; Couples: random reward) |
 | `ScoredMiniGameResult` with `winner == null` (tie) | No event — `applyMiniGameResult` returns state unchanged; ViewModel falls through to `resetDeal()` |
 | `ScoredMiniGameResult` with `winner == opponent` | Punish the current player (Bar: `TakeDrinks`; Couples: punishment against the current player) |
-| `LoserMiniGameResult` | Punish the named loser (Bar: `TakeDrinks`; Couples: punishment against the loser — `state.players.find { it.nickName == loserName }`) |
+| `LoserMiniGameResult` | Punish the named loser (Bar: `TakeDrinks`; Couples: punishment against the first loser — `state.players.find { it.nickName == loserNames.firstOrNull() }`) |
 | `null` | State returned unchanged (defensive no-op) |
 
 Adding a new mini-game usually means reusing one of the two variants; only introduce a new `MiniGameResult` subtype if its payload is genuinely different, since every handler's `applyMiniGameResult` must exhaustively cover the sealed hierarchy.

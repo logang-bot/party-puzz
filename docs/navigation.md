@@ -37,10 +37,10 @@ HomeScreen
             ├─► CreatePlayerScreen  (create new player)
             ├─► CreatePlayerScreen(playerId)  (edit existing player)
             └─► GameScreen
-                            ├─► FollowTheSpotRoute  (2-player mini-game)
-                            │       └─► back to GameScreen  (p1Score, p2Score via SavedStateHandle)
-                            └─► HotPotatoRoute  (global mini-game)
-                                    └─► back to GameScreen  (loserName via SavedStateHandle)
+                            ├─► FollowTheSpotRoute / TapWarRoute  (2-player mini-games)
+                            │       └─► back to GameScreen  (MiniGameOutcome.Duel via SavedStateHandle)
+                            └─► HotPotatoRoute / SimonSaysRoute / CircleMasterRoute  (global)
+                                    └─► back to GameScreen  (MiniGameOutcome.Losers via SavedStateHandle)
 
 SettingsScreen
     └─► CustomPacksRoute
@@ -89,8 +89,7 @@ The `Scaffold` also paints the page background, via `pageBackgroundFor(currentSc
 ## Back Stack & Result Passing
 
 - **`GameConfigScreen → GameScreen`**: a direct navigation, no pop. Back from `GameScreen` (via the exit dialog) returns to `GameConfigScreen`.
-- **`FollowTheSpotRoute → GameScreen`**: mini-game results (`mini_game_p1_score`, `mini_game_p2_score`) are written to the previous back stack entry's `SavedStateHandle` before calling `popBackStack()`.
-- **`HotPotatoRoute → GameScreen`**: the loser's name (`hot_potato_loser`) is written to `SavedStateHandle`. A dedicated `LaunchedEffect` in `GameScreen` reads it and calls `viewModel.onHotPotatoResultReceived(loserName)`. No `MiniGameResult` is shown on the challenge card — punishment is applied directly via the mode handler.
+- **Mini-game route → `GameScreen`**: every mini-game ends on its results screen; Continue writes a `MiniGameOutcome` to the previous entry's `SavedStateHandle` with `putMiniGameOutcome` (`mini_game_p1_score` / `mini_game_p2_score` for a duel, `mini_game_losers` for a game everyone plays) and pops. `GameScreen` collects `miniGameOutcomes()` into `viewModel.onMiniGameOutcome`, which settles it straight away. Back press inside a game sets `mini_game_aborted` instead. See [minigames.md](minigames.md).
 
 ---
 

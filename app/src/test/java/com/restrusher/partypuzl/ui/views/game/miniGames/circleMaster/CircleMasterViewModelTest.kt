@@ -69,14 +69,14 @@ class CircleMasterViewModelTest {
     }
 
     @Test
-    fun `the best circle wins and the worst one loses`() = runTest(mainRule.dispatcher) {
+    fun `the worst circle loses`() = runTest(mainRule.dispatcher) {
         scoreOf(ellipse(radiusX = 100f, radiusY = 100f))
         viewModel.onScoreAcknowledged()
         viewModel.onPassConfirmed()
         draw(ellipse(radiusX = 100f, radiusY = 100f).take(5))
         viewModel.onScoreAcknowledged()
         assertEquals(CircleMasterPhase.WINNER, state.phase)
-        assertEquals(TestPlayers.alice to TestPlayers.bruno, state.winner to state.loser)
+        assertEquals(listOf(TestPlayers.bruno), state.losers)
     }
 
     private fun TestScope.scoreOf(path: List<Offset>): Int {

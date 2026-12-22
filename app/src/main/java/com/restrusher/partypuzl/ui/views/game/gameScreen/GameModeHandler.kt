@@ -72,7 +72,7 @@ internal class CouplesModeHandler : GameModeHandler {
         when (val result = state.miniGameResult) {
             is ScoredMiniGameResult -> scoredOutcome(state, result)
             is LoserMiniGameResult ->
-                applyPunishment(state, state.players.find { it.nickName == result.loserName })
+                applyPunishment(state, state.players.find { it.nickName == result.loserNames.firstOrNull() })
             null -> state
         }
 

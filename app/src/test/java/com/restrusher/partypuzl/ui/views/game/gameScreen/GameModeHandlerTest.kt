@@ -26,7 +26,7 @@ class GameModeHandlerTest {
     @Test
     fun `losing a bar mini-game means taking drinks`() {
         assertTrue(barEventFor(ScoredMiniGameResult("Alice", 1, "Bruno", 5)) is BarEvent.TakeDrinks)
-        assertTrue(barEventFor(LoserMiniGameResult("Alice")) is BarEvent.TakeDrinks)
+        assertTrue(barEventFor(LoserMiniGameResult(listOf("Alice"))) is BarEvent.TakeDrinks)
     }
 
     @Test
@@ -48,7 +48,7 @@ class GameModeHandlerTest {
 
     @Test
     fun `the couples mini-game loser gets a punishment`() {
-        val lost = turn.copy(miniGameResult = LoserMiniGameResult("Bruno"))
+        val lost = turn.copy(miniGameResult = LoserMiniGameResult(listOf("Bruno")))
         val event = CouplesModeHandler().applyMiniGameResult(lost).couplesMode.activeEvent
         assertEquals(EventCategory.PUNISHMENT, event?.category)
     }

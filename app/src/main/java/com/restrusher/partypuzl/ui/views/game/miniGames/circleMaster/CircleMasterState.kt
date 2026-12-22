@@ -13,8 +13,8 @@ data class CircleMasterState(
     val countdownValue: Int = 3,
     val drawnPath: List<Offset> = emptyList(),
     val currentScore: Int? = null,
-    val winner: Player? = null,
-    val loser: Player? = null
+    /** Everyone on the lowest score once all have drawn: they lose together. */
+    val losers: List<Player> = emptyList()
 ) {
     val currentPlayer: Player? get() = players.getOrNull(currentPlayerIndex)
     val nextPlayer: Player? get() = players.getOrNull(currentPlayerIndex + 1)

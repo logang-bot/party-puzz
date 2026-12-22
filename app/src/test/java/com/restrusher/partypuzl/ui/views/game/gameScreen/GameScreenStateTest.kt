@@ -82,7 +82,7 @@ class GameScreenStateTest {
         assertTrue(tod.copy(truthOrDareChoice = TruthOrDareChoice.DARE).isChallengeDismissible)
         val mini = party.copy(dealType = GameDealType.MINI_GAME)
         assertFalse(mini.isChallengeDismissible)
-        assertTrue(mini.copy(miniGameResult = LoserMiniGameResult("Alice")).isChallengeDismissible)
+        assertTrue(mini.copy(miniGameResult = LoserMiniGameResult(listOf("Alice"))).isChallengeDismissible)
     }
 
     @Test

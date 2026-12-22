@@ -46,7 +46,6 @@
 
     <!-- Bar time event dialog -->
     <string name="skip">Skip</string>
-    <string name="finish">Finish</string>
     <string name="tap_to_continue">Tap to continue</string>
     <string name="bar_event_no_action">Nothing happens — carry on!</string>
     <string name="bar_event_take_drinks">Take %1$d sip(s)!</string>
@@ -450,13 +449,17 @@
 
     <!-- Mini-games -->
     <string name="follow_the_spot">Follow The Spot</string>
-    <string name="follow_the_spot_description">Chase the moving spot and tap it — whoever lands the most hits in 10 seconds wins.</string>
+    <string name="follow_the_spot_tagline">Quick eyes, quicker fingers.</string>
+    <string name="follow_the_spot_summary">Two players share one phone. A spot pops up on your half of the screen: tap it before it moves. Whoever lands the most hits in 10 seconds wins.</string>
     <string name="hot_potato">Hot Potato</string>
-    <string name="hot_potato_description">Pass the phone around — whoever\'s holding it when it explodes loses the round.</string>
+    <string name="hot_potato_tagline">Don\'t be holding it when it blows.</string>
+    <string name="hot_potato_summary">Pass the potato around the group with a tap, then hand the phone on. Nobody knows when it will blow. Whoever is holding it at the boom loses.</string>
     <string name="tap_war">Tap War</string>
-    <string name="tap_war_description">Tap your side as fast as you can — push the bar into your opponent\'s half to win.</string>
+    <string name="tap_war_tagline">A tug of war, but with your thumbs.</string>
+    <string name="tap_war_summary">Two players face off over one phone laid flat between you. Tap your half of the screen as fast as you can to push the bar into your rival\'s side. Get it all the way over to win.</string>
     <string name="simon_says">Simon Says</string>
-    <string name="simon_says_description">Follow the flashing sequence — whoever breaks it first loses.</string>
+    <string name="simon_says_tagline">Watch the colours, then repeat them.</string>
+    <string name="simon_says_summary">Watch the tiles light up, then tap them back in the same order. Pass the phone on, and every turn adds one more colour. The first one to slip up loses.</string>
     <string name="simon_says_round">Round %1$d</string>
     <string name="simon_says_watch_player">Hey %1$s, watch carefully!</string>
     <string name="simon_says_now_your_turn">Your turn, %1$s!</string>
@@ -467,7 +470,8 @@
     <string name="hot_potato_next">Next up</string>
     <string name="hot_potato_boom">BOOM!</string>
     <string name="circle_master">Circle Master</string>
-    <string name="circle_master_description">Take turns drawing a perfect circle — the shakiest hand loses.</string>
+    <string name="circle_master_tagline">One circle. One finger. No wobbling.</string>
+    <string name="circle_master_summary">Everyone draws a circle around the dot with one finger, as close to perfect as you can, then passes the phone on. The lowest score loses.</string>
     <string name="circle_master_draw_instruction">Draw a circle around the dot!</string>
     <string name="circle_master_score_perfect">Flawless!</string>
     <string name="circle_master_score_great">Pretty round!</string>
@@ -475,16 +479,31 @@
     <string name="circle_master_score_try_harder">Could be rounder…</string>
     <string name="circle_master_score_oops">That\'s no circle…</string>
     <string name="circle_master_pass_to">Pass to %1$s and tap here when ready!</string>
-    <string name="circle_master_results">Results</string>
     <string name="start">Start</string>
+    <string name="mini_game_intro_round">Round %1$d · Mini-game</string>
+    <string name="mini_game_how_it_works">How it works</string>
+    <string name="mini_game_hide_details">Hide details</string>
+    <string name="mini_game_everyone_starts">Everyone plays · %1$s starts</string>
+    <string name="mini_game_versus">VS</string>
+    <string name="mini_game_result_winner">Winner!</string>
+    <string name="mini_game_result_oops">Oops!</string>
+    <string name="mini_game_result_tie">Tie!</string>
+    <string name="mini_game_result_continue">Continue</string>
+    <string name="mini_game_result_safe">SAFE</string>
+    <string name="mini_game_result_more">+%1$d</string>
+    <string name="mini_game_result_lowest_score">LOWEST SCORE</string>
+    <string name="mini_game_result_lost_in_round">LOST IN ROUND</string>
+    <string name="tap_war_win_badge">FASTEST THUMBS</string>
+    <string name="tap_war_lose_badge">OUT-TAPPED</string>
+    <string name="tap_war_unit">TAPS</string>
+    <string name="follow_the_spot_win_badge">SHARPEST EYES</string>
+    <string name="follow_the_spot_lose_badge">LOST THE SPOT</string>
+    <string name="follow_the_spot_unit">HITS</string>
+    <string name="simon_says_lose_badge">LOST THE BEAT</string>
+    <string name="circle_master_lose_badge">OUT OF SHAPE</string>
     <string name="tap_to_exit">Tap to exit</string>
-    <string name="mini_game_winner">Winner: %1$s</string>
-    <string name="mini_game_loser">Loser: %1$s</string>
-    <string name="mini_game_tie">It\'s a tie!</string>
-    <string name="mini_game_everyone_plays">Everyone plays!</string>
     <string name="ready">Ready</string>
     <string name="go">Go!</string>
-    <string name="choose_opponent">Choose your opponent</string>
 
     <!-- Party name generator word bank -->
     <string-array name="party_name_first_words">

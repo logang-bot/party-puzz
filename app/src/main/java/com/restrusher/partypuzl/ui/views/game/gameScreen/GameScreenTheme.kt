@@ -2,9 +2,14 @@ package com.restrusher.partypuzl.ui.views.game.gameScreen
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.restrusher.partypuzl.R
@@ -20,9 +25,12 @@ import com.restrusher.partypuzl.ui.theme.BrandTealDeep
 import com.restrusher.partypuzl.ui.theme.BrandTealShade
 import com.restrusher.partypuzl.ui.theme.PageBackground
 import com.restrusher.partypuzl.ui.theme.TintStrength
+import com.restrusher.partypuzl.ui.theme.appBackground
 
 /** The turn phases reach the page base higher up than a normal screen does. */
 private const val TURN_BASE_STOP = 0.55f
+
+private const val BACKGROUND_FADE_MS = 500
 
 /** The photo moment blooms from just below the top rather than from the very edge. */
 private const val PHOTO_GLOW_CENTER_Y = 0.2f
@@ -47,7 +55,8 @@ internal fun rememberGameBackground(
     // Once a truth-or-dare pick is made, the reveal follows the pick's own accent rather than the
     // shared truth-or-dare pink — a truth reads teal, a dare reads pink.
     val dealTint = uiState.truthOrDareChoice?.accent?.tone ?: uiState.dealType?.accent?.tone
-    return remember(uiState.dealPhase, uiState.hasActiveModeEvent, uiState.showCameraRequest, modeTint, dealTint) {
+    val introAccent = uiState.miniGame?.accent?.primary?.takeIf { uiState.isMiniGameIntroShown }
+    return remember(uiState.dealPhase, uiState.hasActiveModeEvent, uiState.showCameraRequest, modeTint, dealTint, introAccent) {
         when {
             uiState.hasActiveModeEvent -> PageBackground.Flat
             uiState.showCameraRequest -> PageBackground.TintedGlow(
@@ -56,10 +65,19 @@ internal fun rememberGameBackground(
                 centerYRatio = PHOTO_GLOW_CENTER_Y,
                 baseStop = PHOTO_BASE_STOP,
             )
+            introAccent != null -> PageBackground.MiniGameIntro(introAccent)
             uiState.dealPhase == GameDealPhase.CHALLENGE_SHOWN ->
                 PageBackground.TintedGlow(tint = dealTint)
             else -> PageBackground.Tinted(tint = modeTint, baseStop = TURN_BASE_STOP)
         }
+    }
+}
+
+/** Paints [background] behind the game, cross-fading whenever the turn changes it. */
+@Composable
+internal fun AnimatedGameBackground(background: PageBackground, modifier: Modifier = Modifier) {
+    Crossfade(targetState = background, animationSpec = tween(BACKGROUND_FADE_MS), label = "gameBackground") {
+        Box(modifier = modifier.fillMaxSize().appBackground(it))
     }
 }
 

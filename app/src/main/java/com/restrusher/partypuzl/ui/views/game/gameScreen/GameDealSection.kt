@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import com.restrusher.partypuzl.data.models.Player
 
 private const val PHASE_ENTER_MS = 320
 private const val PHASE_EXIT_MS = 220
@@ -40,10 +39,8 @@ internal fun GameDealSection(
     onChallengeDismissed: () -> Unit,
     onTruthOrDareSkipped: () -> Unit,
     onStickyDareSkipped: () -> Unit,
-    onMiniGameDealFinished: () -> Unit,
     onQuizAnswered: (Int) -> Unit,
-    onMiniGameOpponentSelected: (Player) -> Unit,
-    onGlobalMiniGameStarted: () -> Unit,
+    onMiniGameStarted: () -> Unit,
     onModeEventDismissed: () -> Unit,
     onGiveDrinksTargetSelected: (String) -> Unit,
     onCameraRequested: () -> Unit,
@@ -91,10 +88,8 @@ internal fun GameDealSection(
                         onChallengeDismissed = onChallengeDismissed,
                         onTruthOrDareSkipped = onTruthOrDareSkipped,
                         onStickyDareSkipped = onStickyDareSkipped,
-                        onMiniGameDealFinished = onMiniGameDealFinished,
                         onQuizAnswered = onQuizAnswered,
-                        onMiniGameOpponentSelected = onMiniGameOpponentSelected,
-                        onGlobalMiniGameStarted = onGlobalMiniGameStarted
+                        onMiniGameStarted = onMiniGameStarted
                     )
                 }
             }
@@ -133,10 +128,8 @@ private fun ChallengeContent(
     onChallengeDismissed: () -> Unit,
     onTruthOrDareSkipped: () -> Unit,
     onStickyDareSkipped: () -> Unit,
-    onMiniGameDealFinished: () -> Unit,
     onQuizAnswered: (Int) -> Unit,
-    onMiniGameOpponentSelected: (Player) -> Unit,
-    onGlobalMiniGameStarted: () -> Unit,
+    onMiniGameStarted: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -147,11 +140,7 @@ private fun ChallengeContent(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                enabled = uiState.isChallengeDismissible &&
-                        !uiState.hasActiveModeEvent &&
-                        !(uiState.isModeActive &&
-                                uiState.dealType == GameDealType.MINI_GAME &&
-                                uiState.miniGameResult != null)
+                enabled = uiState.isChallengeDismissible && !uiState.hasActiveModeEvent
             ) { onChallengeDismissed() }
     ) {
         when (uiState.dealType) {
@@ -175,9 +164,7 @@ private fun ChallengeContent(
 
             GameDealType.MINI_GAME -> MiniGameChallengeContent(
                 uiState = uiState,
-                onOpponentSelected = onMiniGameOpponentSelected,
-                onGlobalMiniGameStarted = onGlobalMiniGameStarted,
-                onFinished = onMiniGameDealFinished,
+                onStarted = onMiniGameStarted,
                 modifier = Modifier.fillMaxSize()
             )
 

@@ -57,7 +57,8 @@ class FollowTheSpotViewModel @Inject constructor(
             player1 = player1,
             player2 = player2,
             isCountingDown = true,
-            countdownValue = COUNTDOWN_START
+            countdownValue = COUNTDOWN_START,
+            showLoser = route.showLoser
         )
         launchCountdown(player1, player2)
     }
@@ -127,7 +128,8 @@ class FollowTheSpotViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         timeRemaining = remaining,
-                        isGameRunning = remaining > 0
+                        isGameRunning = remaining > 0,
+                        hasEnded = remaining == 0
                     )
                 }
             }

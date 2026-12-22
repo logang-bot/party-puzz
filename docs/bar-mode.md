@@ -56,13 +56,13 @@ Bar mode modifies how each deal type ends. The table below shows what changes co
 | **Truth or Dare** | Tap card after choice → deal resets | A **Skip** button appears on the back face of the flip card. Tapping it fires `TakeDrinks`. The normal card tap still resets without an event (challenge completed). |
 | **Quiz** | Tap card after answering → deal resets | The card tap fires a bar event: `TakeDrinks` for a wrong answer, `GiveDrinksPickTarget` for a correct answer. The tap hint changes to "Tap to continue". |
 | **Sticky Dare** | Tap card → creates sticky dare + deal resets | A **Skip** button appears alongside the "Tap to dismiss" hint. Tapping Skip fires `TakeDrinks` and skips the dare (timer **not** started). Cancelling an already-running sticky dare also fires `TakeDrinks`. The normal card tap creates the dare as usual. |
-| **Mini-game** | Tap card after results → deal resets | The "Tap to dismiss" hint is replaced by a **Finish** button. Tapping it fires `GiveDrinks(opponent)` if the current player won, `TakeDrinks` if they lost, or `NoAction` on a tie. The card tap is disabled in bar mode once results are shown. |
+| **Mini-game** | Continue on the results screen → deal resets | The results screen shows the loser instead of the winner. Continue fires `GiveDrinks(opponent)` if the current player won, `TakeDrinks` if they lost, or `NoAction` on a tie, straight away. |
 
-### Skip / Finish button placement
+### Skip button placement
 
 - **Truth or Dare** — Skip replaces the "Tap to dismiss" hint on the back face of the flip card.
 - **Sticky Dare** — Skip is added below the "Tap to dismiss" hint.
-- **Mini-game** — Finish replaces the "Tap to dismiss" hint in the result summary section.
+- **Mini-game** — no button on the card: the outcome is settled when Continue is tapped on the results screen.
 
 ---
 
@@ -160,7 +160,7 @@ The ViewModel delegates event construction to `BarModeState` factory methods. It
 | `onTruthOrDareSkipped()` | Skip button on the Truth or Dare prompt | `TakeDrinks` |
 | `onStickyDareSkipped()` | Skip button on Sticky Dare card | `TakeDrinks` |
 | `cancelStickyDare(id)` (modified) | Cancel button in dares sheet | `TakeDrinks` (bar mode only, after dare removed) |
-| `onMiniGameDealFinished()` | Finish button on mini-game results | `GiveDrinks` / `TakeDrinks` / `NoAction` based on winner |
+| `onMiniGameOutcome(outcome)` | Continue on the mini-game results screen | `GiveDrinks` / `TakeDrinks` / `NoAction` based on winner |
 | `onChallengeDismissed()` (modified) | Quiz card tap after answer | `GiveDrinksPickTarget` (correct) / `TakeDrinks` (wrong) |
 | `onGiveDrinksTargetSelected(name)` | Player button in pick-target dialog | transitions `GiveDrinksPickTarget` → `GiveDrinks` |
 | `onModeEventDismissed()` | Tap on the landed outcome | clears event via handler, returns the turn to the deal picker |
@@ -181,7 +181,7 @@ Mode-specific event logic is fully delegated to `BarModeHandler` — see [game-m
 | `outcome/OutcomeFlavours.kt` | `barRewardFlavours` / `barPunishmentFlavours` |
 | `GameScreenState.kt` | Holds `val barMode: BarModeState` |
 | `GameScreenViewModel.kt` | Delegates event logic to `BarModeHandler` via `GameModeHandler` |
-| `GameDealSection.kt` | Skip / Finish buttons; quiz tap hint; challenge card enabled guard |
+| `GameDealSection.kt` | Skip buttons; quiz tap hint; challenge card enabled guard |
 | `GameDealOverlays.kt` | `OutcomeOverlay` — layers the roll and reveal above the turn |
 | `GameOptionsSource.kt` | `currentGameModeNameRes: Int?` — bridge between `GameConfigScreen` and the ViewModel |
 | `GameConfigScreen.kt` | Sets `GameOptionsSource.currentGameModeNameRes` on composition |

@@ -49,14 +49,21 @@ class TapWarViewModel @Inject constructor(
         )
         _uiState.value = TapWarState(
             player1 = player1, player2 = player2,
-            isCountingDown = true, countdownValue = COUNTDOWN_START
+            isCountingDown = true, countdownValue = COUNTDOWN_START,
+            showLoser = route.showLoser
         )
         launchCountdown(player1, player2)
     }
 
-    fun onPlayer1Tapped() = applyTap(BAR_STEP)
+    fun onPlayer1Tapped() {
+        if (_uiState.value.isGameRunning) _uiState.update { it.copy(player1Taps = it.player1Taps + 1) }
+        applyTap(BAR_STEP)
+    }
 
-    fun onPlayer2Tapped() = applyTap(-BAR_STEP)
+    fun onPlayer2Tapped() {
+        if (_uiState.value.isGameRunning) _uiState.update { it.copy(player2Taps = it.player2Taps + 1) }
+        applyTap(-BAR_STEP)
+    }
 
     private fun applyTap(delta: Float) {
         if (!_uiState.value.isGameRunning) return
@@ -68,6 +75,7 @@ class TapWarViewModel @Inject constructor(
             it.copy(
                 barPosition = newPos,
                 isGameRunning = !p1Won && !p2Won,
+                hasEnded = p1Won || p2Won,
                 winner = when { p1Won -> 1; p2Won -> 2; else -> null }
             )
         }
@@ -117,7 +125,7 @@ class TapWarViewModel @Inject constructor(
                 state.barPosition < 0.5f -> 2
                 else -> null
             }
-            state.copy(isGameRunning = false, winner = winner)
+            state.copy(isGameRunning = false, hasEnded = true, winner = winner)
         }
     }
 

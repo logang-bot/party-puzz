@@ -59,8 +59,7 @@ class CircleMasterViewModel @Inject constructor(
         val state = _uiState.value
         if (state.phase != CircleMasterPhase.SCORE_REVEAL) return
         if (state.isLastPlayer) {
-            val (winner, loser) = resolveWinnerLoser(state.players, state.scores)
-            _uiState.update { it.copy(phase = CircleMasterPhase.WINNER, winner = winner, loser = loser) }
+            _uiState.update { it.copy(phase = CircleMasterPhase.WINNER, losers = lowestScorers(state.players, state.scores)) }
         } else {
             _uiState.update { it.copy(phase = CircleMasterPhase.PASS) }
         }
@@ -101,9 +100,9 @@ class CircleMasterViewModel @Inject constructor(
         return ((1.0 - (sqrt(variance) / avg).coerceIn(0.0, 1.0)) * 100).toInt().coerceIn(0, 100)
     }
 
-    private fun resolveWinnerLoser(players: List<Player>, scores: Map<String, Int>): Pair<Player?, Player?> {
-        val sorted = players.sortedByDescending { scores[it.nickName] ?: 0 }
-        return sorted.firstOrNull() to sorted.lastOrNull()
+    private fun lowestScorers(players: List<Player>, scores: Map<String, Int>): List<Player> {
+        val lowest = players.minOfOrNull { scores[it.nickName] ?: 0 } ?: return emptyList()
+        return players.filter { (scores[it.nickName] ?: 0) == lowest }
     }
 
     override fun onCleared() {

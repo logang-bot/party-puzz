@@ -1,5 +1,7 @@
 # Mini-Games
 
+> A redesign is in progress (intro and results done; Hot Potato, Simon Says and Shape Master to come). See [minigames-redesign.md](minigames-redesign.md).
+
 Mini-games are short competitive sub-games that can appear as a deal type inside the main game loop. They are launched as full-screen routes from `GameScreen` and return a result that the active game mode handler can use to trigger rewards or punishments.
 
 ---
@@ -12,8 +14,10 @@ Defined in `MiniGame.kt`. Each entry declares:
 
 | Property | Type | Purpose |
 |---|---|---|
-| `nameRes` | `@StringRes Int` | Displayed in the challenge card and result UI |
-| `descriptionRes` | `@StringRes Int` | Short one-sentence blurb shown on the deal card (above the opponent selector for two-player games; as the main body for global games) |
+| `nameRes` | `@StringRes Int` | Displayed in the intro and result UI |
+| `taglineRes` | `@StringRes Int` | One-line pitch under the name on the intro (`<key>_tagline`) |
+| `summaryRes` | `@StringRes Int` | Plain-text rules shown when "How it works" is opened (`<key>_summary`) |
+| `accent` | `MiniGameAccent` | The game's colour pair, from `ui/theme/MiniGamePalette.kt` |
 | `minPlayers` | `Int` | Minimum players required for this mini-game to be eligible in a deal |
 | `isGlobal` | `Boolean` | `true` = all players participate; `false` = challenger vs selected opponent |
 
@@ -32,102 +36,91 @@ Current entries:
 0. The **Mini-games** question pack has to be enabled on the setup screen. It is the one pack with no question rows — mini-games are code, not prompts — so `QuestionPackContentLoader` checks its enabled flag directly and reports it as `EnabledPackContent.hasMiniGames`. With the pack off, `MINI_GAME` is dropped from `availableDealTypes` and never appears on the picker or the reel. See [question-packs.md](question-packs.md).
 1. The player taps **Mini-games** into the deal picker's hero slot and confirms it there (or the "Surprise me" reel lands on it), and `GameScreenViewModel.onDealChosen()` starts a `GameDealType.MINI_GAME` challenge.
 2. Any `MiniGame` entry whose `minPlayers ≤ players.size` is eligible.
-3. `dealPhase` advances to `CHALLENGE_SHOWN` and `miniGame` is set in `GameScreenState`.
-4. `MiniGameChallengeContent` is rendered on the challenge card.
+3. `dealPhase` advances to `CHALLENGE_SHOWN` and `miniGame` is set in `GameScreenState`. For a two-player game the rival is picked here too: `RivalPicker` sets `miniGameOpponent` to a random other player, never the same rival twice in a row when there are 3+ players.
+4. `MiniGameChallengeContent` renders the mini-game intro (`miniGames/intro/MiniGameIntroContent`) on the challenge card.
 
 ### Two-player vs Global flow
 
-Both flows funnel through the same `miniGameResult` state on `GameScreenState` and are dismissed by the same `onMiniGameDealFinished` trigger. `MiniGameResult` is a sealed interface with one variant per result shape:
+Every mini-game ends on the shared results screen inside its own route (see [Results screen](#results-screen-minigamesresults)). Continue there pops back to `GameScreen` with a `MiniGameOutcome`, and the game screen settles it straight away: there is no result panel on the challenge card any more.
 
 ```kotlin
-sealed interface MiniGameResult
+sealed interface MiniGameOutcome {          // what a route hands back
+    data class Duel(challengerScore, rivalScore)
+    data class Losers(names: List<String>)  // more than one when they tied for last
+}
+sealed interface MiniGameResult             // what GameScreenState keeps
 data class ScoredMiniGameResult(p1Name, p1Score, p2Name, p2Score) : MiniGameResult
-data class LoserMiniGameResult(loserName) : MiniGameResult
+data class LoserMiniGameResult(loserNames: List<String>) : MiniGameResult
 ```
 
 **Two-player (`isGlobal = false`):**
 ```
-MiniGameChallengeContent shows description + opponent list
+Intro shows challenger VS the rival the game picked (state.miniGameOpponent)
          │
-  user selects opponent
+  "Start" tapped → onMiniGameStarted()
          │
-  "Go" button tapped → onMiniGameOpponentSelected(opponent)
+  GameScreen calls onNavigateToMiniGame(MiniGameDuel(miniGame, challenger, rival, showLoser = isModeActive))
          │
-  GameScreen calls onNavigateToMiniGame(miniGame, challenger, opponent)
+  duelRouteFor(duel) → FollowTheSpotRoute / TapWarRoute (carries showLoser)
          │
-  Mini-game route launched
+  game ends → 1.2 s beat → results screen (winner, or the loser when showLoser)
          │
-  onGameFinished(p1Score, p2Score) → SavedStateHandle
-  ["mini_game_p1_score", "mini_game_p2_score"]
-         │
-  GameScreen reads scores → onMiniGameResultReceived(p1, p2)
-         │
-  ScoredMiniGameResult stored in state.miniGameResult
-         │
-  ScoredResultContent panel shown on challenge card
-         │
-  user taps Finish (mode active) or the card (standard) → onMiniGameDealFinished()
-         │
-  modeHandler.applyMiniGameResult → reward / punishment / no-op + deal reset
+  Continue → savedStateHandle.putMiniGameOutcome(Duel(p1, p2)) + popBackStack
 ```
 
 **Global (`isGlobal = true`):**
 ```
-MiniGameChallengeContent shows large title + "Everyone plays!" + description + Start button
+Intro shows the whole group ("Everyone plays · X starts") + Start button
          │
-  "Start" tapped → onGlobalMiniGameStarted()
-         │
-  GameScreen calls onNavigateToGlobalMiniGame(miniGame)
+  "Start" tapped → onMiniGameStarted() → onNavigateToGlobalMiniGame(miniGame)
          │
   Mini-game route launched (reads all players from GamePlayersList directly)
          │
-  onGameFinished(loserName) → SavedStateHandle [game-specific key]
-  (e.g. "hot_potato_loser", "simon_says_loser")
+  game ends → results screen (the loser(s), everyone else as safe)
          │
-  GameScreen LaunchedEffect reads loserName → game-specific ViewModel handler
-         │
-  LoserMiniGameResult stored in state.miniGameResult
-         │
-  LoserResultContent panel shown on challenge card (shows "Loser: <name>")
-         │
-  user taps Finish (mode active) or the card (standard) → onMiniGameDealFinished()
-         │
-  modeHandler.applyMiniGameResult → punishment for the loser + deal reset
-  (in Bar / Couples / Party Puzl the card flips to the mode event first)
+  Continue → savedStateHandle.putMiniGameOutcome(Losers(names)) + popBackStack
 ```
 
-Global and two-player mini-games share the same state field, the same result-panel scaffolding (`MiniGameChallengeContent`), and the same dismiss trigger (`onMiniGameDealFinished`). The two variants of `MiniGameResult` differ only in which payload they carry and in how each mode handler decides who to punish or reward (see [game-mode-handler.md](game-mode-handler.md)).
+**Back on `GameScreen`:** Start sets `isMiniGamePlaying`, so the intro stays hidden when `GameScreen` comes back and can't flash before the outcome lands. One `LaunchedEffect` collects `savedStateHandle.miniGameOutcomes()` (keys `mini_game_p1_score` / `mini_game_p2_score` / `mini_game_losers`, each taken off the handle once read) into `GameScreenViewModel.onMiniGameOutcome`. That stores the `MiniGameResult` and calls `applyOutcome { modeHandler.applyMiniGameResult(it) }`: with a mode active the punishment / reward spin starts, otherwise the turn moves on. A loser list punishes its first name in Couples; Bar fires one take-drinks event. Back press inside a game still writes `mini_game_aborted` and skips the turn.
 
 ---
 
 ## Challenge-card presentation
 
-`MiniGameChallengeContent` is the single composable that renders everything the mini-game needs on the challenge card — before, during navigation, and after the result comes back. Its layout reacts to two flags:
+`MiniGameChallengeContent` hosts the mini-game on the challenge card. With no result yet it shows the **intro**. Once a result comes back it shows the result panel.
 
-| Flag | Meaning |
-|---|---|
-| `result == null` | Pre-game state: show the description body + the Start / Go affordance |
-| `miniGame.isGlobal` | Drives header size and the "Everyone plays!" subtitle |
+### Intro (`miniGames/intro/`)
 
-**Header treatment** (`MiniGameHeader`):
+One centred screen before every mini-game, in light and dark:
 
-| Situation | Treatment |
-|---|---|
-| Global mini-game, no result yet | `headlineLarge` bold title + `titleMedium` "Everyone plays!" subtitle (resource: `mini_game_everyone_plays`) |
-| Two-player mini-game, no result yet | Small `titleMedium` title (same styling the result panel uses) |
-| Any mini-game with a result set | Small `titleMedium` title — the result text takes visual priority |
+| Piece | File | Notes |
+|---|---|---|
+| "Round N · Mini-game" label | `MiniGameIntroContent.kt` | Draws no background of its own: while the intro is up (`GameScreenState.isMiniGameIntroShown`), `rememberGameBackground` returns `PageBackground.MiniGameIntro(accent)`, which washes the whole page (header and status bar included), and `AnimatedGameBackground` cross-fades to it over 500 ms |
+| Art tile, name, tagline | `MiniGameIntroHero.kt`, `MiniGameArt.kt`, `MiniGameArtDrawings.kt` | 168 dp tile; the art floats gently. Each game has its own Canvas art (Shape Master uses `ShapeMascot`s) |
+| "How it works" | `HowItWorksToggle.kt` | Closed by default; opening grows the space and fades the summary in (380 ms) |
+| Who plays | `MiniGameMatchup.kt`, `RivalSlot.kt` | Duel: challenger · VS · rival slot that flicks through the other players and lands on the pick. Global: overlapping avatars + "Everyone plays · X starts" |
+| Start | `common/AccentPillButton.kt` | Accent pill; the only action |
 
-**Body (result == null):**
+With the system animator scale off (`rememberReduceMotion()`), the rival appears straight away and nothing floats or slides.
 
-- Global: `GlobalMiniGameContent` — renders `stringResource(miniGame.descriptionRes)` and a bottom-anchored `Start` button.
-- Two-player: `OpponentSelectionContent` — renders the description, the selected (current) player's name, and a list of opponent buttons. The `Go` button appears anchored at the bottom once an opponent is picked.
+There is no way to skip a mini-game from the intro (the design's close button is not built).
 
-**Body (result set):**
+### Results screen (`miniGames/results/`)
 
-- `ScoredMiniGameResult` → `ScoredResultContent` (winner / tie headline + both scores)
-- `LoserMiniGameResult` → `LoserResultContent` (`"Loser: <name>"` headline; resource: `mini_game_loser`)
+One animated screen every mini-game ends on (Hot Potato keeps its own until its redesign). Always dark.
 
-Both result panels end with `ResultDismissAction`, which swaps between a `Finish` button (when any game mode is active) and a "Tap to dismiss" hint (Standard mode).
+| Piece | File | Notes |
+|---|---|---|
+| What to show | `MiniGameResultSpec.kt` | `kind` (WIN / LOSE / TIE), `heroes`, `badge`, `prop` (game art or a shape), `details` (score bars or the safe list) |
+| Duel specs | `DuelResultSpec.kt` | `duelResultSpec(DuelStandings, DuelResultStyle)`: winner (or loser with `showLoser`) plus both scores; equal scores give the TIE layout (both avatars, "Tie!", no badge). `duelSide` colours a player by their roster place |
+| Group specs | `GroupResultSpec.kt` | `groupResultSpec(GroupStandings, GroupResultStyle)`: the loser(s), a stat (LOST IN ROUND n / LOWEST SCORE x%) and everyone else as safe |
+| Layout | `MiniGameResultScreen.kt` | Word, heroes, name + badge, score card or safe row, Continue |
+| Pieces | `ResultHeadline`, `ResultBurst`, `ResultBackdrop`, `ResultHeroes`, `ResultAvatar`, `ResultCrown` (crown + rain cloud), `ResultPropArt`, `ResultNameBadge`, `ResultScoreCard`, `ResultSafeRow`, `ResultMotion` | |
+| When it shows | `MiniGameResultGate.kt` | Once the game has ended, after a 1.2 s beat (or straight away on a tap) |
+
+The entrance runs on one `SceneClock` (`common/SceneClock.kt`, 2.2 s): flash 0–0.55 s, glow and word slam 0.08–0.68 s, rings and confetti burst, the player drops in at 0.45 s, crown / cloud and prop at 1.0 s, name, badge, numbers and Continue rise from 0.8 s to 1.4 s, bars grow from 1.25 s. A loss shakes the camera (0.05–0.65 s). Looping decoration (falling confetti, spinning gold ring, throbbing glow, wobbling prop, rain) runs on `rememberAmbientSeconds`. With reduce motion on, the clock is parked on its last frame, loops stop, and the finished screen fades in. Previews also show the last frame.
+
+Badges by game: Tap War FASTEST THUMBS / OUT-TAPPED (TAPS), Follow the Spot SHARPEST EYES / LOST THE SPOT (HITS), Simon Says LOST THE BEAT, Circle Master OUT OF SHAPE.
 
 ---
 
@@ -186,7 +179,7 @@ A 2-player reaction game. Both players hold the phone at opposite ends. A spot a
 
 ### Result
 
-`onGameFinished(player1Score, player2Score)` writes both scores to `SavedStateHandle`. `GameScreenViewModel.onMiniGameResultReceived` constructs a `ScoredMiniGameResult` and stores it in `miniGameResult`; when the user dismisses the result panel, `onMiniGameDealFinished()` calls `modeHandler.applyMiniGameResult` which resolves winner → reward, loser → punishment, tie → no event.
+When the timer runs out `hasEnded` is set and the results screen follows (`FollowTheSpotResult.kt`: hits on each side). Continue hands back `MiniGameOutcome.Duel(player1Score, player2Score)`; `modeHandler.applyMiniGameResult` then resolves winner → reward, loser → punishment, tie → no event.
 
 ### Key files
 
@@ -238,7 +231,7 @@ The centre strip has two visual layers stacked in a `Box`:
 
 ### Result
 
-`onGameFinished(p1Score, p2Score)` writes both scores to `SavedStateHandle` using the shared `mini_game_p1_score` / `mini_game_p2_score` keys (same as Follow the Spot). `GameScreenViewModel.onMiniGameResultReceived` constructs a `ScoredMiniGameResult`.
+The state counts taps (`player1Taps` / `player2Taps`) and sets `hasEnded` when the bar hits an edge or time runs out. The results screen shows the taps (`TapWarResult.kt`), and Continue hands back `MiniGameOutcome.Duel(player1Taps, player2Taps)`, so the taps decide the winner everywhere.
 
 ### Key files
 
@@ -268,7 +261,7 @@ A global mini-game (all registered players participate). The phone represents th
 - A cycling border animation (same 4 pastel colours, 600 ms per step) runs while active.
 - When the hidden timer fires: `isGameRunning = false`, `loserIndex` set → BOOM screen shown.
 - BOOM screen: 💥 emoji, "BOOM!" headline, "Tap to dismiss" hint. The loser's name and the sip prompt are intentionally **not** shown here — the result panel back on `GameScreen` owns that presentation.
-- On dismiss: `onGameFinished(loserName)` → returns to `GameScreen`, which shows the `LoserResultContent` panel (and the mode event, if applicable).
+- On dismiss: `onGameFinished(MiniGameOutcome.Losers(listOf(loser)))` → returns to `GameScreen`, which settles it straight away (the mode event, if applicable).
 
 ### Hidden timer
 
@@ -297,20 +290,7 @@ The timer value is intentionally **never shown** to players.
 
 ### Result passing
 
-Hot Potato uses the same `MiniGameResult` plumbing as Follow The Spot, but packaged as `LoserMiniGameResult(loserName)`. The loser name is handed back via `SavedStateHandle`:
-
-```
-onGameFinished(loserName)
-    → savedStateHandle["hot_potato_loser"] = loserName
-    → GameScreen LaunchedEffect picks up the value
-    → viewModel.onHotPotatoResultReceived(loserName)
-    → state.miniGameResult = LoserMiniGameResult(loserName)
-    → MiniGameChallengeContent renders LoserResultContent panel
-    → user taps Finish (mode active) / card (standard) → onMiniGameDealFinished()
-    → modeHandler.applyMiniGameResult(state) → punishment event (if any) + deal reset
-```
-
-In Bar Time / Couples / Party Puzl modes the challenge card flips to show the punishment event before resetting; in Standard mode the deal resets silently.
+Hot Potato keeps its own BOOM ending for now (it gets the redesign in its own phase). Its "tap to finish" hands back `MiniGameOutcome.Losers(listOf(loser))`, which the game screen settles straight away (see the flow above).
 
 ### Key files
 
@@ -390,18 +370,7 @@ A global mini-game (all registered players participate). The phone is passed aro
 
 ### Result passing
 
-Simon Says uses a dedicated `SavedStateHandle` key (`simon_says_loser`) so it does not collide with the Hot Potato key:
-
-```
-onGameFinished(loserName)
-    → savedStateHandle["simon_says_loser"] = loserName
-    → GameScreen LaunchedEffect picks up the value
-    → viewModel.onSimonSaysResultReceived(loserName)
-    → state.miniGameResult = LoserMiniGameResult(loserName)
-    → MiniGameChallengeContent renders LoserResultContent panel
-    → user taps Finish (mode active) / card (standard) → onMiniGameDealFinished()
-    → modeHandler.applyMiniGameResult(state) → punishment event (if any) + deal reset
-```
+On GAME_OVER the results screen follows after a 1.2 s beat (or at once on a tap): the loser, LOST IN ROUND n, and everyone else as safe (`SimonSaysResult.kt`). Continue hands back `MiniGameOutcome.Losers(listOf(loser))`.
 
 ### Key files
 
@@ -464,8 +433,7 @@ Higher variance in the radii → lower score. A perfect circle has zero variance
 | `countdownValue` | `Int` | 3 → 0 |
 | `drawnPath` | `List<Offset>` | Points collected during DRAWING; cleared on each new turn |
 | `currentScore` | `Int?` | Score computed at draw-end; `null` during DRAWING |
-| `winner` | `Player?` | Highest scorer; set when entering WINNER |
-| `loser` | `Player?` | Lowest scorer; passed back as `LoserMiniGameResult` |
+| `losers` | `List<Player>` | Everyone on the lowest score, set when entering WINNER; tied players lose together |
 | `currentPlayer` *(computed)* | `Player?` | `players[currentPlayerIndex]` |
 | `nextPlayer` *(computed)* | `Player?` | `players[currentPlayerIndex + 1]` or `null` |
 | `isLastPlayer` *(computed)* | `Boolean` | `currentPlayerIndex >= players.size - 1` |
@@ -478,20 +446,11 @@ Higher variance in the radii → lower score. A perfect circle has zero variance
 | `DRAWING` | Active player drags to draw; path collected live |
 | `SCORE_REVEAL` | Drawn path frozen; score percentage + label shown; tap anywhere to continue |
 | `PASS` | Next player info shown; tap anywhere to start their turn |
-| `WINNER` | Sorted scoreboard; tap anywhere to exit and return result |
+| `WINNER` | The shared results screen: the loser(s), LOWEST SCORE x%, everyone else as safe with their score |
 
 ### Result passing
 
-```
-onGameFinished(loserName)
-    → savedStateHandle["circle_master_loser"] = loserName
-    → GameScreen LaunchedEffect picks up the value
-    → viewModel.onCircleMasterResultReceived(loserName)
-    → state.miniGameResult = LoserMiniGameResult(loserName)
-    → MiniGameChallengeContent renders LoserResultContent panel
-    → user taps Finish (mode active) / card (standard) → onMiniGameDealFinished()
-    → modeHandler.applyMiniGameResult(state) → punishment event (if any) + deal reset
-```
+Continue on the results screen (`CircleMasterResult.kt`) hands back `MiniGameOutcome.Losers(losers)`.
 
 ### Key files
 
@@ -508,18 +467,18 @@ onGameFinished(loserName)
 
 ## Adding a New Mini-Game
 
-1. Add an entry to `MiniGame.kt` with `nameRes`, `descriptionRes`, `minPlayers`, and `isGlobal`.
+1. Add an entry to `MiniGame.kt` with `nameRes`, `taglineRes`, `summaryRes`, `accent`, `minPlayers`, and `isGlobal`, and give it art in `MiniGameArt`.
 2. Create a `miniGames/<name>/` package with `<Name>State.kt`, `<Name>ViewModel.kt`, `<Name>Screen.kt`.
 3. Add a `@Serializable` route to `HomeScreenRoutes.kt`:
    - Two-player: `data class` carrying player display info.
    - Global: `data object` (ViewModel reads `GamePlayersList` directly).
 4. In `HomeNavigation.kt`:
    - Add the route to `isFullScreenRoute`.
-   - Add a `composable<XxxRoute>` block that handles `onGameFinished` / `onAbortGame`.
-   - Wire navigation in `onNavigateToMiniGame` (two-player) or `onNavigateToGlobalMiniGame` (global).
-5. In `GameScreen.kt`, handle the new result key in a `LaunchedEffect` if the global pattern is used.
-6. In `GameScreenViewModel.kt`, add a result handler that stores an appropriate `MiniGameResult` variant (`ScoredMiniGameResult` or `LoserMiniGameResult`) — reuse existing variants when possible so each mode handler's `applyMiniGameResult` keeps a flat `when` on the sealed interface.
-7. Add string resources to `values/strings.xml` and `values-es/strings.xml` — at minimum `<name>_description` for the deal card.
+   - Add a `composable<XxxRoute>` block whose `onGameFinished` calls `putMiniGameOutcome(outcome)` and pops, and whose `onAbortGame` sets `mini_game_aborted`.
+   - Two-player: add the route to `duelRouteFor` (`navigation/MiniGameRoutes.kt`) with a `showLoser` arg. Global: add it to `onNavigateToGlobalMiniGame`.
+5. End the game on `MiniGameResultGate` / `MiniGameResultScreen`, with a `DuelResultStyle` or `GroupResultStyle` entry for its badge, prop and numbers.
+6. Hand back a `MiniGameOutcome` (`Duel` or `Losers`): `GameScreen` and the mode handlers already handle both.
+7. Add string resources to `values/strings.xml` and `values-es/strings.xml` — at minimum `<name>_tagline` and `<name>_summary` for the intro.
 8. Use `MiniGameCountdownOverlay` for the pre-game countdown.
 
 Nothing needs doing on the question-packs side: the Mini-games pack has no rows and the setup screen reports `MiniGame.entries.size`, so a new entry shows up in its prompt count automatically.
@@ -531,25 +490,28 @@ Nothing needs doing on the question-packs side: the Mini-games pack has no rows 
 | Key | EN value |
 |---|---|
 | `follow_the_spot` | `"Follow the spot"` |
-| `follow_the_spot_description` | `"Chase the moving spot and tap it — whoever lands the most hits in 10 seconds wins."` |
+| `follow_the_spot_tagline` / `follow_the_spot_summary` | intro pitch / "How it works" text |
 | `hot_potato` | `"Hot potato"` |
-| `hot_potato_description` | `"Pass the phone around — whoever's holding it when it explodes loses the round."` |
+| `hot_potato_tagline` / `hot_potato_summary` | intro pitch / "How it works" text |
 | `hot_potato_tap_to_pass` | `"Tap to pass!"` |
 | `hot_potato_next` | `"Next"` |
 | `hot_potato_boom` | `"BOOM!"` |
-| `mini_game_everyone_plays` | `"Everyone plays!"` |
-| `mini_game_winner` | `"Winner: %1$s"` |
-| `mini_game_tie` | `"It's a tie!"` |
-| `mini_game_loser` | `"Loser: %1$s"` |
-| `choose_opponent` | `"Choose an opponent"` |
+| `mini_game_intro_round` | `"Round %1$d · Mini-game"` |
+| `mini_game_how_it_works` / `mini_game_hide_details` | `"How it works"` / `"Hide details"` |
+| `mini_game_everyone_starts` | `"Everyone plays · %1$s starts"` |
+| `mini_game_versus` | `"VS"` |
+| `mini_game_result_winner` / `_oops` / `_tie` | `"Winner!"` / `"Oops!"` / `"Tie!"` |
+| `mini_game_result_continue` | `"Continue"` |
+| `mini_game_result_safe` / `mini_game_result_more` | `"SAFE"` / `"+%1$d"` |
+| `mini_game_result_lowest_score` / `mini_game_result_lost_in_round` | `"LOWEST SCORE"` / `"LOST IN ROUND"` |
+| `<game>_win_badge` / `<game>_lose_badge` / `<game>_unit` | the results badge and score unit per game |
 | `start` | `"Start"` |
 | `go` | `"Go!"` |
-| `finish` | `"Finish"` |
 | `tap_to_dismiss` | `"Tap to dismiss"` |
 | `tap_war` | `"Tap War"` |
-| `tap_war_description` | `"Tap your side as fast as you can — push the bar into your opponent's half to win."` |
+| `tap_war_tagline` / `tap_war_summary` | intro pitch / "How it works" text |
 | `simon_says` | `"Simon Says"` |
-| `simon_says_description` | `"Follow the flashing sequence — whoever breaks it first loses."` |
+| `simon_says_tagline` / `simon_says_summary` | intro pitch / "How it works" text |
 | `simon_says_round` | `"Round %1$d"` |
 | `simon_says_step` | `"%1$d of %2$d"` (header tally during INPUT) |
 | `simon_says_watch_player` | `"Hey %1$s, watch carefully!"` (SHOWING footer) |
@@ -557,7 +519,7 @@ Nothing needs doing on the question-packs side: the Mini-games pack has no rows 
 | `simon_says_pass_complete` | `"Pass the phone to %1$s and tap here when ready!"` (PASS footer) |
 | `simon_says_missed` | `"Oops, %1$s missed it!"` (GAME_OVER footer) |
 | `circle_master` | `"Circle Master"` |
-| `circle_master_description` | `"Take turns drawing a perfect circle — the shakiest hand loses."` |
+| `circle_master_tagline` / `circle_master_summary` | intro pitch / "How it works" text |
 | `circle_master_draw_instruction` | `"Draw a circle around the dot!"` |
 | `circle_master_score_perfect` | `"Flawless!"` |
 | `circle_master_score_great` | `"Pretty round!"` |
@@ -565,14 +527,14 @@ Nothing needs doing on the question-packs side: the Mini-games pack has no rows 
 | `circle_master_score_try_harder` | `"Could be rounder…"` |
 | `circle_master_score_oops` | `"That's no circle…"` |
 | `circle_master_pass_to` | `"Pass to %1$s and tap here when ready!"` |
-| `circle_master_results` | `"Results"` |
 
-All keys have matching `values-es/strings.xml` entries. Descriptions stay mode-neutral ("loses", never "drinks" or "takes a sip"), because the deal card shows in every mode. The mode's own result panel says what losing means: a sip in Bar Time, a punishment in Couples, nothing in Standard.
+All keys have matching `values-es/strings.xml` entries. Taglines and summaries stay mode-neutral ("loses", never "drinks" or "takes a sip"), because the intro shows in every mode. The mode's own outcome screen says what losing means: a sip in Bar Time, a punishment in Couples, nothing in Standard.
 
 ---
 
 ## Related
 
+- [minigames-redesign.md](minigames-redesign.md) — The in-progress mini-games redesign: status, device checklist and the remaining phases
 - [game-deal-flow.md](game-deal-flow.md) — Full deal phase sequence and challenge card layout
 - [game-mode-handler.md](game-mode-handler.md) — How results trigger rewards and punishments
 - [navigation.md](navigation.md) — Route definitions and back-stack result passing

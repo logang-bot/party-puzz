@@ -51,11 +51,13 @@ import com.restrusher.partypuzl.ui.common.BackPressToExit
 import com.restrusher.partypuzl.ui.common.LockScreenOrientation
 import com.restrusher.partypuzl.ui.theme.PartyPuzlTheme
 import com.restrusher.partypuzl.ui.views.game.common.MiniGameCountdownOverlay
+import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGameOutcome
+import com.restrusher.partypuzl.ui.views.game.miniGames.results.MiniGameResultScreen
 import com.restrusher.partypuzl.ui.views.game.common.PlayerPhoto
 
 @Composable
 fun CircleMasterScreen(
-    onGameFinished: (loserName: String) -> Unit,
+    onGameFinished: (MiniGameOutcome) -> Unit,
     onAbortGame: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CircleMasterViewModel = hiltViewModel()
@@ -72,7 +74,7 @@ fun CircleMasterScreen(
         onDrawEnd = viewModel::onDrawEnd,
         onScoreAcknowledged = viewModel::onScoreAcknowledged,
         onPassConfirmed = viewModel::onPassConfirmed,
-        onDone = { onGameFinished(uiState.loser?.nickName.orEmpty()) },
+        onDone = { onGameFinished(MiniGameOutcome.Losers(uiState.losers.map { it.nickName })) },
         modifier = modifier
     )
 }
@@ -88,7 +90,6 @@ internal fun CircleMasterContent(
     modifier: Modifier = Modifier
 ) {
     val isScoreReveal = uiState.phase == CircleMasterPhase.SCORE_REVEAL
-    val isWinner = uiState.phase == CircleMasterPhase.WINNER
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -96,8 +97,8 @@ internal fun CircleMasterContent(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                enabled = isScoreReveal || isWinner,
-                onClick = { if (isScoreReveal) onScoreAcknowledged() else onDone() }
+                enabled = isScoreReveal,
+                onClick = onScoreAcknowledged
             )
     ) {
         val contentModifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
@@ -115,12 +116,7 @@ internal fun CircleMasterContent(
                 onPassConfirmed = onPassConfirmed,
                 modifier = contentModifier
             )
-            CircleMasterPhase.WINNER -> WinnerContent(
-                players = uiState.players,
-                scores = uiState.scores,
-                winner = uiState.winner,
-                modifier = contentModifier
-            )
+            CircleMasterPhase.WINNER -> MiniGameResultScreen(spec = uiState.resultSpec(), onContinue = onDone)
         }
         AnimatedVisibility(
             visible = uiState.phase == CircleMasterPhase.COUNTDOWN,
@@ -241,61 +237,6 @@ private fun PassContent(nextPlayer: Player?, onPassConfirmed: () -> Unit, modifi
     }
 }
 
-@Composable
-private fun WinnerContent(
-    players: List<Player>,
-    scores: Map<String, Int>,
-    winner: Player?,
-    modifier: Modifier = Modifier
-) {
-    val sorted = players.sortedByDescending { scores[it.nickName] ?: 0 }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.padding(24.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.circle_master_results),
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Spacer(Modifier.height(24.dp))
-        sorted.forEach { player ->
-            val score = scores[player.nickName] ?: 0
-            val isWinner = player.nickName == winner?.nickName
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
-            ) {
-                Box(modifier = Modifier.size(40.dp).clip(CircleShape)) {
-                    PlayerPhoto(player = player, modifier = Modifier.fillMaxSize())
-                }
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = player.nickName.substringBefore(" "),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = if (isWinner) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isWinner) MaterialTheme.appColors.brandAccent else MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = "$score%",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = if (isWinner) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isWinner) MaterialTheme.appColors.brandAccent else MaterialTheme.colorScheme.onBackground
-                )
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        Text(
-            text = stringResource(R.string.tap_to_exit),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
 @StringRes
 private fun scoreLabelRes(score: Int): Int = when {
     score >= 90 -> R.string.circle_master_score_perfect
@@ -335,19 +276,3 @@ private fun ScoreRevealPreview() {
     }
 }
 
-@Preview(name = "Winner – Light", showBackground = true, device = "spec:width=360dp,height=800dp,dpi=420")
-@Composable
-private fun WinnerPreview() {
-    PartyPuzlTheme {
-        CircleMasterContent(
-            uiState = CircleMasterState(
-                players = previewPlayers,
-                phase = CircleMasterPhase.WINNER,
-                scores = mapOf("Alice" to 82, "Bob" to 55),
-                winner = previewPlayers[0],
-                loser = previewPlayers[1]
-            ),
-            onDrawPoint = {}, onDrawEnd = {}, onScoreAcknowledged = {}, onPassConfirmed = {}, onDone = {}
-        )
-    }
-}

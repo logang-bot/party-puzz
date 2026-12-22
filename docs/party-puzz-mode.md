@@ -15,7 +15,7 @@ barMode    = BarModeState(isActive = … || isPartyPuzlMode),
 couplesMode = CouplesModeState(isActive = … || isPartyPuzlMode)
 ```
 
-Both `isActive` flags are set to `true` for Party Puzl. This ensures `isModeActive = true`, which controls shared UI such as the Skip button on Sticky Dare and the Finish button on mini-game results.
+Both `isActive` flags are set to `true` for Party Puzl. This ensures `isModeActive = true`, which controls shared UI such as the Skip button on Sticky Dare and the mini-game results screen showing the loser instead of the winner.
 
 ---
 

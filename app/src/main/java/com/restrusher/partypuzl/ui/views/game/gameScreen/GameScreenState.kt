@@ -34,8 +34,7 @@ data class ScoredMiniGameResult(
     val player1Name: String,
     val player1Score: Int,
     val player2Name: String,
-    val player2Score: Int,
-    val showScoreDetails: Boolean = true
+    val player2Score: Int
 ) : MiniGameResult {
     val winner: String?
         get() = when {
@@ -45,8 +44,9 @@ data class ScoredMiniGameResult(
         }
 }
 
+/** A game everyone plays: who lost, more than one when they tied for last. */
 data class LoserMiniGameResult(
-    val loserName: String
+    val loserNames: List<String>
 ) : MiniGameResult
 
 data class GameScreenState(
@@ -85,6 +85,8 @@ data class GameScreenState(
     val miniGame: MiniGame? = null,
     val miniGameOpponent: Player? = null,
     val miniGameResult: MiniGameResult? = null,
+    /** Start was tapped on the intro; the game's own route is (or was) on screen. */
+    val isMiniGamePlaying: Boolean = false,
     // Bar mode
     val barMode: BarModeState = BarModeState(),
     // Couples mode
@@ -103,6 +105,11 @@ data class GameScreenState(
 
     val isModeActive: Boolean
         get() = barMode.isActive || couplesMode.isActive
+
+    /** The mini-game intro is on screen: a mini-game was dealt and hasn't been played yet. */
+    val isMiniGameIntroShown: Boolean
+        get() = dealPhase == GameDealPhase.CHALLENGE_SHOWN && dealType == GameDealType.MINI_GAME &&
+                miniGame != null && miniGameResult == null
 
     val hasActiveModeEvent: Boolean
         get() = barMode.activeEvent != null || couplesMode.activeEvent != null

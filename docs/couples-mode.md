@@ -95,11 +95,11 @@ Couples mode modifies how each deal type ends. The table below shows what change
 | **Sticky Dare** | Tap card → creates sticky dare + deal resets | A **Skip** button appears alongside the "Tap to dismiss" hint. Tapping Skip fires a punishment event and skips the dare (timer **not** started). Cancelling an already-running sticky dare also fires a punishment event targeted at the dare's original player. The normal card tap creates the dare as usual. |
 | **Mini-game** | Tap card after results → deal resets | The "Tap to dismiss" hint is replaced by a **Finish** button. Tapping it fires a reward event if the current player won, a punishment event if they lost, or resets the deal silently on a tie. |
 
-### Skip / Finish button placement
+### Skip button placement
 
 - **Truth or Dare** — Skip replaces the "Tap to dismiss" hint on the back face of the flip card.
 - **Sticky Dare** — Skip is added below the "Tap to dismiss" hint.
-- **Mini-game** — Finish replaces the "Tap to dismiss" hint in the result summary section.
+- **Mini-game** — no button on the card: the outcome is settled when Continue is tapped on the results screen.
 
 ---
 
@@ -228,7 +228,7 @@ The ViewModel's couples-mode surface area (shared with all modes via the handler
 | `onTruthOrDareSkipped()` | Skip button on T/D back face | punishment event |
 | `onStickyDareSkipped()` | Skip button on Sticky Dare card | punishment event |
 | `cancelStickyDare(id)` (modified) | Cancel button in dares sheet | punishment event (dare's player as target) |
-| `onMiniGameDealFinished()` | Finish button on mini-game results | reward (win) / punishment (loss) / silent reset (tie) |
+| `onMiniGameOutcome(outcome)` | Continue on the mini-game results screen | reward (win) / punishment (loss) / silent reset (tie) |
 | `onChallengeDismissed()` (modified) | Quiz card tap after answer | reward (correct) or punishment (wrong) |
 | `onModeEventDismissed()` | Tap on the landed outcome | clears event, returns the turn to the deal picker |
 
@@ -243,7 +243,7 @@ The ViewModel's couples-mode surface area (shared with all modes via the handler
 | `GameModeHandler.kt` | `CouplesModeHandler` implementation — all event construction logic |
 | `GameScreenState.kt` | Holds `val couplesMode: CouplesModeState` |
 | `GameScreenViewModel.kt` | Delegates all mode logic to `CouplesModeHandler` via `GameModeHandler` interface |
-| `GameDealSection.kt` | Skip / Finish buttons; quiz tap hint; challenge card enabled guard |
+| `GameDealSection.kt` | Skip buttons; quiz tap hint; challenge card enabled guard |
 | `GameScreen.kt` | Passes the mode callbacks to `GameDealSection`, which mounts the shared outcome overlay |
 
 ---

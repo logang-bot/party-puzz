@@ -41,12 +41,13 @@ import com.restrusher.partypuzl.ui.theme.MiniGameAccents
 import com.restrusher.partypuzl.ui.theme.PartyPuzlTheme
 import com.restrusher.partypuzl.ui.views.game.common.MiniGameCountdownOverlay
 import kotlinx.coroutines.delay
+import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGameOutcome
 
 private const val BG_COLOR_STEP_MS = 600
 
 @Composable
 fun HotPotatoScreen(
-    onGameFinished: (loserName: String) -> Unit,
+    onGameFinished: (MiniGameOutcome) -> Unit,
     onAbortGame: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HotPotatoViewModel = hiltViewModel()
@@ -60,7 +61,7 @@ fun HotPotatoScreen(
     HotPotatoContent(
         uiState = uiState,
         onPassTapped = viewModel::onPassTapped,
-        onGameFinished = { onGameFinished(uiState.loser?.nickName.orEmpty()) },
+        onGameFinished = { onGameFinished(MiniGameOutcome.Losers(listOfNotNull(uiState.loser?.nickName))) },
         modifier = modifier
     )
 }

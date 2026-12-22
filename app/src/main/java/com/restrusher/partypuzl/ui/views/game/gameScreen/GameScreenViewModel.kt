@@ -74,6 +74,7 @@ class GameScreenViewModel @Inject constructor(
     private val stickyDareJobs = mutableMapOf<String, Job>()
 
     private val playerPicker = RoundPlayerPicker()
+    private val rivalPicker = RivalPicker()
 
     /** Mirrors the Settings toggle so the per-turn camera decision can stay synchronous. */
     private var partyPhotosEnabled = true
@@ -109,6 +110,18 @@ class GameScreenViewModel @Inject constructor(
      * categories that actually have content. A deal whose packs are all switched off never
      * appears on the choice screen or in the surprise reel.
      */
+    fun onMiniGameAborted() = advanceToNextTurn()
+
+    fun onMiniGameStarted() {
+        _uiState.update { it.copy(isMiniGamePlaying = true) }
+    }
+
+    /** A mini-game came back with [outcome]: settle it straight away, as the results screen was already shown. */
+    fun onMiniGameOutcome(outcome: MiniGameOutcome) {
+        _uiState.update { it.copy(miniGameResult = miniGameResultOf(outcome, it)) }
+        applyOutcome { modeHandler.applyMiniGameResult(it) }
+    }
+
     private fun loadPackContent() {
         viewModelScope.launch {
             val content = withContext(Dispatchers.IO) {
@@ -203,18 +216,21 @@ class GameScreenViewModel @Inject constructor(
                 stickyDareDurationLabel = content.durationLabel,
                 stickyDareDurationSeconds = content.durationSeconds,
                 miniGame = content.miniGame,
+                miniGameOpponent = rivalFor(content.miniGame, state),
                 pendingCameraRequest = isCameraAvailable()
             )
         }
     }
 
+    private fun rivalFor(miniGame: MiniGame?, state: GameScreenState): Player? {
+        if (miniGame == null || miniGame.isGlobal) return null
+        val challenger = state.selectedPlayer ?: return null
+        return rivalPicker.pick(challenger, state.players)
+    }
+
     fun onQuizAnswered(index: Int) {
         if (_uiState.value.selectedAnswerIndex != null) return
         _uiState.update { it.copy(selectedAnswerIndex = index) }
-    }
-
-    fun onMiniGameOpponentSelected(opponent: Player) {
-        _uiState.update { it.copy(miniGameOpponent = opponent) }
     }
 
     fun onTruthOrDareSkipped() {
@@ -225,11 +241,6 @@ class GameScreenViewModel @Inject constructor(
     fun onStickyDareSkipped() {
         if (_uiState.value.dealType != GameDealType.STICKY_DARE) return
         applyOutcome { modeHandler.applyPunishment(it, it.selectedPlayer) }
-    }
-
-    fun onMiniGameDealFinished() {
-        if (_uiState.value.miniGameResult == null) return
-        applyOutcome { modeHandler.applyMiniGameResult(it) }
     }
 
     fun onGiveDrinksTargetSelected(targetName: String) {
@@ -348,32 +359,6 @@ class GameScreenViewModel @Inject constructor(
         partyPhotoRepository.addPhoto(partyId, dest.absolutePath)
     }
 
-    fun onMiniGameAborted() = advanceToNextTurn()
-
-    fun onHotPotatoResultReceived(loserName: String) {
-        _uiState.update { it.copy(miniGameResult = LoserMiniGameResult(loserName = loserName)) }
-    }
-
-    fun onSimonSaysResultReceived(loserName: String) {
-        _uiState.update { it.copy(miniGameResult = LoserMiniGameResult(loserName = loserName)) }
-    }
-
-    fun onCircleMasterResultReceived(loserName: String) {
-        _uiState.update { it.copy(miniGameResult = LoserMiniGameResult(loserName = loserName)) }
-    }
-
-    fun onMiniGameResultReceived(player1Score: Int, player2Score: Int) {
-        val state = _uiState.value
-        val result = ScoredMiniGameResult(
-            player1Name = state.selectedPlayer?.nickName.orEmpty(),
-            player1Score = player1Score,
-            player2Name = state.miniGameOpponent?.nickName.orEmpty(),
-            player2Score = player2Score,
-            showScoreDetails = state.miniGame != MiniGame.TAP_WAR
-        )
-        _uiState.update { it.copy(miniGameResult = result) }
-    }
-
     fun cancelStickyDare(dareId: String) {
         stickyDareJobs.remove(dareId)?.cancel()
         val dare = _uiState.value.activeStickyDares.find { it.id == dareId }
@@ -396,6 +381,16 @@ class GameScreenViewModel @Inject constructor(
     private fun applyOutcome(transform: (GameScreenState) -> GameScreenState) {
         _uiState.update(transform)
         if (_uiState.value.hasActiveModeEvent) startOutcomeSpin() else advanceToNextTurn()
+    }
+
+    private fun miniGameResultOf(outcome: MiniGameOutcome, state: GameScreenState): MiniGameResult = when (outcome) {
+        is MiniGameOutcome.Losers -> LoserMiniGameResult(outcome.names)
+        is MiniGameOutcome.Duel -> ScoredMiniGameResult(
+            player1Name = state.selectedPlayer?.nickName.orEmpty(),
+            player1Score = outcome.challengerScore,
+            player2Name = state.miniGameOpponent?.nickName.orEmpty(),
+            player2Score = outcome.rivalScore
+        )
     }
 
     private fun startOutcomeSpin() {
@@ -438,6 +433,7 @@ class GameScreenViewModel @Inject constructor(
         miniGame = null,
         miniGameOpponent = null,
         miniGameResult = null,
+        isMiniGamePlaying = false,
         outcomeStage = null,
         pendingCameraRequest = false,
         showCameraRequest = false,
