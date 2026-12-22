@@ -1,6 +1,6 @@
 # Mini-Games
 
-> A redesign is in progress (intro and results done; Hot Potato, Simon Says and Shape Master to come). See [minigames-redesign.md](minigames-redesign.md).
+> A redesign is in progress (only Shape Master is still to come). See [minigames-redesign.md](minigames-redesign.md).
 
 Mini-games are short competitive sub-games that can appear as a deal type inside the main game loop. They are launched as full-screen routes from `GameScreen` and return a result that the active game mode handler can use to trigger rewards or punishments.
 
@@ -111,14 +111,14 @@ One animated screen every mini-game ends on (Hot Potato keeps its own until its 
 
 | Piece | File | Notes |
 |---|---|---|
-| What to show | `MiniGameResultSpec.kt` | `kind` (WIN / LOSE / TIE), `heroes`, `badge`, `prop` (game art or a shape), `details` (score bars or the safe list) |
+| What to show | `MiniGameResultSpec.kt` | `kind` (WIN / LOSE / TIE), `heroes`, `badge`, `prop` (the game's art, for a winner only), `details` (score bars or the safe list) |
 | Duel specs | `DuelResultSpec.kt` | `duelResultSpec(DuelStandings, DuelResultStyle)`: winner (or loser with `showLoser`) plus both scores; equal scores give the TIE layout (both avatars, "Tie!", no badge). `duelSide` colours a player by their roster place |
 | Group specs | `GroupResultSpec.kt` | `groupResultSpec(GroupStandings, GroupResultStyle)`: the loser(s), a stat (LOST IN ROUND n / LOWEST SCORE x%) and everyone else as safe |
 | Layout | `MiniGameResultScreen.kt` | Word, heroes, name + badge, score card or safe row, Continue |
-| Pieces | `ResultHeadline`, `ResultBurst`, `ResultBackdrop`, `ResultHeroes`, `ResultAvatar`, `ResultCrown` (crown + rain cloud), `ResultPropArt`, `ResultNameBadge`, `ResultScoreCard`, `ResultSafeRow`, `ResultMotion` | |
+| Pieces | `ResultHeadline`, `ResultBurst`, `ResultBackdrop`, `ResultHeroes`, `ResultAvatar`, `ResultCrown` (crown + rain cloud), `ResultNameBadge`, `ResultScoreCard`, `ResultSafeRow`, `ResultMotion` | |
 | When it shows | `MiniGameResultGate.kt` | Once the game has ended, after a 1.2 s beat (or straight away on a tap) |
 
-The entrance runs on one `SceneClock` (`common/SceneClock.kt`, 2.2 s): flash 0–0.55 s, glow and word slam 0.08–0.68 s, rings and confetti burst, the player drops in at 0.45 s, crown / cloud and prop at 1.0 s, name, badge, numbers and Continue rise from 0.8 s to 1.4 s, bars grow from 1.25 s. A loss shakes the camera (0.05–0.65 s). Looping decoration (falling confetti, spinning gold ring, throbbing glow, wobbling prop, rain) runs on `rememberAmbientSeconds`. With reduce motion on, the clock is parked on its last frame, loops stop, and the finished screen fades in. Previews also show the last frame.
+The entrance runs on one `SceneClock` (`common/SceneClock.kt`, 2.2 s): flash 0–0.55 s, glow and word slam 0.08–0.68 s, rings and confetti burst, the player drops in at 0.45 s, crown (with the prop) or cloud at 1.0 s, name, badge, numbers and Continue rise from 0.8 s to 1.4 s, bars grow from 1.25 s. A loss shakes the camera (0.05–0.65 s). Looping decoration (falling confetti, spinning gold ring, throbbing glow, wobbling prop, rain) runs on `rememberAmbientSeconds`. With reduce motion on, the clock is parked on its last frame, loops stop, and the finished screen fades in. Previews also show the last frame.
 
 Badges by game: Tap War FASTEST THUMBS / OUT-TAPPED (TAPS), Follow the Spot SHARPEST EYES / LOST THE SPOT (HITS), Simon Says LOST THE BEAT, Circle Master OUT OF SHAPE.
 
@@ -301,81 +301,62 @@ Hot Potato has its own results screen (`HotPotatoBoomScreen`), built from the sh
 
 ## Simon Says
 
-A global mini-game (all registered players participate). The phone is passed around. A growing sequence of 4 coloured buttons is shown and highlighted one at a time. The active player must tap the same sequence back. Each round the sequence grows by one button. The first player to tap incorrectly loses (Bar mode: takes a sip).
+A global mini-game: the phone goes round, and each player watches a sequence of colours and taps it back. Every turn adds one more colour. The first wrong tap loses. The scene is always dark, washed with the current player's colour.
 
 ### Mechanics
 
-- All players read from `GamePlayersList.PlayersList` at ViewModel init — no route args needed.
-- 3-second countdown before the first round (`MiniGameCountdownOverlay`).
-- Four colour buttons in a 2×2 grid: green (0), red (1), blue (2), yellow (3).
-- Each round: sequence is replayed button by button (SHOWING phase), then the current player taps back in order (INPUT phase).
-- On correct completion of the full sequence → PASS phase: the footer shows the next player's photo + "Pass the phone to [name] and tap here when ready!" The entire footer area is tappable (no explicit button). Tapping advances `currentPlayerIndex` and starts the next round with one more button appended.
-- On incorrect tap → GAME_OVER phase: `loser` is set to the current player.
-- Players cycle in order: `currentPlayerIndex = (current + 1) % players.size`.
+- Players come from `GamePlayersList.PlayersList` at ViewModel init. `SimonSaysRoute.starterName` says who plays first (an unknown name falls back to the first player). Turns then follow roster order.
+- There is no countdown. The current player taps **Start** in the hub, so the colours never play while the phone is still being passed.
+- Four tiles: green (0), red (1), blue (2), yellow (3). Each has its own tone, played at the media volume when it is shown and when it is repeated.
+- **The sequence grows by one colour on every pass**, whoever is next. The round number is the sequence length, so it goes up every turn too.
+- A wrong tap ends the game at once.
 
 ### Phases (`SimonSaysPhase`)
 
 | Phase | Description |
 |---|---|
-| `COUNTDOWN` | Pre-game 3-2-1-Go overlay; footer renders an invisible placeholder to keep layout stable |
-| `SHOWING` | Sequence highlighted button by button (600 ms on, 200 ms gap); footer shows player photo + "Hey [name], watch carefully!" |
-| `INPUT` | Active player taps back the sequence; header shows `"Round N • X/N"` tally; footer shows player photo + "Your turn, [name]!" |
-| `PASS` | Sequence completed; footer shows next player's photo + pass instruction; entire footer is tappable to confirm |
-| `GAME_OVER` | Incorrect tap; buttons scatter off-screen; footer shows loser photo + "Oops, [name] missed it!"; "Tap to exit" fades into the grid area after 300 ms |
+| `READY` | The hub is the Start button; tiles are dark |
+| `WATCH` | The colours play; the hub shows an eye and a progress ring |
+| `TURN` | Tiles are half lit and can be tapped; the hub counts "n of N" |
+| `CLEAR` | Every colour repeated: green check, "Correct", and the "Pass to X" pill |
+| `OUT` | Wrong tap: the tiles shatter, then the results screen |
 
-### Highlight timing
+### Timing
 
-| Constant | Value |
+| What | Value |
 |---|---|
-| `BUTTON_HIGHLIGHT_MS` | 600 ms |
-| `BUTTON_GAP_MS` | 200 ms |
+| Quiet before the first colour | 0.5 s |
+| A colour stays lit / the next one starts | 0.42 s / 0.62 s |
+| After the last colour, before the player's turn | 0.2 s more |
+| A correct tap stays lit | 0.24 s (the last one 0.3 s, then `CLEAR` at 0.4 s) |
+| Tapped tile bursts / its neighbours / the right tile | 0.34 s / 0.44–0.51 s / 1.05 s after the tap |
+| Results | 2.3 s after the tap (`MiniGameResultGate`'s `beatMs`) |
+| Pass slide | 0.5 s |
 
-### UI design
+### Drawing
 
-**Layout:**
-- Header (`RoundHeader`): round number centered (`titleLarge` bold). During INPUT, a secondary tally `"• X/N"` (`labelLarge`, `onSurfaceVariant`) is appended inline to show progress through the sequence.
-- Grid (`SimonGrid`): 2×2 `Box` of `SimonButton` composables filling the remaining weight.
-- Footer (`PhaseFooter`): flexible height; always renders a `PlayerInfo` (64 dp circle photo + `headlineSmall` message) or an invisible placeholder during COUNTDOWN to prevent the grid from jumping.
-
-**`SimonButton`:**
-- Dim state: `baseColor.ink(Ink.Faint)`; highlighted state: `baseColor` (full opacity). Animates via `animateColorAsState(tween(120))`.
-- Tap ripple: expands from tap point to fill the full card using `hypot(width, height)` as max radius; ripple colour = `baseColor` at 50 % alpha fading to 0 over 400 ms.
-- Scatter (GAME_OVER): each button translates outward in its corner direction and fades to 0 alpha over 350 ms via `animateFloatAsState` + `graphicsLayer`.
-
-**Game-over overlay:**
-- Scoped to the `SimonGrid` area only — header and footer remain fully visible.
-- Uses `animateFloatAsState` + `Modifier.alpha()` (300 ms delay, 400 ms fade-in) to avoid `ColumnScope.AnimatedVisibility` receiver conflicts.
-- Style: `titleMedium` + `FontWeight.Bold` + `onSurfaceVariant` — matches the "Tap to exit" style used in `GameDivider` (Follow the Spot) and `TugOfWarBar` (Tap War).
-
-### State model (`SimonSaysState`)
-
-| Field | Type | Purpose |
-|---|---|---|
-| `players` | `List<Player>` | Full roster, copied from `GamePlayersList` at init |
-| `currentPlayerIndex` | `Int` | Index into `players`; advances on each pass |
-| `sequence` | `List<Int>` | 0–3 values; grows by one per round |
-| `playerInputIndex` | `Int` | Position in `sequence` being validated during INPUT |
-| `phase` | `SimonSaysPhase` | Drives UI layout |
-| `highlightedButton` | `Int` | Button index lit during SHOWING; `-1` when none |
-| `countdownValue` | `Int` | 3 → 0 |
-| `loser` | `Player?` | Set on incorrect tap |
-| `currentPlayer` *(computed)* | `Player?` | `players.getOrNull(currentPlayerIndex)` |
-| `roundNumber` *(computed)* | `Int` | `sequence.size` |
+- `SimonScene` is laid out on a 396 × 818 dp stage, and `FitToHeight` shrinks it for shorter or narrower phones.
+- Tiles are drawn in the top-left tile's space and mirrored into their corner. Taps count only inside the tile's outline, so touching the hub does nothing.
+- Shards come from a fixed noise function, so a tile always breaks the same way. Their paths are cut once, not on every frame.
+- **Reduce motion:** nothing shatters, shakes or slides. The tapped tile keeps its cracks, the right one its dotted outline, and the next player fades in.
 
 ### Result passing
 
-On GAME_OVER the results screen follows after a 1.2 s beat (or at once on a tap): the loser, LOST IN ROUND n, and everyone else as safe (`SimonSaysResult.kt`). Continue hands back `MiniGameOutcome.Losers(listOf(loser))`.
+The results show the loser, LOST IN ROUND n, and everyone else as safe (`SimonSaysResult.kt`). Continue hands back `MiniGameOutcome.Losers(listOf(loser))`.
 
 ### Key files
 
 | File | Role |
 |---|---|
-| `SimonSaysScreen.kt` | Screen + `SimonSaysContent`, `RoundHeader`, `PlayerInfo`, `SimonGrid`, `PhaseFooter` |
-| `SimonButton.kt` | Individual colour button with tap ripple and scatter animation; `SimonColors` list (green, red, blue, yellow); `ScatterDirs` per-corner offsets |
-| `SimonSaysState.kt` | State data class + `SimonSaysPhase` enum + computed properties |
-| `SimonSaysViewModel.kt` | Countdown job, sequence show job, tap validation, pass/game-over logic |
-| `SimonSaysRoute` (`HomeScreenRoutes.kt`) | `data object` — no route args; all player data read from `GamePlayersList` |
-| `MiniGameCountdownOverlay.kt` | Shared countdown overlay (see above) |
+| `SimonSaysScreen.kt` | Screen, the pass slide and the results gate |
+| `SimonSaysState.kt` / `SimonSaysViewModel.kt` | Phases, turn order, playback, tap checks, the growth rule |
+| `SimonTonePlayer.kt` | `SimonTones` and its `ToneGenerator` version, released in `onCleared` |
+| `SimonScene.kt` | One player's turn: wash, HUD, header, board, next-up card or pass pill |
+| `SimonBoard.kt` | The tiles, hub, shake and shock ring, and the burst order |
+| `SimonTile.kt` / `SimonTileDrawing.kt` | A tile's looks and taps / how it, its notes, cracks and shards are drawn |
+| `SimonTileShape.kt` / `SimonTileShards.kt` | The tile outline / how it breaks |
+| `SimonHub.kt`, `SimonHeader.kt`, `SimonResultMark.kt` | The hub, the player header, the check or cross |
+| `ui/theme/SimonPalette.kt` | Tile tones and the right / wrong colours |
 
 ---
 
@@ -470,7 +451,7 @@ Continue on the results screen (`CircleMasterResult.kt`) hands back `MiniGameOut
    - Add the route to `isFullScreenRoute`.
    - Add a `composable<XxxRoute>` block whose `onGameFinished` calls `putMiniGameOutcome(outcome)` and pops, and whose `onAbortGame` sets `mini_game_aborted`.
    - Two-player: add the route to `duelRouteFor` (`navigation/MiniGameRoutes.kt`) with a `showLoser` arg. Global: add it to `onNavigateToGlobalMiniGame`.
-5. End the game on `MiniGameResultGate` / `MiniGameResultScreen`, with a `DuelResultStyle` or `GroupResultStyle` entry for its badge, prop and numbers.
+5. End the game on `MiniGameResultGate` / `MiniGameResultScreen`, with a `DuelResultStyle` or `GroupResultStyle` entry for its badge and numbers.
 6. Hand back a `MiniGameOutcome` (`Duel` or `Losers`): `GameScreen` and the mode handlers already handle both.
 7. Add string resources to `values/strings.xml` and `values-es/strings.xml` — at minimum `<name>_tagline` and `<name>_summary` for the intro.
 8. Use `MiniGameCountdownOverlay` for the pre-game countdown.
@@ -508,12 +489,12 @@ Nothing needs doing on the question-packs side: the Mini-games pack has no rows 
 | `tap_war_tagline` / `tap_war_summary` | intro pitch / "How it works" text |
 | `simon_says` | `"Simon Says"` |
 | `simon_says_tagline` / `simon_says_summary` | intro pitch / "How it works" text |
-| `simon_says_round` | `"Round %1$d"` |
-| `simon_says_step` | `"%1$d of %2$d"` (header tally during INPUT) |
-| `simon_says_watch_player` | `"Hey %1$s, watch carefully!"` (SHOWING footer) |
-| `simon_says_now_your_turn` | `"Your turn, %1$s!"` (INPUT footer) |
-| `simon_says_pass_complete` | `"Pass the phone to %1$s and tap here when ready!"` (PASS footer) |
-| `simon_says_missed` | `"Oops, %1$s missed it!"` (GAME_OVER footer) |
+| `simon_says_round` | `"Round"` (HUD chip) |
+| `simon_says_ready_hint` / `_watch_hint` / `_turn_hint` / `_clear_hint` / `_out_hint` | the line under the player's name, per phase |
+| `simon_says_watch` / `simon_says_of` / `simon_says_correct` | hub text |
+| `simon_says_wrong` | screen-reader label of the cross |
+| `simon_says_pass_to` | `"Pass to %1$s"` |
+| `simon_says_green` / `_red` / `_blue` / `_yellow` | screen-reader names of the tiles |
 | `circle_master` | `"Circle Master"` |
 | `circle_master_tagline` / `circle_master_summary` | intro pitch / "How it works" text |
 | `circle_master_draw_instruction` | `"Draw a circle around the dot!"` |

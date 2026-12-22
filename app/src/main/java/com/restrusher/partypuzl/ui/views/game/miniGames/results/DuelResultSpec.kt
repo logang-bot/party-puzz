@@ -44,8 +44,8 @@ private fun winnerSpec(ranked: List<DuelSide>, style: DuelResultStyle) = MiniGam
     kind = ResultKind.WIN,
     heroes = listOf(ranked.first().player),
     badge = winBadge(style.winBadgeRes),
-    prop = ResultProp.Art(style.miniGame),
     details = scores(ranked, style),
+    prop = style.miniGame,
 )
 
 /** [ranked] is winner first; the loser leads the screen and the score card. */
@@ -53,7 +53,6 @@ private fun loserSpec(ranked: List<DuelSide>, style: DuelResultStyle) = MiniGame
     kind = ResultKind.LOSE,
     heroes = listOf(ranked.last().player),
     badge = loseBadge(style.loseBadgeRes),
-    prop = ResultProp.Art(style.miniGame),
     details = scores(ranked.reversed(), style),
 )
 
@@ -61,7 +60,6 @@ private fun tieSpec(standings: DuelStandings, style: DuelResultStyle) = MiniGame
     kind = ResultKind.TIE,
     heroes = listOf(standings.challenger.player, standings.rival.player),
     badge = null,
-    prop = ResultProp.Art(style.miniGame),
     details = scores(listOf(standings.challenger, standings.rival), style),
 )
 

@@ -2,6 +2,7 @@ package com.restrusher.partypuzl.ui.views.game.miniGames.results
 
 import com.restrusher.partypuzl.testutil.TestPlayers
 import com.restrusher.partypuzl.ui.theme.playerTint
+import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -24,6 +25,12 @@ class MiniGameResultSpecTest {
         assertEquals(ResultKind.LOSE, spec.kind)
         assertEquals(TestPlayers.bruno, spec.heroes.single().player)
         assertEquals(listOf(117 to false, 142 to true), rows(spec))
+    }
+
+    @Test
+    fun `only a winner gets the game's picture`() {
+        assertEquals(MiniGame.TAP_WAR, duelResultSpec(standings(142, 117), DuelResultStyle.TAP_WAR).prop)
+        assertNull(duelResultSpec(standings(142, 117, showLoser = true), DuelResultStyle.TAP_WAR).prop)
     }
 
     @Test

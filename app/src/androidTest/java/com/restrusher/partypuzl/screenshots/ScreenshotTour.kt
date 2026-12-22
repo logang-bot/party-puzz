@@ -68,7 +68,8 @@ class ScreenshotTour(private val variant: TourArgs) {
         driver.navigate(tapWarRoute())
         driver.settle(COUNTDOWN_MS)
         driver.capture("minigame_tap_war")
-        driver.navigate(SimonSaysRoute)
+        driver.navigate(SimonSaysRoute())
+        driver.tapExactText(R.string.start)
         driver.settle(SIMON_FIRST_FLASH_MS)
         driver.capture("minigame_simon_says")
     }
@@ -120,7 +121,7 @@ class ScreenshotTour(private val variant: TourArgs) {
 
     companion object {
         private const val COUNTDOWN_MS = 4_500L
-        private const val SIMON_FIRST_FLASH_MS = 4_700L
+        private const val SIMON_FIRST_FLASH_MS = 700L
         private const val CARD_REVEAL_MS = 2_500L
 
         @JvmStatic

@@ -6,7 +6,6 @@ import androidx.compose.runtime.Immutable
 import com.restrusher.partypuzl.data.models.Player
 import com.restrusher.partypuzl.ui.theme.PlayerTint
 import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGame
-import com.restrusher.partypuzl.ui.views.game.miniGames.common.MiniGameShape
 
 /** Everything the shared results screen shows for one finished mini-game. */
 @Immutable
@@ -15,8 +14,9 @@ data class MiniGameResultSpec(
     /** Who the screen is about: one winner or loser, players who lost together, or both sides of a tie. */
     val heroes: List<ResultPlayer>,
     val badge: ResultBadge?,
-    val prop: ResultProp,
     val details: ResultDetails,
+    /** The game whose picture pops up beside a winner. Losers and ties show none. */
+    val prop: MiniGame? = null,
 )
 
 enum class ResultKind { WIN, LOSE, TIE }
@@ -27,12 +27,6 @@ data class ResultPlayer(val player: Player, val tint: PlayerTint, val note: Stri
 
 @Immutable
 data class ResultBadge(@StringRes val textRes: Int, @DrawableRes val iconRes: Int)
-
-/** The game's own picture, popped up beside the hero. */
-sealed interface ResultProp {
-    data class Art(val miniGame: MiniGame) : ResultProp
-    data class Shape(val shape: MiniGameShape) : ResultProp
-}
 
 sealed interface ResultDetails {
     /** Both sides of a duel as bars, so the other result is never a mystery. */

@@ -51,12 +51,6 @@ val MiniGameAccents = listOf(
     Color(0xFFFFFF8D)
 )
 
-/** Simon Says pad colors. Deliberately their own palette — the pads read as a toy, not as brand. */
-val SimonGreen = Color(0xFF4CAF50)
-val SimonRed = Color(0xFFF44336)
-val SimonBlue = Color(0xFF2196F3)
-val SimonYellow = Color(0xFFFFEB3B)
-
 /** Quiz answer feedback. Deeper than the accent ramp so white label text stays legible. */
 val AnswerCorrectGreen = Color(0xFF2E7D32)
 val AnswerWrongRed = Color(0xFFC62828)

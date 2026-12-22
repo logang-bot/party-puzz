@@ -70,7 +70,10 @@ data class HotPotatoRoute(
 )
 
 @Serializable
-data object SimonSaysRoute
+data class SimonSaysRoute(
+    /** Who plays first: the player the intro says starts. */
+    val starterName: String? = null
+)
 
 @Serializable
 data object CircleMasterRoute

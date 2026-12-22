@@ -254,7 +254,7 @@ fun HomeNavigation(
                                 onNavigateToGlobalMiniGame = { miniGame, starterName ->
                                     when (miniGame) {
                                         MiniGame.HOT_POTATO -> navController.navigate(HotPotatoRoute(starterName))
-                                        MiniGame.SIMON_SAYS -> navController.navigate(SimonSaysRoute)
+                                        MiniGame.SIMON_SAYS -> navController.navigate(SimonSaysRoute(starterName))
                                         MiniGame.CIRCLE_MASTER -> navController.navigate(CircleMasterRoute)
                                         else -> Unit
                                     }

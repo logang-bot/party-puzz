@@ -28,7 +28,7 @@ private val StageHeight = 790.dp
 /** The area between the system bars that every Hot Potato scene is laid out in, so they line up. */
 @Composable
 internal fun PotatoStage(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    FitToHeight(StageHeight, modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), content)
+    FitToHeight(StageHeight, modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), content = content)
 }
 
 /** Puts the potato, or anything [width] × [height] centred on it, in its place on a [PotatoStage]. */

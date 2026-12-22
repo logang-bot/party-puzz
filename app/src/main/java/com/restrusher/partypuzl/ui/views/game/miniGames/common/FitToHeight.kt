@@ -13,16 +13,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.withContext
 
 /**
  * Lays [content] out in a box at least [designHeight] tall, shrinking the whole thing evenly
- * when the screen is shorter, so nothing is pushed off the bottom.
+ * when the screen is shorter, so nothing is pushed off the bottom. Give a [designWidth] to
+ * shrink it for narrow screens too.
  */
 @Composable
-internal fun FitToHeight(designHeight: Dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+internal fun FitToHeight(
+    designHeight: Dp,
+    modifier: Modifier = Modifier,
+    designWidth: Dp = 0.dp,
+    content: @Composable BoxScope.() -> Unit
+) {
     BoxWithConstraints(contentAlignment = Alignment.Center, modifier = modifier) {
-        val scale = (maxHeight / designHeight).coerceAtMost(1f)
+        val scale = minOf(1f, maxHeight / designHeight, if (designWidth > 0.dp) maxWidth / designWidth else 1f)
         Box(
             content = content,
             modifier = Modifier

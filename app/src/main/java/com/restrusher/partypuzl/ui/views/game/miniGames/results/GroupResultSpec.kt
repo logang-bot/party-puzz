@@ -4,13 +4,11 @@ import androidx.annotation.StringRes
 import com.restrusher.partypuzl.R
 import com.restrusher.partypuzl.data.models.Player
 import com.restrusher.partypuzl.ui.theme.playerTint
-import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGame
-import com.restrusher.partypuzl.ui.views.game.miniGames.common.MiniGameShape
 
 /** What each game everyone plays says on the results screen. */
-enum class GroupResultStyle(val prop: ResultProp, @StringRes val badgeRes: Int, @StringRes val statRes: Int) {
-    SIMON_SAYS(ResultProp.Art(MiniGame.SIMON_SAYS), R.string.simon_says_lose_badge, R.string.mini_game_result_lost_in_round),
-    CIRCLE_MASTER(ResultProp.Shape(MiniGameShape.CIRCLE), R.string.circle_master_lose_badge, R.string.mini_game_result_lowest_score),
+enum class GroupResultStyle(@StringRes val badgeRes: Int, @StringRes val statRes: Int) {
+    SIMON_SAYS(R.string.simon_says_lose_badge, R.string.mini_game_result_lost_in_round),
+    CIRCLE_MASTER(R.string.circle_master_lose_badge, R.string.mini_game_result_lowest_score),
 }
 
 /**
@@ -33,7 +31,6 @@ fun groupResultSpec(standings: GroupStandings, style: GroupResultStyle): MiniGam
         kind = ResultKind.LOSE,
         heroes = standings.losers.map { resultPlayer(it, standings) },
         badge = loseBadge(style.badgeRes),
-        prop = style.prop,
         details = ResultDetails.Safe(style.statRes, statValue(standings), safe.map { resultPlayer(it, standings) }),
     )
 }

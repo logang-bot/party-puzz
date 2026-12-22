@@ -13,19 +13,20 @@ private const val END_BEAT_MS = 1200L
 
 /**
  * Shows the results screen once a game has [ended], after a short beat so the final board is
- * seen first; [skipBeat] shows it straight away. [spec] is read only once the screen shows.
+ * seen first ([beatMs]); [skipBeat] shows it straight away. [spec] is read only once the screen shows.
  */
 @Composable
 internal fun MiniGameResultGate(
     ended: Boolean,
     spec: () -> MiniGameResultSpec,
     onContinue: () -> Unit,
-    skipBeat: Boolean = false
+    skipBeat: Boolean = false,
+    beatMs: Long = END_BEAT_MS
 ) {
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(ended) {
         if (!ended) return@LaunchedEffect
-        delay(END_BEAT_MS)
+        delay(beatMs)
         shown = true
     }
     if (ended && (shown || skipBeat)) {

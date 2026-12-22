@@ -4,7 +4,7 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 
 ## Source
 
-- **Design:** the Claude Design project "Improved partypuzz", **Minigames** page. When Claude Design isn't reachable, use the migrated artifact `https://claude.ai/code/artifact/e46078c3-631c-4957-8407-cd301fdfac8a` (read with the artifact tools; version `1797955060-b275` when this was written).
+- **Design:** the Claude Design project "Improved partypuzz", **Minigames** page. When Claude Design isn't reachable, use the migrated artifact `https://claude.ai/code/artifact/e46078c3-631c-4957-8407-cd301fdfac8a` (read with the artifact tools; version `1797971397-60d7` when phase 4 was built).
 - **Design files:** `project/screens-minigame-intro.jsx`, `screens-minigame-results.jsx`, `screens-hot-potato.jsx`, `screens-simon-says.jsx`, `screens-shape-master.jsx`, `styles.css`, `shell.jsx`, `icons.jsx`.
 - **Porting rules:** the design positions things on a 396 × ~860 px phone, status bar included (~44 px). CSS timelines (`--st` start / `--du` duration, the `.hp-t` class) port to `SceneClock.progress(start, duration)`. The CSS keyframes (`hp-slam`, `hp-pop`, `hp-drop`, `hp-cam`…) already have Compose versions in `miniGames/common/SceneMotion.kt` and `results/ResultMotion.kt`.
 
@@ -17,7 +17,7 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 | Results | Shown **at the end of each mini-game route**. Continue goes back to `GameScreen`, which settles the outcome at once (the punishment spin with a mode on, otherwise the next turn). There is no result panel on the challenge card |
 | Follow the Spot, Tap War | Get the intro and the results only. Their gameplay stays as it is |
 | Hot Potato countdown | Keeps 3-2-1-Go, over the new holder screen. The design has none |
-| Who starts | The player the intro names. Hot Potato does this; **Simon Says and Circle Master still start with the first player in the roster**, so phases 4 and 5 must take the starter too (`onNavigateToGlobalMiniGame` already passes the name) |
+| Who starts | The player the intro names. Hot Potato and Simon Says do this; **Circle Master still starts with the first player in the roster**, so phase 5 must take the starter too (`onNavigateToGlobalMiniGame` already passes the name) |
 | Look | The game scenes and the results are always dark. The intro supports light and dark |
 | Close (X) on the intro | **Not built.** There is no "skip mini-game" rule today. Ask the user before adding one |
 
@@ -28,10 +28,10 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 | 1. Intro | ✅ Done, checked on a device | Background merge and matchup centring fixed after feedback |
 | 2. Shared results | ✅ Done, checked by the user | |
 | 3. Hot Potato | ✅ Done, checked by the user | No "Hot Potato" chip in the HUD, and a 40 dp blur during the countdown, after feedback |
-| 4. Simon Says | ⏳ Not started | |
+| 4. Simon Says | ✅ Done, checked by the user | No "Simon Says" chip in the HUD, as in Hot Potato. One colour is added every turn, after feedback |
 | 5. Shape Master | ⏳ Not started | Replaces Circle Master |
 
-Phases 1–3 are committed and pushed on `main`. Commit only when the user asks.
+Phases 1–4 are committed and pushed on `main`. Commit only when the user asks.
 
 ## Phase 2: what to check on a device
 
@@ -41,7 +41,7 @@ Play each game in **Standard** mode and in **Bar** mode (or Couples / Party Puzl
     - Standard mode shows the winner (crown, spinning gold ring, confetti, FASTEST THUMBS) and both tap counts as bars.
     - A mode shows the loser (rain cloud, blue halo, screen shake, OUT-TAPPED).
 - [ ] **Follow the Spot:** the same checks, with SHARPEST EYES / LOST THE SPOT and HITS. Equal hits show both players with "Tie!" and no badge.
-- [ ] **Simon Says:** after a miss, the results show the loser, LOST IN ROUND n, and the other players marked SAFE with green checks.
+- [ ] **Simon Says:** after a miss (see phase 4), the results show the loser, LOST IN ROUND n, and the other players marked SAFE with green checks.
 - [ ] **Circle Master:** the results show LOWEST SCORE x% and the safe players with their scores. If two players tie on the lowest score, both appear as losers.
 - [ ] **Continue:** with a mode on, the punishment or reward spin starts right away. In Standard mode the next turn starts. The intro must not flash up on the way back: `GameScreenState.isMiniGamePlaying` (set by Start) hides it when `GameScreen` re-enters composition.
 - [ ] **Back press inside a game** still skips the turn.
@@ -62,12 +62,13 @@ Studio previews to look at, light and dark: `MiniGameResultScreen` (win, lose, t
     - `MiniGameShapes` / `ShapeMascot` (the eight shapes, with a `dead` variant), `AccentPillButton`, `CirclePlayerAvatar`.
 - **`miniGames/results/`:**
     - `MiniGameResultScreen`, fed by a `MiniGameResultSpec`, and `MiniGameResultGate`, which shows it after the end-of-game beat.
-    - `DuelResultStyle` / `GroupResultStyle` hold each game's badge, prop and numbers.
+    - `DuelResultStyle` / `GroupResultStyle` hold each game's badge and numbers. The game's picture shows beside a winner only, never a loser (after feedback).
 - **Plumbing:**
     - Routes hand back `MiniGameOutcome` (`Duel` / `Losers`) through `putMiniGameOutcome`.
     - `GameScreen` collects `miniGameOutcomes()` into `GameScreenViewModel.onMiniGameOutcome`.
     - Duel routes get `showLoser` from `MiniGameDuel` via `navigation/MiniGameRoutes.kt`.
 - **Added by phase 3, in `miniGames/common/`:** `MiniGameScene` (dark root with the player's colour), `SceneHud` / `SceneChip` / `SceneChipValue`, `GlowPill`, `BottomNextCard`, `SpinningRingAvatar`, `ShockRings`, `FitToHeight`, `fadeInWhen`, `FullSpeedMotion` (plays a fade even with reduce motion on), and `SceneClock.delayedBy`. `DarkSceneTheme` in `ui/theme` gives dark colours to content over a scene.
+- **Added by phase 4:** `FitToHeight(designWidth = …)` for narrow phones, and `MiniGameResultGate(beatMs = …)`.
 - **A game with its own result** can follow `HotPotatoBoomScreen`: `ResultBackdrop`, `ResultHeadline(showRings = false)`, `ResultNameBadge`, `StatPill`, `SafePlayers`.
 
 ## Phase 3: Hot Potato
@@ -90,25 +91,21 @@ Built from `screens-hot-potato.jsx`. The rules, state and files are in [minigame
 
 ## Phase 4: Simon Says
 
-Design: `screens-simon-says.jsx`.
+Built from `screens-simon-says.jsx`. The rules, timing and files are in [minigames.md](minigames.md#simon-says).
 
-**Rules**
-- A READY phase with a Start button in the hub replaces the countdown.
-- Each tile stays lit 0.42 s, on a 0.62 s beat, with 0.5 s of quiet before the first one.
-- A correct last tap holds 0.4 s before CLEAR. A wrong tap cracks the tile, it shatters, the right tile shows last at 1.05 s, and the result comes at 2.3 s. This replaces the 1.2 s `MiniGameResultGate` beat.
-- **The sequence grows once everyone has had a turn.** Today it grows on every pass. Add a test for the growth rule.
-- Each tile gets its own tone through `ToneGenerator`, in `SimonTonePlayer.kt`, released in `onCleared`.
-- Phases: READY · WATCH · TURN · CLEAR · OUT.
+**Check on a device**, in Standard and in Bar mode, with 2 players and with 4–5:
 
-**UI files** (`SimonButton.kt` is deleted; `SimonSaysScreen.kt` is rewritten, and it must come in under 250 lines)
-- `SimonTile.kt`: a rounded tile with a bite cut out for the hub, mirrored per corner. States: sleep / awake / lit / happy / wrong / answer, with notes on lit.
-- `SimonTileShards.kt`: the shard grid and the shatter animation.
-- `SimonHub.kt`: START, the progress ring "n OF N", the WATCH eye, Correct.
-- `SimonResultMark.kt`: a blurred check or cross, with the background tint.
-- `SimonHeader.kt`.
-- The "Pass to X" pill, and a 0.5 s slide to the next player.
-- **Reduce motion:** no shatter. The cracks and the dotted answer outline stay.
-- **Strings:** update `simon_says_summary` (today it says "every turn adds one more colour").
+- [ ] The first player is the one the intro named, and nothing plays until Start.
+- [ ] Every turn adds one colour, whoever is next (the design adds one per lap; changed back after feedback).
+- [ ] Two of the same colour in a row read as two.
+- [ ] A tap lights the tile at once, with its tone. The tones are pleasant and follow the media volume.
+- [ ] Touching the hub during a turn does nothing.
+- [ ] Correct: green check behind still tiles, then "Pass to X" slides the next player in.
+- [ ] Wrong: cracks, the shatter, the right tile last, then the results. It stays smooth on a slow phone.
+- [ ] Continue starts the punishment spin or the next turn. Back during the game still skips the turn.
+- [ ] Reduce motion: no shatter or slide; the cracks and the dotted outline stay.
+- [ ] A short phone and a 360 dp wide one: nothing overlaps or is cut off.
+- [ ] The Spanish text (it isn't from the design). A wrong tap has no sound of its own, as the design gives none.
 
 ## Phase 5: Shape Master (replaces Circle Master)
 
@@ -116,7 +113,7 @@ Design: `screens-shape-master.jsx` (`SM_SHAPES`, `smScore`, `SM_ROUND`, `smOutco
 
 **Renames**
 - `MiniGame.CIRCLE_MASTER` → `SHAPE_MASTER`, package `circleMaster/` → `shapeMaster/`, `CircleMasterRoute` → `ShapeMasterRoute`.
-- Strings: "Shape Master" in EN and ES, a new tagline and summary, and `GroupResultStyle.CIRCLE_MASTER` → `SHAPE_MASTER` with `ResultProp.Shape(<the round's shape>)` instead of the fixed circle.
+- Strings: "Shape Master" in EN and ES, a new tagline and summary, and `GroupResultStyle.CIRCLE_MASTER` → `SHAPE_MASTER` (no shape beside the loser, see the results notes above).
 - `MiniGameArt` already draws a shape cluster for it.
 
 **Scoring:** pure `ShapeScorer.kt` and `ShapePathMath.kt`, ported from `smScore`.

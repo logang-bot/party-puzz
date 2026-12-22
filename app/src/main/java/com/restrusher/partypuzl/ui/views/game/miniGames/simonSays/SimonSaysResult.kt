@@ -7,6 +7,6 @@ import com.restrusher.partypuzl.ui.views.game.miniGames.results.groupResultSpec
 
 /** The results screen for a finished Simon Says: who missed, and in which round. */
 internal fun SimonSaysState.resultSpec(): MiniGameResultSpec {
-    val standings = GroupStandings(roster = players, losers = listOfNotNull(loser), stat = roundNumber)
+    val standings = GroupStandings(roster = players, losers = listOfNotNull(loser), stat = round)
     return groupResultSpec(standings, GroupResultStyle.SIMON_SAYS)
 }
