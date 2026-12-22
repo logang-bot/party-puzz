@@ -31,9 +31,9 @@ internal fun Modifier.slideInFromSide(clock: SceneClock, fromLeft: Boolean): Mod
     rotationZ = keyframes(p, 0f to 14f, 0.65f to -3f, 1f to 0f) * side
 }
 
-/** A gentle rocking loop of 1.5 s: ±7° and up to 7 dp up (`hp-wobble`). */
-internal fun Modifier.wobble(seconds: () -> Float): Modifier = graphicsLayer {
-    val swing = (1f - cos(loopPhase(seconds(), 1.5f) * 2f * PI.toFloat())) / 2f
+/** A gentle rocking loop of [period] seconds: ±7° and up to 7 dp up (`hp-wobble`). */
+internal fun Modifier.wobble(period: Float = 1.5f, seconds: () -> Float): Modifier = graphicsLayer {
+    val swing = (1f - cos(loopPhase(seconds(), period) * 2f * PI.toFloat())) / 2f
     rotationZ = -7f + 14f * swing
     translationY = -7f * swing * density
     transformOrigin = TransformOrigin(0.5f, 0.7f)

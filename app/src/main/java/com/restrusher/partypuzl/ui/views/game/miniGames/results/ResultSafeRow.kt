@@ -58,12 +58,14 @@ internal fun ResultSafeRow(safe: ResultDetails.Safe, cutout: Color, clock: Scene
     }
 }
 
+/** One number about the game: "LOST IN ROUND 6", or "9 PASSES" with [valueFirst]. */
 @Composable
-private fun StatPill(label: String, value: String, modifier: Modifier = Modifier) {
+internal fun StatPill(label: String, value: String, modifier: Modifier = Modifier, valueFirst: Boolean = false) {
     Text(
         text = buildAnnotatedString {
-            append("$label ")
+            if (!valueFirst) append("$label ")
             withStyle(SpanStyle(color = Color.White, fontSize = 15.sp, letterSpacing = 0.em)) { append(value) }
+            if (valueFirst) append(" $label")
         },
         style = TextStyle(fontFamily = bodyFontFamily, fontSize = 12.sp, letterSpacing = 0.14.em, color = MiniGameSceneInkSoft),
         modifier = modifier
@@ -73,8 +75,9 @@ private fun StatPill(label: String, value: String, modifier: Modifier = Modifier
     )
 }
 
+/** Everyone who got away, each with a green check. [cutout] is the scene colour behind them. */
 @Composable
-private fun SafePlayers(players: List<ResultPlayer>, cutout: Color, modifier: Modifier = Modifier) {
+internal fun SafePlayers(players: List<ResultPlayer>, cutout: Color, modifier: Modifier = Modifier) {
     val muted = TextStyle(fontFamily = bodyFontFamily, color = MiniGameSceneInkSoft)
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = modifier) {
         Text(

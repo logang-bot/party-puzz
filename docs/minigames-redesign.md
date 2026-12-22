@@ -16,6 +16,8 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 | Shape Master | Stays **global**: everyone draws the same random shape once, and the lowest score loses. Players tied on the lowest score lose together |
 | Results | Shown **at the end of each mini-game route**. Continue goes back to `GameScreen`, which settles the outcome at once (the punishment spin with a mode on, otherwise the next turn). There is no result panel on the challenge card |
 | Follow the Spot, Tap War | Get the intro and the results only. Their gameplay stays as it is |
+| Hot Potato countdown | Keeps 3-2-1-Go, over the new holder screen. The design has none |
+| Who starts | The player the intro names. Hot Potato does this; **Simon Says and Circle Master still start with the first player in the roster**, so phases 4 and 5 must take the starter too (`onNavigateToGlobalMiniGame` already passes the name) |
 | Look | The game scenes and the results are always dark. The intro supports light and dark |
 | Close (X) on the intro | **Not built.** There is no "skip mini-game" rule today. Ask the user before adding one |
 
@@ -25,11 +27,11 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 |---|---|---|
 | 1. Intro | ✅ Done, checked on a device | Background merge and matchup centring fixed after feedback |
 | 2. Shared results | ✅ Done, checked by the user | |
-| 3. Hot Potato | ⏳ Not started | |
+| 3. Hot Potato | ✅ Done, checked by the user | No "Hot Potato" chip in the HUD, and a 40 dp blur during the countdown, after feedback |
 | 4. Simon Says | ⏳ Not started | |
 | 5. Shape Master | ⏳ Not started | Replaces Circle Master |
 
-Phases 1–2 are committed and pushed on `main` (`ed07f9f`). Commit only when the user asks.
+Phases 1–3 are committed and pushed on `main`. Commit only when the user asks.
 
 ## Phase 2: what to check on a device
 
@@ -41,7 +43,6 @@ Play each game in **Standard** mode and in **Bar** mode (or Couples / Party Puzl
 - [ ] **Follow the Spot:** the same checks, with SHARPEST EYES / LOST THE SPOT and HITS. Equal hits show both players with "Tie!" and no badge.
 - [ ] **Simon Says:** after a miss, the results show the loser, LOST IN ROUND n, and the other players marked SAFE with green checks.
 - [ ] **Circle Master:** the results show LOWEST SCORE x% and the safe players with their scores. If two players tie on the lowest score, both appear as losers.
-- [ ] **Hot Potato:** still the old BOOM ending (Phase 3 replaces it). Its "tap to finish" must still apply the outcome.
 - [ ] **Continue:** with a mode on, the punishment or reward spin starts right away. In Standard mode the next turn starts. The intro must not flash up on the way back: `GameScreenState.isMiniGamePlaying` (set by Start) hides it when `GameScreen` re-enters composition.
 - [ ] **Back press inside a game** still skips the turn.
 - [ ] **Reduce motion** (Developer options → Animator duration scale off): no flash, burst, drop or shake; the finished screen fades in.
@@ -66,33 +67,26 @@ Studio previews to look at, light and dark: `MiniGameResultScreen` (win, lose, t
     - Routes hand back `MiniGameOutcome` (`Duel` / `Losers`) through `putMiniGameOutcome`.
     - `GameScreen` collects `miniGameOutcomes()` into `GameScreenViewModel.onMiniGameOutcome`.
     - Duel routes get `showLoser` from `MiniGameDuel` via `navigation/MiniGameRoutes.kt`.
-- **Hot Potato's own result** (Phase 3) should be built on the same pieces as the shared results: `ResultHeadline` (glow and word), `ResultBackdrop`, `ResultSafeRow`, `ResultNameBadge`. The results design says the shared screen was "built on the Hot Potato BOOM screen".
+- **Added by phase 3, in `miniGames/common/`:** `MiniGameScene` (dark root with the player's colour), `SceneHud` / `SceneChip` / `SceneChipValue`, `GlowPill`, `BottomNextCard`, `SpinningRingAvatar`, `ShockRings`, `FitToHeight`, `fadeInWhen`, `FullSpeedMotion` (plays a fade even with reduce motion on), and `SceneClock.delayedBy`. `DarkSceneTheme` in `ui/theme` gives dark colours to content over a scene.
+- **A game with its own result** can follow `HotPotatoBoomScreen`: `ResultBackdrop`, `ResultHeadline(showRings = false)`, `ResultNameBadge`, `StatPill`, `SafePlayers`.
 
 ## Phase 3: Hot Potato
 
-Design: `screens-hot-potato.jsx` (`HPSpec`, `HPHold`, `HPPass`, `HPExplode`, `HPAfter`).
+Built from `screens-hot-potato.jsx`. The rules, state and files are in [minigames.md](minigames.md#hot-potato).
 
-**Rules**
-- **Pass:** double-tap anywhere. Double-taps during the 600 ms pass animation are ignored.
-- **Look:** calm / hot / critical, weights 40 / 42 / 18, picked at random on each landing and never the same twice in a row. Pure `PotatoLookPicker.kt`, with a test.
-- **Fuse:** pure `HotPotatoFuse.kt`, with a test.
-    - At least 5 s, plus a random extra with the same odds every second (about 10 s on average).
-    - No boom before the 2nd pass, and none within 1 s of a landing (the boom waits).
-    - A 0.3 s sizzle comes first.
-- **Haptics:** a soft tick every 800 ms, and a buzz on the sizzle.
-- **Stats:** pass count and elapsed seconds, for the result.
-- **Outcome:** keeps returning `MiniGameOutcome.Losers(listOf(holder))`.
+**Check on a device**, in Standard and in Bar mode, with 2 players and with 4–5:
 
-**UI files** (`HotPotatoPlayerSide.kt` is deleted)
-- `PotatoDrawing.kt`: heat colours, glow, cracks, a lit fuse with sparks, and a burnt variant.
-- `HeatAtmosphere.kt`: heat layers, flames, embers.
-- `HotPotatoHoldScreen.kt`: the HUD chips, dashed ring, spinning ring avatar, potato, name, HAS THE POTATO, the double-tap hint, and the NEXT UP / THEN card.
-- `HotPotatoPassTransition.kt`: the toss arc, old holder out, new holder in, the squash, and the counter pop.
-- `HotPotatoExplosion.kt`: sizzle → flash → rings, debris, smoke, camera shake.
-- `HotPotatoBoomScreen.kt`: Boom!, the sooty holder, dizzy stars, burnt potato, GOT BURNED!, passes and seconds, the safe row, Continue.
-- Shared pieces still to build here: `MiniGameScene` (the dark root with the player-colour wash), `SceneChip` / `SceneHud`, `GlowPill`, `BottomNextCard`, `SpinningRingAvatar`. Phases 4 and 5 reuse them.
-- **Reduce motion:** a cross-fade from the hold to a 150 ms white flash to the result.
-- **Strings:** update `hot_potato_tagline` / `hot_potato_summary` (the intro still says "tap"; it becomes double-tap).
+- [ ] The first holder is the player the intro named. A single tap does nothing; a double-tap passes.
+- [ ] The countdown is readable over the scene in the light theme too.
+- [ ] The toss leaves from the potato and lands exactly on it. The next player's colour takes over, and the counter pops.
+- [ ] Each landing changes the look. Critical shakes, with flames and a red edge, and stays smooth on a slow phone.
+- [ ] Nobody loses before the 2nd pass or within a second of a landing.
+- [ ] The explosion bursts from the potato, then Boom!, the sooty holder with stars, passes and seconds, and the safe row.
+- [ ] Continue starts the punishment spin or the next turn. Back during the game still skips the turn.
+- [ ] The ticks are soft and steady, and the buzz comes with the sizzle.
+- [ ] Reduce motion: cross-fades, a short white flash, no shake. The shared results now really fade in too; before, the system skipped that fade.
+- [ ] A short phone: nothing overlaps or is cut off.
+- [ ] The Spanish text (it isn't from the design).
 
 ## Phase 4: Simon Says
 

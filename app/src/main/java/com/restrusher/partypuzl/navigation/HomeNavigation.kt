@@ -251,9 +251,9 @@ fun HomeNavigation(
                             GameScreen(
                                 onNavigateBack = { navController.popBackStack() },
                                 onNavigateToMiniGame = { duel -> duelRouteFor(duel)?.let { navController.navigate(it) } },
-                                onNavigateToGlobalMiniGame = { miniGame ->
+                                onNavigateToGlobalMiniGame = { miniGame, starterName ->
                                     when (miniGame) {
-                                        MiniGame.HOT_POTATO -> navController.navigate(HotPotatoRoute)
+                                        MiniGame.HOT_POTATO -> navController.navigate(HotPotatoRoute(starterName))
                                         MiniGame.SIMON_SAYS -> navController.navigate(SimonSaysRoute)
                                         MiniGame.CIRCLE_MASTER -> navController.navigate(CircleMasterRoute)
                                         else -> Unit

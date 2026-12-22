@@ -16,7 +16,7 @@ Navigation uses Jetpack Navigation Compose with **type-safe serializable routes*
 | `LoadingScreen` | `data object` | — (declared but **not registered in the graph** — see below) |
 | `GameScreen` | `data object` | — |
 | `FollowTheSpotRoute` | `data class` | `player1Name`, `player1PhotoPath?`, `player1AvatarName?`, `player2Name`, `player2PhotoPath?`, `player2AvatarName?` |
-| `HotPotatoRoute` | `data object` | — (ViewModel reads all players from `GamePlayersList` directly) |
+| `HotPotatoRoute` | `data class` | `starterName: String?`, who holds the potato first (the ViewModel reads the roster from `GamePlayersList`) |
 | `SimonSaysRoute` | `data object` | — (ViewModel reads all players from `GamePlayersList` directly) |
 | `TapWarRoute` | `data class` | `player1Name`, `player1PhotoPath?`, `player1AvatarName?`, `player2Name`, `player2PhotoPath?`, `player2AvatarName?` |
 | `CircleMasterRoute` | `data object` | — (ViewModel reads all players from `GamePlayersList` directly) |

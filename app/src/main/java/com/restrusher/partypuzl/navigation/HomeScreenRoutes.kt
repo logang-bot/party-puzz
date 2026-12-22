@@ -64,7 +64,10 @@ data class FollowTheSpotRoute(
 )
 
 @Serializable
-data object HotPotatoRoute
+data class HotPotatoRoute(
+    /** Who holds the potato first: the player the intro says starts. */
+    val starterName: String? = null
+)
 
 @Serializable
 data object SimonSaysRoute

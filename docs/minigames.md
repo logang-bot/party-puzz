@@ -248,60 +248,54 @@ The state counts taps (`player1Taps` / `player2Taps`) and sets `hasEnded` when t
 
 ## Hot Potato
 
-A global mini-game (all registered players participate). The phone represents the "hot potato" — players physically pass it around, each tapping the screen to confirm the pass. A hidden random timer (10–30 s) fires silently; whoever is showing on screen at that moment has the potato and loses — Bar mode turns that into a sip, Couples into a punishment.
+A global mini-game (all registered players participate). The phone is the potato: the holder double-taps to pass it, then hands the phone on. A hidden fuse burns the whole time; whoever is holding it at the boom loses. Bar mode turns that into a sip, Couples into a punishment.
 
 ### Mechanics
 
-- All players read from `GamePlayersList.PlayersList` at ViewModel init — no route args needed.
-- A random starting holder is selected.
-- 3-second countdown before the game starts (`MiniGameCountdownOverlay`).
-- Full-screen layout: current holder shown large with avatar, name, and 🥔 emoji.
-- Below the main holder: a small "Next up" row showing the next player's avatar and name.
-- The player physically passes the phone; the new holder taps anywhere to advance to their name.
-- A cycling border animation (same 4 pastel colours, 600 ms per step) runs while active.
-- When the hidden timer fires: `isGameRunning = false`, `loserIndex` set → BOOM screen shown.
-- BOOM screen: 💥 emoji, "BOOM!" headline, "Tap to dismiss" hint. The loser's name and the sip prompt are intentionally **not** shown here — the result panel back on `GameScreen` owns that presentation.
-- On dismiss: `onGameFinished(MiniGameOutcome.Losers(listOf(loser)))` → returns to `GameScreen`, which settles it straight away (the mode event, if applicable).
+- Players come from `GamePlayersList.PlayersList` at ViewModel init. `HotPotatoRoute.starterName` says who holds it first: the player the intro says starts (an unknown name falls back to the first player). The potato then goes round in roster order.
+- 3-second countdown over the holder screen (`MiniGameCountdownOverlay` in `DarkSceneTheme`). The scene is blurred and still until Go clears, so nobody sees the holder early (phones before Android 12 get a near-solid cover, as they can't blur). The fuse, the ticks and passing start only after the 0.4 s `REVEAL` that clears it.
+- **Pass:** double-tap anywhere (a plain click for accessibility services). The toss takes 600 ms, and double-taps during it, the countdown or the boom are ignored.
+- **Look:** calm / hot / critical, picked at random for each landing (weights 40 / 42 / 18), never the same twice in a row. It is only for show and is never read from the fuse.
+- **Haptics:** a tick every 800 ms at a constant rate, and a buzz as the sizzle starts. They use `performHapticFeedback`, so there is no permission and the phone's touch-feedback setting applies.
+- **Reduce motion:** passes cross-fade, and the boom is a 150 ms white flash, then the finished result.
 
-### Hidden timer
+### Hidden fuse (`HotPotatoFuse.kt`)
 
-Duration is chosen once at game start with `Random.nextInt(MIN, MAX + 1)`:
-
-| Constant | Value |
-|---|---|
-| `MIN_GAME_SECONDS` | 10 |
-| `MAX_GAME_SECONDS` | 30 |
-
-The timer value is intentionally **never shown** to players.
+- Drawn once per game: 5 s plus an exponential extra with a 5 s mean, so every second past the minimum is equally likely to be the last (about 10 s on average).
+- No boom before the 2nd pass, and none within 1 s of a landing. A boom that is due then waits.
+- When the fuse ends the phase becomes `BOOM`. The screen plays a 0.3 s sizzle first, which is the only warning.
 
 ### State model (`HotPotatoState`)
 
 | Field | Type | Purpose |
 |---|---|---|
 | `players` | `List<Player>` | Full player roster, copied from `GamePlayersList` at init |
-| `currentHolderIndex` | `Int` | Index into `players`; advances on each tap |
-| `isGameRunning` | `Boolean` | `true` between Go and explosion |
-| `isCountingDown` | `Boolean` | `true` during 3-2-1-Go |
+| `phase` | `HotPotatoPhase` | `COUNTDOWN` → `REVEAL` → `HOLD` ⇄ `PASS` → `BOOM` |
 | `countdownValue` | `Int` | 3 → 0 |
-| `loserIndex` | `Int?` | Set when timer fires; `null` while game is running |
-| `currentHolder` *(computed)* | `Player?` | `players[currentHolderIndex]` |
-| `nextHolder` *(computed)* | `Player?` | `players[(currentHolderIndex + 1) % size]`; `null` if only 1 player |
-| `loser` *(computed)* | `Player?` | `players[loserIndex]` |
+| `hold` | `PotatoHold` | The current turn: holder index, look, passes so far |
+| `incoming` | `PotatoHold?` | The turn the potato is flying towards; set only during `PASS` |
+| `elapsedMs` | `Long` | How long the game lasted; set at the boom |
+| `holder`, `next`, `then`, `safe` *(computed)* | | The holder, who is next, up to three after that, and everyone but the holder |
 
-### Result passing
+### Result
 
-Hot Potato keeps its own BOOM ending for now (it gets the redesign in its own phase). Its "tap to finish" hands back `MiniGameOutcome.Losers(listOf(loser))`, which the game screen settles straight away (see the flow above).
+Hot Potato has its own results screen (`HotPotatoBoomScreen`), built from the shared results' pieces: Boom!, the sooty holder, GOT BURNED!, passes and seconds, and who is safe. Continue hands back `MiniGameOutcome.Losers(listOf(holder))`. It ignores taps until it is visible, so a late double-tap can't skip the result.
 
 ### Key files
 
 | File | Role |
 |---|---|
-| `HotPotatoScreen.kt` | Screen + `HotPotatoContent` composable; border animation logic |
-| `HotPotatoPlayerSide.kt` | `HotPotatoHolderCard` composable: active state, next-player row, BOOM state |
-| `HotPotatoState.kt` | State data class + computed properties |
-| `HotPotatoViewModel.kt` | Countdown job, hidden timer job, `onPassTapped()` |
-| `HotPotatoRoute` (`HomeScreenRoutes.kt`) | `data object` — no route args; all player data read from `GamePlayersList` |
-| `MiniGameCountdownOverlay.kt` | Shared countdown overlay (see above) |
+| `HotPotatoViewModel.kt` | Countdown, passes, the fuse job. `HotPotatoChance` lets tests fix luck and time |
+| `HotPotatoFuse.kt`, `PotatoLookPicker.kt` | The pure rules |
+| `HotPotatoScreen.kt` | Picks the scene for the phase; the double-tap |
+| `HotPotatoHoldScreen.kt` | The holder, the HUD, the hint and the next-up card |
+| `HotPotatoPassTransition.kt` | The toss, and its reduce-motion cross-fade |
+| `HotPotatoExplosion.kt`, `ExplosionParticles.kt` | Sizzle, flash, rings, debris, smoke |
+| `HotPotatoBoomScreen.kt`, `SootyHolder.kt` | The result |
+| `PotatoStage.kt` | The shared layout frame and the potato's place in it |
+| `PotatoDrawing.kt`, `PotatoFuseDrawing.kt`, `HeatAtmosphere.kt`, `DoubleTapHint.kt` | Drawing |
+| `HotPotatoHaptics.kt` | Ticks and the buzz |
+| `HotPotatoRoute` (`HomeScreenRoutes.kt`) | `data class` with the optional `starterName` |
 
 ---
 
@@ -493,9 +487,11 @@ Nothing needs doing on the question-packs side: the Mini-games pack has no rows 
 | `follow_the_spot_tagline` / `follow_the_spot_summary` | intro pitch / "How it works" text |
 | `hot_potato` | `"Hot potato"` |
 | `hot_potato_tagline` / `hot_potato_summary` | intro pitch / "How it works" text |
-| `hot_potato_tap_to_pass` | `"Tap to pass!"` |
-| `hot_potato_next` | `"Next"` |
-| `hot_potato_boom` | `"BOOM!"` |
+| `hot_potato_double_tap` | `"Double-tap to pass"` |
+| `hot_potato_has_potato` | `"Has the potato"` |
+| `hot_potato_passes` / `hot_potato_seconds` | `"Passes"` / `"Seconds"` |
+| `hot_potato_boom` / `hot_potato_lose_badge` | `"Boom!"` / `"GOT BURNED!"` |
+| `mini_game_next_up` / `mini_game_then` | `"Next up"` / `"Then"`, on the shared next-up card |
 | `mini_game_intro_round` | `"Round %1$d · Mini-game"` |
 | `mini_game_how_it_works` / `mini_game_hide_details` | `"How it works"` / `"Hide details"` |
 | `mini_game_everyone_starts` | `"Everyone plays · %1$s starts"` |

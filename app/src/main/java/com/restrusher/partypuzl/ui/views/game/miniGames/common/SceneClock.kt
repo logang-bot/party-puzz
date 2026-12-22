@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalInspectionMode
 import kotlin.math.pow
@@ -22,6 +23,9 @@ class SceneClock internal constructor(private val time: State<Float>) {
     /** How far through the window that opens at [start] and lasts [duration] seconds, 0..1. */
     fun progress(start: Float, duration: Float): Float =
         ((seconds - start) / duration).coerceIn(0f, 1f)
+
+    /** This clock as a scene that starts [delay] seconds later sees it. */
+    fun delayedBy(delay: Float): SceneClock = SceneClock(derivedStateOf { time.value - delay })
 }
 
 /** A clock that runs from 0 to [totalSeconds] once. [frozen], or a preview, parks it on the last frame. */

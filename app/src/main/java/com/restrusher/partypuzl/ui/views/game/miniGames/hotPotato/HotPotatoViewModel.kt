@@ -14,70 +14,107 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.random.Random
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
+
+/** Where the game gets its luck and its time, so tests can fix both. */
+internal class HotPotatoChance(
+    val random: Random = Random,
+    val timeSource: TimeSource = TimeSource.Monotonic
+)
 
 @HiltViewModel
-class HotPotatoViewModel @Inject constructor(
-    @Suppress("UNUSED_PARAMETER") savedStateHandle: SavedStateHandle
+class HotPotatoViewModel internal constructor(
+    starterName: String?,
+    private val chance: HotPotatoChance
 ) : ViewModel() {
 
-    companion object {
-        private const val COUNTDOWN_START = 3
-        private const val MIN_GAME_SECONDS = 10
-        private const val MAX_GAME_SECONDS = 30
-    }
-
-    private val players = GamePlayersList.PlayersList.toList()
-
-    private val _uiState = MutableStateFlow(
-        HotPotatoState(
-            players = players,
-            currentHolderIndex = if (players.isNotEmpty()) Random.nextInt(players.size) else 0,
-            isCountingDown = true,
-            countdownValue = COUNTDOWN_START
-        )
-    )
+    private val _uiState = MutableStateFlow(initialState(starterName))
     val uiState: StateFlow<HotPotatoState> = _uiState.asStateFlow()
 
-    private var countdownJob: Job? = null
-    private var timerJob: Job? = null
+    private val fuse = drawFuse(chance.random)
+    private var startedAt: TimeMark = chance.timeSource.markNow()
+    private var fuseJob: Job? = null
+
+    @Inject
+    constructor(savedStateHandle: SavedStateHandle) : this(savedStateHandle[STARTER_NAME_ARG], HotPotatoChance())
 
     init {
-        launchCountdown()
-    }
-
-    fun onPassTapped() {
-        val state = _uiState.value
-        if (!state.isGameRunning || state.players.size < 2) return
-        val next = (state.currentHolderIndex + 1) % state.players.size
-        _uiState.update { it.copy(currentHolderIndex = next) }
-    }
-
-    private fun launchCountdown() {
-        countdownJob?.cancel()
-        countdownJob = viewModelScope.launch {
-            for (i in COUNTDOWN_START downTo 1) {
-                _uiState.update { it.copy(countdownValue = i) }
-                delay(1000L)
-            }
-            _uiState.update { it.copy(countdownValue = 0) }
-            delay(1000L)
+        viewModelScope.launch {
+            countDown()
+            reveal()
             startGame()
         }
     }
 
-    private fun startGame() {
-        val duration = Random.nextInt(MIN_GAME_SECONDS, MAX_GAME_SECONDS + 1)
-        _uiState.update { it.copy(isGameRunning = true, isCountingDown = false) }
-        timerJob?.cancel()
-        timerJob = viewModelScope.launch {
-            delay(duration * 1000L)
-            _uiState.update { it.copy(isGameRunning = false, loserIndex = it.currentHolderIndex) }
+    /** Tosses the potato to the next player. Ignored unless someone is holding it. */
+    fun onDoubleTapped() {
+        val state = _uiState.value
+        if (state.phase != HotPotatoPhase.HOLD || state.players.size < 2) return
+        fuseJob?.cancel()
+        _uiState.update { it.copy(phase = HotPotatoPhase.PASS, incoming = nextHold(it)) }
+        viewModelScope.launch {
+            delay(TOSS_DURATION_MS)
+            land()
         }
     }
 
-    override fun onCleared() {
-        countdownJob?.cancel()
-        timerJob?.cancel()
-        super.onCleared()
+    private fun initialState(starterName: String?): HotPotatoState {
+        val players = GamePlayersList.PlayersList.toList()
+        val starter = players.indexOfFirst { it.nickName == starterName }.coerceAtLeast(0)
+        return HotPotatoState(
+            players = players,
+            countdownValue = COUNTDOWN_START,
+            hold = PotatoHold(starter, pickPotatoLook(null, chance.random))
+        )
+    }
+
+    private suspend fun countDown() {
+        for (value in COUNTDOWN_START downTo 0) {
+            _uiState.update { it.copy(countdownValue = value) }
+            delay(COUNTDOWN_STEP_MS)
+        }
+    }
+
+    private suspend fun reveal() {
+        _uiState.update { it.copy(phase = HotPotatoPhase.REVEAL) }
+        delay(REVEAL_DURATION_MS)
+    }
+
+    private fun startGame() {
+        startedAt = chance.timeSource.markNow()
+        _uiState.update { it.copy(phase = HotPotatoPhase.HOLD) }
+    }
+
+    private fun nextHold(state: HotPotatoState): PotatoHold = PotatoHold(
+        holderIndex = (state.hold.holderIndex + 1) % state.players.size,
+        look = pickPotatoLook(state.hold.look, chance.random),
+        passes = state.hold.passes + 1
+    )
+
+    private fun land() {
+        _uiState.update { it.copy(phase = HotPotatoPhase.HOLD, hold = it.incoming ?: it.hold, incoming = null) }
+        lightFuse()
+    }
+
+    private fun lightFuse() {
+        val now = elapsedMs()
+        val boomAt = fuse.boomAtMs(_uiState.value.hold.passes, landedAtMs = now) ?: return
+        fuseJob = viewModelScope.launch {
+            delay(boomAt - now)
+            explode()
+        }
+    }
+
+    private fun explode() = _uiState.update { it.copy(phase = HotPotatoPhase.BOOM, elapsedMs = elapsedMs()) }
+
+    private fun elapsedMs(): Long = startedAt.elapsedNow().inWholeMilliseconds
+
+    companion object {
+        internal const val TOSS_DURATION_MS = 600L
+        internal const val REVEAL_DURATION_MS = 400L
+        private const val STARTER_NAME_ARG = "starterName"
+        private const val COUNTDOWN_START = 3
+        private const val COUNTDOWN_STEP_MS = 1_000L
     }
 }

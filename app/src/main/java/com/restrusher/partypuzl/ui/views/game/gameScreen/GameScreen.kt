@@ -47,7 +47,7 @@ private const val PLAYER_RAIL_HEIGHT_DP = 72
 fun GameScreen(
     onNavigateBack: () -> Unit,
     onNavigateToMiniGame: (MiniGameDuel) -> Unit,
-    onNavigateToGlobalMiniGame: (miniGame: MiniGame) -> Unit,
+    onNavigateToGlobalMiniGame: (miniGame: MiniGame, starterName: String?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: GameScreenViewModel = hiltViewModel()
 ) {
@@ -164,7 +164,7 @@ fun GameScreen(
                     if (miniGame != null) viewModel.onMiniGameStarted()
                     when {
                         miniGame == null -> Unit
-                        miniGame.isGlobal -> onNavigateToGlobalMiniGame(miniGame)
+                        miniGame.isGlobal -> onNavigateToGlobalMiniGame(miniGame, challenger?.nickName)
                         challenger != null && rival != null ->
                             onNavigateToMiniGame(MiniGameDuel(miniGame, challenger, rival, uiState.isModeActive))
                     }
