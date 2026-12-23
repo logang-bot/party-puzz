@@ -12,6 +12,7 @@ import com.restrusher.partypuzl.navigation.ColorClashRoute
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.COUNTDOWN_REVEAL_MS
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.MiniGameChance
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSeat
+import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSetup
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,11 +22,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Who plays, and whether the results show the loser. */
-internal data class ClashSetup(val challenger: Player, val rival: Player, val showLoser: Boolean)
-
 @HiltViewModel
-class ColorClashViewModel internal constructor(setup: ClashSetup, chance: MiniGameChance) : ViewModel() {
+class ColorClashViewModel internal constructor(setup: DuelSetup, chance: MiniGameChance) : ViewModel() {
 
     private val _uiState = MutableStateFlow(initialState(setup))
     val uiState: StateFlow<ColorClashState> = _uiState.asStateFlow()
@@ -59,7 +57,7 @@ class ColorClashViewModel internal constructor(setup: ClashSetup, chance: MiniGa
         settle(seat, ClashEffect(round.id, kind, dots, tapped))
     }
 
-    private fun initialState(setup: ClashSetup) = ColorClashState(
+    private fun initialState(setup: DuelSetup) = ColorClashState(
         sides = mapOf(DuelSeat.BOTTOM to ClashSide(setup.challenger), DuelSeat.TOP to ClashSide(setup.rival)),
         showLoser = setup.showLoser
     )
@@ -119,7 +117,7 @@ class ColorClashViewModel internal constructor(setup: ClashSetup, chance: MiniGa
     }
 }
 
-private fun ColorClashRoute.toSetup() = ClashSetup(
+private fun ColorClashRoute.toSetup() = DuelSetup(
     challenger = Player(0, player1Name, Gender.Unknown, InterestedIn.Man, photoPath = player1PhotoPath, avatarName = player1AvatarName),
     rival = Player(1, player2Name, Gender.Unknown, InterestedIn.Man, photoPath = player2PhotoPath, avatarName = player2AvatarName),
     showLoser = showLoser

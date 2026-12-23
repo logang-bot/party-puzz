@@ -31,8 +31,11 @@ val MiniGameIntroLightEnd = Color(0xFFFFE6D6)
 /** Tile behind the intro art; the same in both themes so the art reads the same. */
 val MiniGameArtTile = Color(0xFF0F2A30)
 val MiniGameArtPanel = Color(0xFF0B1F24)
-val MiniGameArtTrack = Color(0xFF163840)
-val MiniGameArtTrackFill = Color(0xFF1C4F5C)
+
+/** The far ends of the two halves in Tap War's art, rival's and own. */
+val TapWarArtRivalEdge = Color(0xFF6FE0EC)
+val TapWarArtRivalDeep = Color(0xFF1B7F8E)
+val TapWarArtOwnDeep = Color(0xFF8FB83A)
 
 val PotatoSkin = Color(0xFFC9905A)
 val PotatoSkinHighlight = Color(0xFFE0AA72)

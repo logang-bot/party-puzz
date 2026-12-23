@@ -462,7 +462,8 @@
     <string name="hot_potato_summary">Toca dos veces para pasar la papa y entrega el teléfono. Puede explotar en cualquier momento y su color es solo de adorno. Quien la tenga en el ¡bum! pierde.</string>
     <string name="tap_war">Guerra de Toques</string>
     <string name="tap_war_tagline">Un tira y afloja, pero con los pulgares.</string>
-    <string name="tap_war_summary">Dos jugadores frente a frente con el teléfono plano entre los dos. Toca tu mitad lo más rápido que puedas para empujar la barra hacia el lado de tu rival. Llévala hasta el final para ganar.</string>
+    <string name="tap_war_summary">Dos jugadores frente a frente con el teléfono plano entre los dos. Toca tu mitad lo más rápido que puedas para empujar la barra hacia el lado de tu rival. Llévala hasta el final, o ve ganando cuando se acabe el tiempo, y ganas.</string>
+    <string name="tap_war_start_hint">TOCA LO MÁS RÁPIDO QUE PUEDAS</string>
     <string name="simon_says">Simón Dice</string>
     <string name="simon_says_tagline">Mira los colores y repítelos.</string>
     <string name="simon_says_summary">Mira cómo se iluminan las fichas y tócalas en el mismo orden. Pasa el teléfono, y cada turno suma un color más. El primero que se equivoque pierde.</string>
@@ -549,7 +550,6 @@
     <string name="color_clash_unit">PTS</string>
     <string name="simon_says_lose_badge">PERDIÓ EL RITMO</string>
     <string name="shape_master_lose_badge">FUERA DE FORMA</string>
-    <string name="tap_to_exit">Toca para salir</string>
     <string name="ready">Listo</string>
     <string name="go">¡Ya!</string>
 

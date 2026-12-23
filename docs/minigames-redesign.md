@@ -1,10 +1,10 @@
-# Mini-games redesign (phases 1–6 done, 7 to do)
+# Mini-games redesign (all phases done)
 
 The plan and progress log for the mini-games redesign. Read it before picking the work up in a new session. [minigames.md](minigames.md) describes how the system works today; this file covers what is done, what to check, and what is left.
 
 ## Source
 
-- **Design:** the Claude Design project "Improved partypuzz", **Minigames** page. When Claude Design isn't reachable, use the migrated artifact `https://claude.ai/code/artifact/e46078c3-631c-4957-8407-cd301fdfac8a` (read with the artifact tools; phase 6 was built from version `1797997497-7e22`, phase 7 was written up from `1797997078-5be0`).
+- **Design:** the Claude Design project "Improved partypuzz", **Minigames** page. When Claude Design isn't reachable, use the migrated artifact `https://claude.ai/code/artifact/e46078c3-631c-4957-8407-cd301fdfac8a` (read with the artifact tools; phase 6 was built from version `1797997497-7e22`, phase 7 from `1797999666-b7e0`).
 - **Design files:** `project/screens-minigame-intro.jsx`, `screens-minigame-results.jsx`, `screens-hot-potato.jsx`, `screens-simon-says.jsx`, `screens-shape-master.jsx`, `screens-color-clash.jsx`, `screens-tap-war.jsx`, `styles.css`, `shell.jsx`, `icons.jsx`.
 - **Porting rules:** the design positions things on a 396 × ~860 px phone, status bar included (~44 px). CSS timelines (`--st` start / `--du` duration, the `.hp-t` class) port to `SceneClock.progress(start, duration)`. The CSS keyframes (`hp-slam`, `hp-pop`, `hp-drop`, `hp-cam`…) already have Compose versions in `miniGames/common/SceneMotion.kt` and `results/ResultMotion.kt`.
 
@@ -34,15 +34,15 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 | 4. Simon Says | ✅ Done, checked by the user | No "Simon Says" chip in the HUD, as in Hot Potato. One colour is added every turn, after feedback |
 | 5. Shape Master | ✅ Done, checked by the user | Replaces Circle Master |
 | 6. Color Clash | ✅ Done, checked by the user | Replaces Follow the Spot. Also changed the duel results' numbers |
-| 7. Tap War | ⬜ Next | New look, same game. Reuses Color Clash's halves and band |
+| 7. Tap War | ✅ Done, checked by the user | New look, same game. Reuses Color Clash's halves and band |
 
-Phases 1–5 are committed and pushed on `main`. Commit only when the user asks.
+All phases are committed and pushed on `main`. Commit only when the user asks.
 
 ## Phase 2: what to check on a device
 
 Play each game in **Standard** mode and in **Bar** mode (or Couples / Party Puzl), with 2 players and with 4–5:
 
-- [ ] **Tap War:** the final board stays up about 1.2 s, then the results flash in. A tap on "tap to exit" skips the wait.
+- [ ] **Tap War:** the ending holds for 1.1 s, then the results flash in.
     - Standard mode shows the winner (crown, spinning gold ring, confetti, FASTEST THUMBS) and both tap counts.
     - A mode shows the loser (rain cloud, blue halo, screen shake, OUT-TAPPED).
 - [ ] **Simon Says:** after a miss (see phase 4), the results show the loser, LOST IN ROUND n, and the other players marked SAFE with green checks.
@@ -153,25 +153,18 @@ Built from `screens-color-clash.jsx` (artifact version `1797997497-7e22`). The r
 - `playerTint` has 8 colours, as many as a game has players.
 - `PassThePhoneContent.kt` is gone.
 
-**What phase 7 can reuse:** everything in `miniGames/common/duel/`, `CountdownCover` (the 3-2-1-Go over a blurred scene), `MiniGameChance`, `rosterTint`, and `rememberSceneClock(fullSpeed = true)` for scripts that still fade with reduce motion on. `onTouchDown` already reports where every finger lands.
-
 ## Phase 7: Tap War (new look)
 
-From `screens-tap-war.jsx`, artifact version `1797997078-5be0` (check for a newer one). Not started. Build it after Color Clash, because it reuses that game's halves, band and seconds.
+Built from `screens-tap-war.jsx` (artifact version `1797999666-b7e0`). The rules, state and files are in [minigames.md](minigames.md#tap-war).
 
-**Stays as it is:** tap your half as fast as you can, 10 seconds, 3-2-1-Go, and `BAR_STEP` 0.04 (13 taps of lead to win outright). The design's 15 taps is a stand-in, and it says to keep the app's values.
+**Different from the design:**
+- The app's numbers stay: 13 taps of lead win outright, not 15.
+- Level at 0 s is a tie, not "next tap wins". A tie has no flood, ring, swell or drop.
 
-**New look**
-- Each half has its player's colour, with a glow against the band and a bright frame. It gets stronger as they lead and fades as they fall behind (`p = clamp(0.5 + lead × 0.85)`). This replaces the cycling pastel border.
-- Middle bar: photos at both ends and a 16 dp track in both colours, so the longer colour is winning. The 40 dp white marker glows in the leader's colour and moves over 0.09 s. The band behind it still drains with the clock.
-- Every tap leaves a splash under the finger (0.5 s) and bumps the photo (0.16 s). Several fingers can splash at once, so the tap position has to reach the UI. Keep the last 8 splashes for each half.
-- The seconds are in the corner, yellow for the last 3. For the first 1.2 s each half says "TAP AS FAST AS YOU CAN".
-- Ending: a ring bursts from the marker and the winner's colour floods the other half (0–0.38 s). The winner's photo swells and the loser's drops and greys. It holds until 1.1 s, then the results (`beatMs = 1100`). "Tap to exit" goes away.
-- Reduce motion: no bumps, sparks or flood. The splash and the winning colour fade, and the marker still moves.
-
-**Intro and results:** new art (`TWArt`: the split phone). The summary now ends "Get it all the way over, or be ahead when time runs out, to win." Accent, tagline, badges and unit don't change.
-
-**Watch out:** the direction is reversed. The design's marker goes right when the bottom player leads (`pos` −1…1); `barPosition` is 0…1, and 1 means Player 1, the bottom player, wins.
+**Also changed:**
+- `barPosition` is gone: the lead comes from the two tap counts. The old float steps could name a winner on level taps.
+- `ClashSetup` is now `DuelSetup`, shared by both duels. `DuelHalfHeader`'s name is optional, and `DuelHint` takes a colour.
+- "Tap to exit" is gone.
 
 ## Phases 6 and 7: what to check on a device
 
@@ -186,7 +179,9 @@ In Standard and in Bar mode, with two people on one phone:
 - [ ] With 6–8 players, everyone has their own colour in every game.
 - [ ] Hot Potato's countdown looks the same as before: it now shares its cover with Color Clash.
 - [ ] Tap War: splashes land under the fingers on both halves and stay smooth with fast tapping on a slow phone.
-- [ ] Tap War: the flood starts at the middle and takes the winner's colour.
+- [ ] Tap War: the flood starts at the middle, takes the winner's colour and covers the system bars. The frame reaches the screen's edges.
+- [ ] Tap War: the marker moves towards the rival, and a half brightens as its player leads.
+- [ ] Tap War: a tie holds the level board, then shows the tie results.
 - [ ] Results: the numbers count up, and the right player shows in each mode.
 - [ ] Continue starts the punishment spin or the next turn. Back during the game still skips the turn.
 - [ ] Reduce motion, a short phone and a 360 dp wide one, and the Spanish text.

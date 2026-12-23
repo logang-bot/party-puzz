@@ -40,14 +40,6 @@ val OutcomePunishPlum = Color(0xFF3A1030)
 val OutcomePunishCrimson = Color(0xFFFF2E63)
 val OutcomePunishMidnight = Color(0xFF1A0B2E)
 
-/** The colours Tap War's borders cycle through. */
-val MiniGameAccents = listOf(
-    Color(0xFFFF80AB),
-    Color(0xFF80D8FF),
-    Color(0xFFCCFF90),
-    Color(0xFFFFFF8D)
-)
-
 /** Quiz answer feedback. Deeper than the accent ramp so white label text stays legible. */
 val AnswerCorrectGreen = Color(0xFF2E7D32)
 val AnswerWrongRed = Color(0xFFC62828)

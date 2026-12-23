@@ -2,18 +2,20 @@ package com.restrusher.partypuzl.ui.views.game.miniGames.intro
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import com.restrusher.partypuzl.ui.theme.MiniGameAccent
 import com.restrusher.partypuzl.ui.theme.MiniGameArtPanel
-import com.restrusher.partypuzl.ui.theme.MiniGameArtTrack
-import com.restrusher.partypuzl.ui.theme.MiniGameArtTrackFill
 import com.restrusher.partypuzl.ui.theme.PotatoEye
 import com.restrusher.partypuzl.ui.theme.PotatoFuse
 import com.restrusher.partypuzl.ui.theme.PotatoSkin
@@ -22,6 +24,9 @@ import com.restrusher.partypuzl.ui.theme.SimonBlueTint
 import com.restrusher.partypuzl.ui.theme.SimonGreenTint
 import com.restrusher.partypuzl.ui.theme.SimonRedTint
 import com.restrusher.partypuzl.ui.theme.SimonYellowTint
+import com.restrusher.partypuzl.ui.theme.TapWarArtOwnDeep
+import com.restrusher.partypuzl.ui.theme.TapWarArtRivalDeep
+import com.restrusher.partypuzl.ui.theme.TapWarArtRivalEdge
 import com.restrusher.partypuzl.ui.views.game.miniGames.colorClash.ClashColor
 import com.restrusher.partypuzl.ui.views.game.miniGames.colorClash.drawClashDot
 import com.restrusher.partypuzl.ui.views.game.miniGames.colorClash.drawClashGlow
@@ -32,28 +37,35 @@ private val DrawScope.unit: Float get() = size.minDimension / ART_BOX
 private fun DrawScope.at(x: Float, y: Float) = Offset(x * unit, y * unit)
 private fun DrawScope.box(w: Float, h: Float) = Size(w * unit, h * unit)
 
+/** A phone split between two players, both tapping, with the marker in the middle. */
 internal fun DrawScope.drawTapWarArt(accent: MiniGameAccent) {
-    drawPhoneFrame(accent.primary)
-    drawRect(MiniGameArtTrack, at(33f, 62f), box(84f, 26f))
-    drawRect(MiniGameArtTrackFill, at(33f, 62f), box(58f, 26f))
-    drawLine(Color.White.copy(alpha = 0.25f), at(44f, 75f), at(106f, 75f), 3f * unit, StrokeCap.Round)
-    drawCircle(accent.secondary, 8f * unit, at(70f, 75f))
-    drawCircle(accent.primary.copy(alpha = 0.9f), 10f * unit, at(75f, 34f))
-    drawCircle(accent.primary.copy(alpha = 0.9f), 10f * unit, at(75f, 116f))
-    drawTapMarks()
-}
-
-private fun DrawScope.drawPhoneFrame(stroke: Color) {
-    val radius = CornerRadius(16f * unit)
-    drawRoundRect(MiniGameArtPanel, at(30f, 8f), box(90f, 134f), radius)
-    drawRoundRect(stroke, at(30f, 8f), box(90f, 134f), radius, style = Stroke(3f * unit))
-}
-
-private fun DrawScope.drawTapMarks() {
-    listOf(60f to -8f, 90f to 8f).forEach { (x, dx) ->
-        drawLine(Color.White, at(x, 30f), at(x + dx, 24f), 3f * unit, StrokeCap.Round)
-        drawLine(Color.White, at(x, 120f), at(x + dx, 126f), 3f * unit, StrokeCap.Round)
+    val phone = Path().apply { addRoundRect(RoundRect(Rect(at(31f, 7f), box(88f, 136f)), CornerRadius(20f * unit))) }
+    clipPath(phone) {
+        drawPhoneHalf(7f, listOf(TapWarArtRivalEdge, TapWarArtRivalDeep))
+        drawPhoneHalf(75f, listOf(accent.primary, TapWarArtOwnDeep))
+        drawRect(MiniGameArtPanel, at(31f, 61f), box(88f, 28f))
+        drawTapRipples(34f)
+        drawTapRipples(116f)
     }
+    drawTugMarker(accent)
+}
+
+private fun DrawScope.drawPhoneHalf(top: Float, colors: List<Color>) {
+    val fill = Brush.verticalGradient(colors, startY = top * unit, endY = (top + 68f) * unit)
+    drawRect(fill, at(31f, top), box(88f, 68f))
+}
+
+private fun DrawScope.drawTapRipples(y: Float) {
+    drawCircle(Color.White, 8.5f * unit, at(75f, y))
+    drawCircle(Color.White.copy(alpha = 0.7f), 16f * unit, at(75f, y), style = Stroke(3f * unit))
+    drawCircle(Color.White.copy(alpha = 0.35f), 23f * unit, at(75f, y), style = Stroke(3f * unit))
+}
+
+private fun DrawScope.drawTugMarker(accent: MiniGameAccent) {
+    drawLine(accent.primary, at(44f, 75f), at(75f, 75f), 7f * unit, StrokeCap.Round)
+    drawLine(accent.secondary, at(75f, 75f), at(106f, 75f), 7f * unit, StrokeCap.Round)
+    drawCircle(MiniGameArtPanel, 12f * unit, at(75f, 75f))
+    drawCircle(Color.White, 8f * unit, at(75f, 75f))
 }
 
 /** Two dots, the one to tap ringed. */

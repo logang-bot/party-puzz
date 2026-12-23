@@ -8,8 +8,9 @@ import com.restrusher.partypuzl.data.models.Gender
 import com.restrusher.partypuzl.data.models.InterestedIn
 import com.restrusher.partypuzl.data.models.Player
 import com.restrusher.partypuzl.navigation.TapWarRoute
+import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSeat
+import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSetup
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,121 +18,60 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.abs
 
 @HiltViewModel
-class TapWarViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle
-) : ViewModel() {
+class TapWarViewModel internal constructor(setup: DuelSetup) : ViewModel() {
 
-    companion object {
-        private const val BAR_STEP = 0.04f
-        private const val COUNTDOWN_START = 3
-        const val GAME_DURATION_SECONDS = 10
-    }
-
-    private val _uiState = MutableStateFlow(TapWarState())
+    private val _uiState = MutableStateFlow(initialState(setup))
     val uiState: StateFlow<TapWarState> = _uiState.asStateFlow()
 
-    private var countdownJob: Job? = null
-    private var timerJob: Job? = null
-
-    init {
-        val route = savedStateHandle.toRoute<TapWarRoute>()
-        val player1 = Player(
-            id = 0, nickName = route.player1Name, gender = Gender.Unknown,
-            interestedIn = InterestedIn.Man, photoPath = route.player1PhotoPath,
-            avatarName = route.player1AvatarName
-        )
-        val player2 = Player(
-            id = 1, nickName = route.player2Name, gender = Gender.Unknown,
-            interestedIn = InterestedIn.Man, photoPath = route.player2PhotoPath,
-            avatarName = route.player2AvatarName
-        )
-        _uiState.value = TapWarState(
-            player1 = player1, player2 = player2,
-            isCountingDown = true, countdownValue = COUNTDOWN_START,
-            showLoser = route.showLoser
-        )
-        launchCountdown(player1, player2)
+    private val clockJob = viewModelScope.launch {
+        countDown()
+        _uiState.update { it.copy(phase = TapWarPhase.PLAY) }
+        runClock()
+        endGame()
     }
 
-    fun onPlayer1Tapped() {
-        if (_uiState.value.isGameRunning) _uiState.update { it.copy(player1Taps = it.player1Taps + 1) }
-        applyTap(BAR_STEP)
+    @Inject
+    constructor(savedStateHandle: SavedStateHandle) : this(savedStateHandle.toRoute<TapWarRoute>().toSetup())
+
+    /** A finger landed on [seat]'s half. */
+    fun onTap(seat: DuelSeat) {
+        if (_uiState.value.phase != TapWarPhase.PLAY) return
+        _uiState.update { it.withTap(seat) }
+        if (abs(_uiState.value.lead) < 1f) return
+        clockJob.cancel()
+        endGame()
     }
 
-    fun onPlayer2Tapped() {
-        if (_uiState.value.isGameRunning) _uiState.update { it.copy(player2Taps = it.player2Taps + 1) }
-        applyTap(-BAR_STEP)
-    }
+    private fun initialState(setup: DuelSetup) = TapWarState(
+        sides = mapOf(DuelSeat.BOTTOM to TapSide(setup.challenger), DuelSeat.TOP to TapSide(setup.rival)),
+        showLoser = setup.showLoser
+    )
 
-    private fun applyTap(delta: Float) {
-        if (!_uiState.value.isGameRunning) return
-        val newPos = (_uiState.value.barPosition + delta).coerceIn(0f, 1f)
-        val p1Won = newPos >= 1f
-        val p2Won = newPos <= 0f
-        if (p1Won || p2Won) timerJob?.cancel()
-        _uiState.update {
-            it.copy(
-                barPosition = newPos,
-                isGameRunning = !p1Won && !p2Won,
-                hasEnded = p1Won || p2Won,
-                winner = when { p1Won -> 1; p2Won -> 2; else -> null }
-            )
+    private suspend fun countDown() {
+        for (value in COUNTDOWN_START downTo 0) {
+            _uiState.update { it.copy(countdownValue = value) }
+            delay(SECOND_MS)
         }
     }
 
-    private fun launchCountdown(player1: Player, player2: Player) {
-        countdownJob?.cancel()
-        countdownJob = viewModelScope.launch {
-            for (i in COUNTDOWN_START downTo 1) {
-                _uiState.update { it.copy(countdownValue = i) }
-                delay(1000L)
-            }
-            _uiState.update { it.copy(countdownValue = 0) }
-            delay(1000L)
-            startGame(player1, player2)
-        }
+    private suspend fun runClock() = repeat(TAP_WAR_SECONDS) {
+        delay(SECOND_MS)
+        _uiState.update { it.copy(secondsLeft = it.secondsLeft - 1) }
     }
 
-    private fun startGame(player1: Player, player2: Player) {
-        _uiState.update {
-            it.copy(
-                player1 = player1, player2 = player2,
-                barPosition = 0.5f, isGameRunning = true,
-                isCountingDown = false, timeRemaining = GAME_DURATION_SECONDS
-            )
-        }
-        launchTimer()
-    }
+    private fun endGame() = _uiState.update { it.copy(phase = TapWarPhase.OVER) }
 
-    private fun launchTimer() {
-        timerJob?.cancel()
-        timerJob = viewModelScope.launch {
-            var remaining = GAME_DURATION_SECONDS
-            while (remaining > 0) {
-                delay(1000L)
-                remaining--
-                _uiState.update { it.copy(timeRemaining = remaining) }
-            }
-            endGameByTime()
-        }
-    }
-
-    private fun endGameByTime() {
-        _uiState.update { state ->
-            val winner = when {
-                state.barPosition > 0.5f -> 1
-                state.barPosition < 0.5f -> 2
-                else -> null
-            }
-            state.copy(isGameRunning = false, hasEnded = true, winner = winner)
-        }
-    }
-
-    override fun onCleared() {
-        countdownJob?.cancel()
-        timerJob?.cancel()
-        super.onCleared()
+    companion object {
+        private const val COUNTDOWN_START = 3
+        private const val SECOND_MS = 1_000L
     }
 }
+
+private fun TapWarRoute.toSetup() = DuelSetup(
+    challenger = Player(0, player1Name, Gender.Unknown, InterestedIn.Man, photoPath = player1PhotoPath, avatarName = player1AvatarName),
+    rival = Player(1, player2Name, Gender.Unknown, InterestedIn.Man, photoPath = player2PhotoPath, avatarName = player2AvatarName),
+    showLoser = showLoser
+)

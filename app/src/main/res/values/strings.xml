@@ -462,7 +462,8 @@
     <string name="hot_potato_summary">Double-tap to pass the potato, then hand the phone on. It can blow at any time, and its colour is just for show. Whoever is holding it at the boom loses.</string>
     <string name="tap_war">Tap War</string>
     <string name="tap_war_tagline">A tug of war, but with your thumbs.</string>
-    <string name="tap_war_summary">Two players face off over one phone laid flat between you. Tap your half of the screen as fast as you can to push the bar into your rival\'s side. Get it all the way over to win.</string>
+    <string name="tap_war_summary">Two players face off over one phone laid flat between you. Tap your half of the screen as fast as you can to push the bar into your rival\'s side. Get it all the way over, or be ahead when time runs out, to win.</string>
+    <string name="tap_war_start_hint">TAP AS FAST AS YOU CAN</string>
     <string name="simon_says">Simon Says</string>
     <string name="simon_says_tagline">Watch the colours, then repeat them.</string>
     <string name="simon_says_summary">Watch the tiles light up, then tap them back in the same order. Pass the phone on, and every turn adds one more colour. The first one to slip up loses.</string>
@@ -551,7 +552,6 @@
     <string name="color_clash_unit">PTS</string>
     <string name="simon_says_lose_badge">LOST THE BEAT</string>
     <string name="shape_master_lose_badge">OUT OF SHAPE</string>
-    <string name="tap_to_exit">Tap to exit</string>
     <string name="ready">Ready</string>
     <string name="go">Go!</string>
 

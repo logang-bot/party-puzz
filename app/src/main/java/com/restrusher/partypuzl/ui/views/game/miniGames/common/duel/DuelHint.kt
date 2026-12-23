@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,10 +26,10 @@ private const val START_HINT_MS = 1_200L
 
 /** One line of help along a player's own edge. */
 @Composable
-internal fun DuelHint(text: String, modifier: Modifier = Modifier) {
+internal fun DuelHint(text: String, modifier: Modifier = Modifier, color: Color = MiniGameSceneInkSoft) {
     Text(
         text = text,
-        style = TextStyle(fontFamily = bodyFontFamily, fontSize = 13.sp, letterSpacing = 0.2.em, color = MiniGameSceneInkSoft),
+        style = TextStyle(fontFamily = bodyFontFamily, fontSize = 13.sp, letterSpacing = 0.2.em, color = color),
         textAlign = TextAlign.Center,
         modifier = modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 22.dp)
     )

@@ -1,6 +1,6 @@
 # Mini-Games
 
-> Phases 1–6 of the redesign are built; Tap War's new look (phase 7) is next. See [minigames-redesign.md](minigames-redesign.md) for what is left to check.
+> All seven phases of the redesign are built. See [minigames-redesign.md](minigames-redesign.md) for what is left to check.
 
 Mini-games are short competitive sub-games that can appear as a deal type inside the main game loop. They are launched as full-screen routes from `GameScreen` and return a result that the active game mode handler can use to trigger rewards or punishments.
 
@@ -63,7 +63,7 @@ Intro shows challenger VS the rival the game picked (state.miniGameOpponent)
          │
   duelRouteFor(duel) → ColorClashRoute / TapWarRoute (carries showLoser)
          │
-  game ends → 1.2 s beat → results screen (winner, or the loser when showLoser)
+  game ends → a short beat → results screen (winner, or the loser when showLoser)
          │
   Continue → savedStateHandle.putMiniGameOutcome(Duel(p1, p2)) + popBackStack
 ```
@@ -209,7 +209,7 @@ The results show both players' points (`ColorClashResult.kt`). Continue hands ba
 | `ClashDotView.kt` / `ClashDotDrawing.kt` | The dots / how they are drawn (also the middle circle and the intro art) |
 | `ClashHitEffect.kt`, `ClashShards.kt`, `ClashWrongEffect.kt` | What a right and a wrong tap look like |
 | `ClashBand.kt`, `ClashTargetDisc.kt` | Photos, scores and the colour to tap |
-| `miniGames/common/duel/` | The parts Tap War will share: `DuelSeat`, `DuelScene`, `DuelHalfGlow`, `DuelHalfHeader`, `DuelHint`, `DrainingBand`, `onTouchDown` |
+| `miniGames/common/duel/` | The parts shared with Tap War: `DuelSeat`, `DuelSetup`, `DuelScene`, `DuelHalfGlow`, `DuelHalfHeader`, `DuelHint`, `DrainingBand`, `onTouchDown` |
 | `ui/theme/ColorClashPalette.kt` | Dot, wrong-tap and band colours |
 | `ColorClashRoute` (`HomeScreenRoutes.kt`) | `data class` carrying both players' display info and `showLoser` |
 
@@ -217,53 +217,51 @@ The results show both players' points (`ColorClashResult.kt`). Continue hands ba
 
 ## Tap War
 
-A 2-player tug-of-war game. The screen is split horizontally (portrait, same orientation as Color Clash). A progress bar starts centred; each tap on your half pushes it toward the opponent's edge. The player whose side the bar reaches first loses.
+A 1 vs 1 tug of war on one phone laid flat. Each player taps their half as fast as they can, and every tap pushes the marker towards the rival. The scene is always dark.
 
 ### Mechanics
 
-- Screen is split: Player 2 on top (rotated 180°), Player 1 on bottom.
-- A single `barPosition: Float` in `[0.0, 1.0]` represents the bar position: 0.0 = Player 1 wins, 1.0 = Player 2 wins; starts at 0.5.
-- Each tap on Player 1's half applies `+BAR_STEP` (0.04); each tap on Player 2's half applies `−BAR_STEP`. Position is clamped to `[0, 1]`.
-- When `barPosition ≥ 1.0` Player 2 wins; when `barPosition ≤ 0.0` Player 1 wins — `winner: Int?` is set accordingly and the game stops.
-- A 3-second countdown precedes the game; during countdown taps are ignored.
-- A 10-second game timer runs after the countdown. If neither player pushes the bar to an edge within time, the player with the bar on their side at expiry loses (bar > 0.5 → Player 1 wins; bar < 0.5 → Player 2 wins; exactly 0.5 → tie).
-- A cycling border animation (4 pastel colours, 600 ms per step) runs while the game is active.
-- Player 2's inner content (photo + name) is rotated 180° via `isFlipped = true`.
-
-### Divider strip (`TugOfWarBar`)
-
-The centre strip has two visual layers stacked in a `Box`:
-
-1. **Autoconsumable progress bar** (background layer) — a `Box` with `fillMaxWidth(timerFraction)` and `fillMaxHeight()` filled with `surfaceVariant`. The fraction is driven by an `Animatable` updated via `LaunchedEffect(timeRemaining, isGameRunning)`: it snaps to the current second's fraction and smoothly animates to the next over 1 000 ms with `LinearEasing`, giving a continuous drain effect. When `isGameRunning = false` (bar win or timeout) it snaps to 0.
-
-2. **Indicator row** (foreground layer) — a `Row` containing a `PlayerAvatar` on each side and an `IndicatorTrack` in the centre. `IndicatorTrack` uses two `Spacer`s weighted by `barPosition` and `1 − barPosition` with a 20 dp circle indicator at their boundary; `animateFloatAsState` with a spring drives smooth motion. The row fades to 0 alpha when the game ends; "Tap to exit" fades in over it.
+- The challenger plays the bottom half and the rival the top one, turned 180° (`DuelSeat`).
+- 3-2-1-Go first. Taps count as soon as it starts to clear.
+- One tap moves the marker by `BAR_STEP` (0.04 of the bar), so **13 taps of lead win outright**.
+- 10 seconds. Whoever is ahead when time runs out wins; level is a tie.
+- Every finger is read on its own (`onTouchDown`), so both players can tap at once, with several fingers.
+- The marker, the winner and the results all come from the two tap counts, so they can't disagree.
 
 ### State model (`TapWarState`)
 
 | Field | Purpose |
 |---|---|
-| `player1` / `player2` | `Player?` built from route args |
-| `barPosition` | `Float` in `[0.0, 1.0]`; starts at 0.5 |
-| `isGameRunning` | `true` between Go and game end |
-| `isCountingDown` | `true` during the 3-2-1-Go sequence |
-| `countdownValue` | 3 → 0 |
-| `timeRemaining` | Seconds left (counts down from 10 once game starts) |
-| `winner` | `Int?` — `1` or `2` once the bar reaches an edge or time expires; `null` while in play |
+| `sides` | A `TapSide` for each seat: the player and their taps |
+| `phase` | `COUNTDOWN` → `PLAY` → `OVER` |
+| `secondsLeft` / `clock` *(computed)* | Seconds left / what to show, null once the game is over |
+| `lead` / `leadOf(seat)` *(computed)* | Where the marker is, -1 to 1. `lead` is above 0 when the bottom player is ahead |
+| `winner` *(computed)* | The winning seat; null on a tie and until the game is over |
+
+### Drawing
+
+- Each half has its player's colour. Its strength is `clamp(0.5 + lead × 0.85)`: full when they are about to win, faint when they are about to lose.
+- The track has both colours, the bottom player's on the left, so the longer colour is winning. The marker moves over 0.09 s and glows in the leader's colour.
+- A tap leaves a splash under the finger (0.5 s; the last 8 per half are kept) and bumps the photo (0.16 s). Splashes live in the UI (`TapSplashes`), as no rule reads them.
+- **Ending (1.1 s, then the results):** a ring bursts from the marker, and the winner's colour floods the rival's half (0.38 s) and fills their own. The winner's photo swells; the loser's drops and greys. The clock stops. A tie has none of this: the level board just holds.
+- **Reduce motion:** no bump, sparks, rings, flood or swell. The splash and the winner's colour fade, and the marker still moves.
 
 ### Result
 
-The state counts taps (`player1Taps` / `player2Taps`) and sets `hasEnded` when the bar hits an edge or time runs out. The results screen shows the taps (`TapWarResult.kt`), and Continue hands back `MiniGameOutcome.Duel(player1Taps, player2Taps)`, so the taps decide the winner everywhere.
+The results show the taps (`TapWarResult.kt`). Continue hands back `MiniGameOutcome.Duel(challenger, rival)`.
 
 ### Key files
 
 | File | Role |
 |---|---|
-| `TapWarScreen.kt` | Screen + `TapWarContent` composable |
-| `TapWarSide.kt` | Single player half: tappable zone, border animation, `TapWarDividerEdge` enum |
-| `TugOfWarBar.kt` | Divider strip: autoconsumable timer progress bar + animated indicator track, player avatars, "Tap to exit" |
-| `TapWarState.kt` | State data class |
-| `TapWarViewModel.kt` | Countdown job, timer job, tap handlers (`onPlayer1Tapped`, `onPlayer2Tapped`), bar update, time-based win resolution |
-| `TapWarRoute` (`HomeScreenRoutes.kt`) | `data class` carrying both players' display info |
+| `TapWarScreen.kt` | Screen, countdown, hint and the results gate |
+| `TapWarViewModel.kt` / `TapWarState.kt` | Clock, taps, who is ahead |
+| `TapHalf.kt` | One player's half |
+| `TapHalfGlow.kt` | Its colour, frame and the glow against the band |
+| `TapAvatar.kt`, `TapSplashes.kt` | The photo and its moves / what a tap leaves |
+| `TapBand.kt`, `TapTrack.kt` | The band / the track, marker and winning ring |
+| `TapEnding.kt`, `TapFlood.kt` | The ending's script / the winner's colour |
+| `TapWarRoute` (`HomeScreenRoutes.kt`) | `data class` carrying both players' display info and `showLoser` |
 
 ---
 
@@ -514,6 +512,7 @@ Nothing needs doing on the question-packs side: the Mini-games pack has no rows 
 | `tap_to_dismiss` | `"Tap to dismiss"` |
 | `tap_war` | `"Tap War"` |
 | `tap_war_tagline` / `tap_war_summary` | intro pitch / "How it works" text |
+| `tap_war_start_hint` | the hint on each half at the start |
 | `simon_says` | `"Simon Says"` |
 | `simon_says_tagline` / `simon_says_summary` | intro pitch / "How it works" text |
 | `simon_says_round` | `"Round"` (HUD chip) |

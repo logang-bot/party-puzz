@@ -8,6 +8,7 @@ import com.restrusher.partypuzl.ui.views.game.miniGames.common.MiniGameChance
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSeat
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSeat.BOTTOM
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSeat.TOP
+import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSetup
 import com.restrusher.partypuzl.ui.views.game.miniGames.results.ResultKind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -33,7 +34,7 @@ class ColorClashViewModelTest {
 
     @Before
     fun setUp() {
-        val setup = ClashSetup(challenger = TestPlayers.alice, rival = TestPlayers.bruno, showLoser = false)
+        val setup = DuelSetup(challenger = TestPlayers.alice, rival = TestPlayers.bruno, showLoser = false)
         viewModel = ColorClashViewModel(setup, MiniGameChance(Random(5), mainRule.dispatcher.scheduler.timeSource))
     }
 

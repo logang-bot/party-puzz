@@ -27,16 +27,16 @@ import com.restrusher.partypuzl.ui.theme.displayFontFamily
 
 private const val LAST_SECONDS = 3
 
-/** Along the band: the seconds left, yellow for the last three, and whose half this is. */
+/** Along the band: the seconds left, yellow for the last three, and whose half this is unless [name] is null. */
 @Composable
-internal fun DuelHalfHeader(name: String, seconds: Int?, modifier: Modifier = Modifier) {
+internal fun DuelHalfHeader(name: String?, seconds: Int?, modifier: Modifier = Modifier) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 16.dp).height(40.dp)
     ) {
         SecondsLeft(seconds)
-        Text(
+        if (name != null) Text(
             text = name.substringBefore(' '),
             style = TextStyle(fontFamily = displayFontFamily, fontSize = 20.sp, color = Color.White),
             maxLines = 1,
