@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -20,22 +18,14 @@ import com.restrusher.partypuzl.ui.views.game.miniGames.common.SceneBeat
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.SceneClock
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.dropIn
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.popIn
-import com.restrusher.partypuzl.ui.views.game.miniGames.common.rememberAmbientSeconds
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.rememberSceneClock
-import com.restrusher.partypuzl.ui.views.game.miniGames.intro.MiniGameArt
 
-/** Height of the band the heroes, their crown or cloud, and a winner's prop take up. */
+/** Height of the band the heroes and their crown or cloud take up. */
 internal val HeroesHeight = 240.dp
 
-private val PropOrigin = TransformOrigin(0.5f, 0.9f)
-private val PropSize = 92.dp
-
-/** The avatar sits this far left of centre to make room for the prop. */
-private val PropBalance = 27.dp
-
 /**
- * The player (or players) the result is about, with what they earned: a crown and the
- * game's picture for a winner, a rain cloud for a loser.
+ * The player (or players) the result is about, with what they earned: a crown for a
+ * winner, a rain cloud for a loser.
  */
 @Composable
 internal fun ResultHeroes(spec: MiniGameResultSpec, clock: SceneClock, modifier: Modifier = Modifier, animate: Boolean = true) {
@@ -51,8 +41,7 @@ internal fun ResultHeroes(spec: MiniGameResultSpec, clock: SceneClock, modifier:
 @Composable
 private fun SoloHero(hero: ResultPlayer, spec: MiniGameResultSpec, clock: SceneClock, animate: Boolean) {
     val won = spec.kind == ResultKind.WIN
-    val seconds by rememberAmbientSeconds(animate && won)
-    Box(modifier = Modifier.offset(x = if (spec.prop == null) PropBalance else 0.dp).size(230.dp, HeroesHeight)) {
+    Box(modifier = Modifier.size(176.dp, HeroesHeight)) {
         ResultAvatar(
             hero = hero,
             look = if (won) AvatarLook.CHAMPION else AvatarLook.LOSER,
@@ -64,9 +53,6 @@ private fun SoloHero(hero: ResultPlayer, spec: MiniGameResultSpec, clock: SceneC
             ResultCrown(Modifier.offset(16.dp, 0.dp).crownLanding(clock))
         } else {
             RainCloud(Modifier.offset(32.dp, 10.dp).popIn(clock, SceneBeat(1.0f, 0.4f)), animate)
-        }
-        spec.prop?.let {
-            MiniGameArt(it, Modifier.offset(126.dp, 140.dp).popIn(clock, SceneBeat(1.05f, 0.4f), PropOrigin).wobble { seconds }, PropSize)
         }
     }
 }

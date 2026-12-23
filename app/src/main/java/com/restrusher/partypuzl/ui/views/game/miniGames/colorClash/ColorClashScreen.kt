@@ -89,11 +89,7 @@ internal fun ColorClashContent(
 @Composable
 private fun clashHint(phase: ColorClashPhase): String? {
     val starting = rememberStartHint(started = phase >= ColorClashPhase.PLAY)
-    return when {
-        phase == ColorClashPhase.LAST_POINT -> stringResource(R.string.color_clash_last_point)
-        phase == ColorClashPhase.PLAY && starting -> stringResource(R.string.color_clash_start_hint)
-        else -> null
-    }
+    return if (starting) stringResource(R.string.color_clash_start_hint) else null
 }
 
 @Preview(name = "ColorClashContent", showBackground = true, widthDp = 396, heightDp = 862)
@@ -102,10 +98,10 @@ private fun ColorClashContentPreview() {
     ColorClashContent(previewClashState, previewClashTints, { _, _ -> })
 }
 
-@Preview(name = "ColorClashContent – Dark, last point, short phone", showBackground = true, widthDp = 360, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "ColorClashContent – Dark, over, short phone", showBackground = true, widthDp = 360, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ColorClashContentDarkPreview() {
-    ColorClashContent(previewClashState.copy(phase = ColorClashPhase.LAST_POINT), previewClashTints, { _, _ -> })
+    ColorClashContent(previewClashState.copy(phase = ColorClashPhase.OVER), previewClashTints, { _, _ -> })
 }
 
 @Preview(name = "ColorClashContent – Countdown", showBackground = true, widthDp = 396, heightDp = 862)

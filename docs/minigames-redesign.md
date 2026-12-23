@@ -1,4 +1,4 @@
-# Mini-games redesign (phases 1–6 built, 7 to do)
+# Mini-games redesign (phases 1–6 done, 7 to do)
 
 The plan and progress log for the mini-games redesign. Read it before picking the work up in a new session. [minigames.md](minigames.md) describes how the system works today; this file covers what is done, what to check, and what is left.
 
@@ -16,7 +16,7 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 | Shape Master | Stays **global**: everyone draws the same random shape once, and the lowest score loses. Players tied on the lowest score lose together |
 | Results | Shown **at the end of each mini-game route**. Continue goes back to `GameScreen`, which settles the outcome at once (the punishment spin with a mode on, otherwise the next turn). There is no result panel on the challenge card |
 | Color Clash dots | Each half shows the colour to tap and its own random second colour, which can differ. The middle circle shows only the colour, no name |
-| Tap War, level at 0 s | **Stays a tie.** The design's "DEAD LEVEL! NEXT TAP WINS" is not adopted |
+| Level at 0 s, both duels | **A tie.** The design's "next point / tap wins" is not adopted (Color Clash changed after feedback) |
 | Player colours | One for each of the 8 players a game can have, so rivals never match |
 | Follow the Spot, Tap War | First got the intro and the results only. The user has since added designs for both: Follow the Spot becomes **Color Clash**, with new rules (phase 6), and Tap War gets a new look (phase 7) |
 | Hot Potato countdown | Keeps 3-2-1-Go, over the new holder screen. The design has none |
@@ -33,7 +33,7 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 | 3. Hot Potato | ✅ Done, checked by the user | No "Hot Potato" chip in the HUD, and a 40 dp blur during the countdown, after feedback |
 | 4. Simon Says | ✅ Done, checked by the user | No "Simon Says" chip in the HUD, as in Hot Potato. One colour is added every turn, after feedback |
 | 5. Shape Master | ✅ Done, checked by the user | Replaces Circle Master |
-| 6. Color Clash | 🔶 Built, to check on a device | Replaces Follow the Spot. Also changed the duel results' numbers |
+| 6. Color Clash | ✅ Done, checked by the user | Replaces Follow the Spot. Also changed the duel results' numbers |
 | 7. Tap War | ⬜ Next | New look, same game. Reuses Color Clash's halves and band |
 
 Phases 1–5 are committed and pushed on `main`. Commit only when the user asks.
@@ -66,7 +66,7 @@ Studio previews to look at, light and dark: `MiniGameResultScreen` (win, lose, t
     - `MiniGameShapes` / `ShapeMascot` (the eight shapes, with a `dead` variant), `AccentPillButton`, `CirclePlayerAvatar`.
 - **`miniGames/results/`:**
     - `MiniGameResultScreen`, fed by a `MiniGameResultSpec`, and `MiniGameResultGate`, which shows it after the end-of-game beat.
-    - `DuelResultStyle` / `GroupResultStyle` hold each game's badge and numbers. The game's picture shows beside a winner only, never a loser (after feedback).
+    - `DuelResultStyle` / `GroupResultStyle` hold each game's badge and numbers. The game's picture never shows on the results (after feedback).
 - **Plumbing:**
     - Routes hand back `MiniGameOutcome` (`Duel` / `Losers`) through `putMiniGameOutcome`.
     - `GameScreen` collects `miniGameOutcomes()` into `GameScreenViewModel.onMiniGameOutcome`.
@@ -146,7 +146,7 @@ Built from `screens-color-clash.jsx` (artifact version `1797997497-7e22`). The r
 - Each half has its own random second colour. The design gives both halves the same two (the user's rule).
 - The middle circle and the dots appear only once 3-2-1-Go has cleared.
 - The big red cross is made of soft strokes, as older phones can't blur.
-- A tie (only Tap War can have one) shows both numbers in the winner's style.
+- Level at 0 s is a tie, which shows both numbers in the winner's style.
 
 **Also changed:**
 - The duel results show photos with ripples and numbers that count up, for Tap War too (`ResultDuelNumbers`).
@@ -179,7 +179,8 @@ In Standard and in Bar mode, with two people on one phone:
 
 - [ ] Both players can tap at the same moment, and neither blocks the other.
 - [ ] Everything on the top half reads the right way up from that side.
-- [ ] Color Clash: a late tap never counts as a mistake, a wrong tap freezes only that half, and a tie goes to the next point.
+- [ ] Color Clash: a late tap never counts as a mistake, a wrong tap freezes only that half, and level at 0 s is a tie.
+- [ ] Intro of a duel, 3+ players: the rival spins every round, and Start only works once they land.
 - [ ] Color Clash: the dots and the middle circle are easy to tell apart, and the second colour can differ between the halves.
 - [ ] Tap War results: win, lose, tie and 3-digit tap counts all fit.
 - [ ] With 6–8 players, everyone has their own colour in every game.

@@ -35,13 +35,20 @@ internal fun AccentPillButton(
     color: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     @DrawableRes leadingIconRes: Int? = null,
     @DrawableRes trailingIconRes: Int? = null
 ) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = BrandInk),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = color,
+            contentColor = BrandInk,
+            disabledContainerColor = color.copy(alpha = 0.35f),
+            disabledContentColor = BrandInk.copy(alpha = 0.6f)
+        ),
         modifier = modifier.fillMaxWidth().height(54.dp)
     ) {
         leadingIconRes?.let { PillIcon(it) }

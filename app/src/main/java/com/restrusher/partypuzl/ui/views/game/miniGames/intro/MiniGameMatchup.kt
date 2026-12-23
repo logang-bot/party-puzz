@@ -15,8 +15,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -36,6 +42,23 @@ import com.restrusher.partypuzl.ui.theme.ink
 import com.restrusher.partypuzl.ui.theme.wash
 import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGame
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.CirclePlayerAvatar
+import com.restrusher.partypuzl.ui.views.game.miniGames.common.rememberReduceMotion
+
+/** Whether the rival has been revealed yet, and how to say it has. */
+@Immutable
+internal data class RivalReveal(val landed: Boolean, val onLanded: () -> Unit)
+
+/**
+ * A fresh reveal every time the intro opens. Not saveable on purpose: the game screen would hand
+ * the last round's "landed" to the next one. With nobody to choose between, or reduce motion on,
+ * the rival is there from the start.
+ */
+@Composable
+internal fun rememberRivalReveal(hasChoice: Boolean): RivalReveal {
+    val skipped = !hasChoice || rememberReduceMotion() || LocalInspectionMode.current
+    var landed by remember { mutableStateOf(skipped) }
+    return RivalReveal(landed) { landed = true }
+}
 
 /** Who plays: the challenger against the picked rival, or the whole group for everyone-plays games. */
 @Composable
@@ -44,10 +67,11 @@ internal fun MiniGameMatchup(
     challenger: Player,
     rival: Player?,
     players: List<Player>,
+    reveal: RivalReveal,
     modifier: Modifier = Modifier
 ) {
     if (!miniGame.isGlobal && rival != null) {
-        DuelMatchup(miniGame, challenger, rival, players.filter { it.id != challenger.id }, modifier)
+        DuelMatchup(miniGame, challenger, rival, players.filter { it.id != challenger.id }, reveal, modifier)
     } else {
         GroupMatchup(challenger, players, modifier)
     }
@@ -59,6 +83,7 @@ private fun DuelMatchup(
     challenger: Player,
     rival: Player,
     candidates: List<Player>,
+    reveal: RivalReveal,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -84,7 +109,14 @@ private fun DuelMatchup(
             )
         }
         VersusDisc(miniGame, Modifier.offset(y = (-15).dp))
-        RivalSlot(candidates = candidates, rival = rival, accent = miniGame.accent.primary, modifier = Modifier.weight(1f))
+        RivalSlot(
+            candidates = candidates,
+            rival = rival,
+            accent = miniGame.accent.primary,
+            landed = reveal.landed,
+            onLanded = reveal.onLanded,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -129,7 +161,7 @@ private fun GroupMatchup(starter: Player, players: List<Player>, modifier: Modif
 @Composable
 private fun MiniGameMatchupPreview() {
     PartyPuzlTheme(themeMode = ThemeMode.LIGHT) {
-        MiniGameMatchup(MiniGame.TAP_WAR, introPreviewPlayers[0], introPreviewPlayers[2], introPreviewPlayers)
+        MiniGameMatchup(MiniGame.TAP_WAR, introPreviewPlayers[0], introPreviewPlayers[2], introPreviewPlayers, RivalReveal(landed = true, onLanded = {}))
     }
 }
 
@@ -137,6 +169,6 @@ private fun MiniGameMatchupPreview() {
 @Composable
 private fun MiniGameMatchupDarkPreview() {
     PartyPuzlTheme(themeMode = ThemeMode.DARK) {
-        MiniGameMatchup(MiniGame.SIMON_SAYS, introPreviewPlayers[0], null, introPreviewPlayers)
+        MiniGameMatchup(MiniGame.SIMON_SAYS, introPreviewPlayers[0], null, introPreviewPlayers, RivalReveal(landed = true, onLanded = {}))
     }
 }

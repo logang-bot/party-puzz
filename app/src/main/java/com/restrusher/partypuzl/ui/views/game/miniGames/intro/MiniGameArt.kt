@@ -18,7 +18,7 @@ import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGame
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.MiniGameShape
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.ShapeMascot
 
-/** The picture that tells the mini-games apart on the intro and the results screens. */
+/** The picture that tells the mini-games apart on the intro. */
 @Composable
 internal fun MiniGameArt(
     miniGame: MiniGame,

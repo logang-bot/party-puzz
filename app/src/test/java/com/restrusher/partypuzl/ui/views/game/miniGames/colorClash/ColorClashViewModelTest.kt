@@ -8,6 +8,7 @@ import com.restrusher.partypuzl.ui.views.game.miniGames.common.MiniGameChance
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSeat
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSeat.BOTTOM
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.duel.DuelSeat.TOP
+import com.restrusher.partypuzl.ui.views.game.miniGames.results.ResultKind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -129,18 +130,17 @@ class ColorClashViewModelTest {
     }
 
     @Test
-    fun `level at zero, the next point wins`() = play {
+    fun `level when time runs out is a tie`() = play {
         startPlaying()
-        advanceTimeBy(10_000)
-        assertEquals(ColorClashPhase.LAST_POINT, state.phase)
-        assertNull(state.clock)
-        tapWrong(BOTTOM)
-        assertEquals(ColorClashPhase.LAST_POINT, state.phase)
+        tapRight(BOTTOM)
         advanceTimeBy(251)
         tapRight(TOP)
+        advanceTimeBy(10_000)
         assertEquals(ColorClashPhase.OVER, state.phase)
-        assertEquals(MiniGameOutcome.Duel(0, 1), state.outcome())
-        assertTrue(state.dotsFor(BOTTOM).isEmpty())
+        assertNull(state.clock)
+        tapRight(TOP)
+        assertEquals(MiniGameOutcome.Duel(1, 1), state.outcome())
+        assertEquals(ResultKind.TIE, state.resultSpec(TestPlayers.roster).kind)
     }
 
     private fun play(block: suspend TestScope.() -> Unit) = runTest(mainRule.dispatcher, testBody = block)

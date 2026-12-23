@@ -449,7 +449,6 @@
     <string name="color_clash_tagline">Two dots. One right color.</string>
     <string name="color_clash_summary">Lay the phone flat between two players. Each half shows two dots, and the middle shows which color to tap. The first right tap scores. Tap the wrong one and your side freezes for a moment. Most points wins.</string>
     <string name="color_clash_start_hint">TAP THE COLOR IN THE MIDDLE</string>
-    <string name="color_clash_last_point">TIED! NEXT POINT WINS</string>
     <string name="color_clash_point">+1</string>
     <string name="color_clash_tap_color">Tap %1$s</string>
     <string name="color_clash_wrong">Wrong color</string>

@@ -10,9 +10,6 @@ enum class ColorClashPhase {
     /** The countdown is clearing; nothing shows yet. */
     REVEAL,
     PLAY,
-
-    /** Level when time ran out: the next point wins. */
-    LAST_POINT,
     OVER
 }
 
@@ -40,9 +37,9 @@ data class ColorClashState(
     val secondsLeft: Int = CLASH_SECONDS,
     val round: ClashRound? = null
 ) {
-    val isLive: Boolean get() = phase == ColorClashPhase.PLAY || phase == ColorClashPhase.LAST_POINT
+    val isLive: Boolean get() = phase == ColorClashPhase.PLAY
 
-    /** The seconds to show, or null once the clock no longer matters. */
+    /** The seconds to show, or null once the game is over. */
     val clock: Int? get() = secondsLeft.takeIf { phase <= ColorClashPhase.PLAY }
 
     fun side(seat: DuelSeat): ClashSide = sides.getValue(seat)
@@ -52,7 +49,7 @@ data class ColorClashState(
         if (isLive && !side(seat).sittingOut) round?.dots?.get(seat).orEmpty() else emptyList()
 }
 
-/** How long a game lasts, before any last point. */
+/** How long a game lasts. */
 internal const val CLASH_SECONDS = 10
 
 internal fun ColorClashState.withSide(seat: DuelSeat, change: (ClashSide) -> ClashSide): ColorClashState =

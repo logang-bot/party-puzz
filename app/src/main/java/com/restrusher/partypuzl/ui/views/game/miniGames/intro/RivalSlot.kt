@@ -16,7 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,26 +37,25 @@ import com.restrusher.partypuzl.ui.theme.TapWarAccent
 import com.restrusher.partypuzl.ui.theme.Wash
 import com.restrusher.partypuzl.ui.theme.wash
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.CirclePlayerAvatar
-import com.restrusher.partypuzl.ui.views.game.miniGames.common.rememberReduceMotion
 import kotlinx.coroutines.delay
 
 private const val SPIN_STEPS = 14
 
 /**
  * The rival's place in a 1 vs 1 matchup. It flicks through the other players, slowing down,
- * and lands on [rival], the one the game already picked. With reduce motion on it shows [rival] at once.
+ * and lands on [rival], the one the game already picked, calling [onLanded]. Once [landed] it stays put.
  */
 @Composable
 internal fun RivalSlot(
     candidates: List<Player>,
     rival: Player,
     accent: Color,
+    landed: Boolean,
+    onLanded: () -> Unit,
     modifier: Modifier = Modifier,
     avatarSize: Dp = 84.dp
 ) {
-    val reduceMotion = rememberReduceMotion()
     var shown by remember { mutableStateOf(rival) }
-    var landed by rememberSaveable { mutableStateOf(reduceMotion || candidates.size < 2) }
     val pop = remember { Animatable(1f) }
     LaunchedEffect(rival) {
         if (landed) return@LaunchedEffect
@@ -66,7 +64,7 @@ internal fun RivalSlot(
             delay(spinStepMillis(step + 1))
         }
         shown = rival
-        landed = true
+        onLanded()
         pop.animateTo(1f, keyframes { durationMillis = 420; 0.6f at 0; 1.12f at 250 })
     }
     Column(
@@ -111,7 +109,7 @@ private fun ringBrush(landed: Boolean, accent: Color): Brush =
 @Composable
 private fun RivalSlotPreview() {
     PartyPuzlTheme(themeMode = ThemeMode.LIGHT) {
-        RivalSlot(introPreviewPlayers.drop(1), introPreviewPlayers[2], TapWarAccent.primary)
+        RivalSlot(introPreviewPlayers.drop(1), introPreviewPlayers[2], TapWarAccent.primary, landed = true, onLanded = {})
     }
 }
 
@@ -119,6 +117,6 @@ private fun RivalSlotPreview() {
 @Composable
 private fun RivalSlotDarkPreview() {
     PartyPuzlTheme(themeMode = ThemeMode.DARK) {
-        RivalSlot(introPreviewPlayers.drop(1), introPreviewPlayers[2], TapWarAccent.primary)
+        RivalSlot(introPreviewPlayers.drop(1), introPreviewPlayers[2], TapWarAccent.primary, landed = true, onLanded = {})
     }
 }

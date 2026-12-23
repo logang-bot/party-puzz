@@ -28,7 +28,7 @@ import com.restrusher.partypuzl.ui.views.game.miniGames.common.AccentPillButton
 
 /**
  * The screen before every mini-game: what it is, who plays, and one Start button.
- * For 1 vs 1 games [rival] is the opponent the game picked.
+ * For 1 vs 1 games [rival] is the opponent the game picked, and Start waits until they are revealed.
  */
 @Composable
 internal fun MiniGameIntroContent(
@@ -40,6 +40,7 @@ internal fun MiniGameIntroContent(
     onStart: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reveal = rememberRivalReveal(hasChoice = !miniGame.isGlobal && rival != null && players.size > 2)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -59,12 +60,13 @@ internal fun MiniGameIntroContent(
         ) {
             MiniGameIntroHero(miniGame)
             HowItWorksToggle(summary = stringResource(miniGame.summaryRes), modifier = Modifier.padding(horizontal = 28.dp))
-            MiniGameMatchup(miniGame, challenger, rival, players, Modifier.padding(horizontal = 20.dp))
+            MiniGameMatchup(miniGame, challenger, rival, players, reveal, Modifier.padding(horizontal = 20.dp))
         }
         AccentPillButton(
             text = stringResource(R.string.start),
             color = miniGame.accent.primary,
             onClick = onStart,
+            enabled = reveal.landed,
             leadingIconRes = R.drawable.ic_play_arrow,
             modifier = Modifier.padding(horizontal = 20.dp)
         )

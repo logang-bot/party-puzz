@@ -449,7 +449,6 @@
     <string name="color_clash_tagline">Dos puntos. Un solo color correcto.</string>
     <string name="color_clash_summary">Pon el teléfono plano entre dos jugadores. Cada mitad muestra dos puntos, y el centro muestra qué color tocar. El primero que acierta suma. Si tocas el equivocado, tu lado se congela un momento. Gana quien sume más.</string>
     <string name="color_clash_start_hint">TOCA EL COLOR DEL CENTRO</string>
-    <string name="color_clash_last_point">¡EMPATE! EL PRÓXIMO PUNTO GANA</string>
     <string name="color_clash_point">+1</string>
     <string name="color_clash_tap_color">Toca %1$s</string>
     <string name="color_clash_wrong">Color equivocado</string>

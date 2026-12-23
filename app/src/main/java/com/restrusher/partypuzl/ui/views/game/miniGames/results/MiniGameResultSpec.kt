@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.restrusher.partypuzl.data.models.Player
 import com.restrusher.partypuzl.ui.theme.PlayerTint
-import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGame
 
 /** Everything the shared results screen shows for one finished mini-game. */
 @Immutable
@@ -15,8 +14,6 @@ data class MiniGameResultSpec(
     val heroes: List<ResultPlayer>,
     val badge: ResultBadge?,
     val details: ResultDetails,
-    /** The game whose picture pops up beside a winner. Losers and ties show none. */
-    val prop: MiniGame? = null,
 )
 
 enum class ResultKind { WIN, LOSE, TIE }

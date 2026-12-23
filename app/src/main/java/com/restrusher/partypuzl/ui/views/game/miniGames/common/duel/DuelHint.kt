@@ -55,5 +55,5 @@ private fun DuelHintPreview() {
 @Preview(name = "DuelHint – Dark", showBackground = true, backgroundColor = 0xFF0B1F24, widthDp = 396, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun DuelHintDarkPreview() {
-    DuelHint("¡EMPATE! EL PRÓXIMO PUNTO GANA")
+    DuelHint("TOCA EL COLOR DEL CENTRO")
 }

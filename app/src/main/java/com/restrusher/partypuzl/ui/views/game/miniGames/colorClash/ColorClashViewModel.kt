@@ -83,18 +83,14 @@ class ColorClashViewModel internal constructor(setup: ClashSetup, chance: MiniGa
         _uiState.update { it.copy(secondsLeft = it.secondsLeft - 1) }
     }
 
-    private fun endOnTime() = _uiState.update {
-        val level = it.side(DuelSeat.BOTTOM).score == it.side(DuelSeat.TOP).score
-        it.copy(phase = if (level) ColorClashPhase.LAST_POINT else ColorClashPhase.OVER)
-    }
+    private fun endOnTime() = _uiState.update { it.copy(phase = ColorClashPhase.OVER) }
 
     private fun settle(seat: DuelSeat, effect: ClashEffect) {
         val hit = effect.kind == ClashEffectKind.HIT
-        val wins = hit && _uiState.value.phase == ColorClashPhase.LAST_POINT
         _uiState.update { state ->
             state.withSide(seat) { it.copy(score = it.score + if (hit) 1 else 0, sittingOut = !hit, effect = effect) }
         }
-        if (wins) _uiState.update { it.copy(phase = ColorClashPhase.OVER) } else dealNext(seat, effect)
+        dealNext(seat, effect)
         if (!hit) endSitOutLater(seat)
     }
 

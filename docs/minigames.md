@@ -99,7 +99,7 @@ One centred screen before every mini-game, in light and dark:
 | Art tile, name, tagline | `MiniGameIntroHero.kt`, `MiniGameArt.kt`, `MiniGameArtDrawings.kt` | 168 dp tile; the art floats gently. Each game has its own Canvas art (Shape Master uses `ShapeMascot`s) |
 | "How it works" | `HowItWorksToggle.kt` | Closed by default; opening grows the space and fades the summary in (380 ms) |
 | Who plays | `MiniGameMatchup.kt`, `RivalSlot.kt` | Duel: challenger · VS · rival slot that flicks through the other players and lands on the pick. Global: overlapping avatars + "Everyone plays · X starts" |
-| Start | `common/AccentPillButton.kt` | Accent pill; the only action |
+| Start | `common/AccentPillButton.kt` | Accent pill; the only action. Disabled until the rival has been revealed |
 
 With the system animator scale off (`rememberReduceMotion()`), the rival appears straight away and nothing floats or slides.
 
@@ -111,14 +111,14 @@ One animated screen every mini-game ends on (Hot Potato keeps its own until its 
 
 | Piece | File | Notes |
 |---|---|---|
-| What to show | `MiniGameResultSpec.kt` | `kind` (WIN / LOSE / TIE), `heroes`, `badge`, `prop` (the game's art, for a winner only), `details` (both scores or the safe list) |
+| What to show | `MiniGameResultSpec.kt` | `kind` (WIN / LOSE / TIE), `heroes`, `badge`, `details` (both scores or the safe list) |
 | Duel specs | `DuelResultSpec.kt` | `duelResultSpec(DuelStandings, DuelResultStyle)`: winner (or loser with `showLoser`) plus both scores; equal scores give the TIE layout (both avatars, "Tie!", no badge). `duelSide` colours a player by their roster place (`rosterTint`); there are 8 colours, one per player of a full game |
 | Group specs | `GroupResultSpec.kt` | `groupResultSpec(GroupStandings, GroupResultStyle)`: the loser(s), a stat (LOST IN ROUND n / LOWEST SCORE x%) and everyone else as safe |
 | Layout | `MiniGameResultScreen.kt` | Word, heroes, name + badge, score card or safe row, Continue |
 | Pieces | `ResultHeadline`, `ResultBurst`, `ResultBackdrop`, `ResultHeroes`, `ResultAvatar`, `ResultCrown` (crown + rain cloud), `ResultNameBadge`, `ResultDuelNumbers` (photos with ripples and numbers that count up), `ResultSafeRow`, `ResultMotion` | |
 | When it shows | `MiniGameResultGate.kt` | Once the game has ended, after a 1.2 s beat (or straight away on a tap) |
 
-The entrance runs on one `SceneClock` (`common/SceneClock.kt`, 2.2 s): flash 0–0.55 s, glow and word slam 0.08–0.68 s, rings and confetti burst, the player drops in at 0.45 s, crown (with the prop) or cloud at 1.0 s, name, badge, numbers and Continue rise from 0.8 s to 1.4 s, the duel numbers count up from 1.2 s. A loss shakes the camera (0.05–0.65 s). Looping decoration (falling confetti, spinning gold ring, throbbing glow, wobbling prop, rain) runs on `rememberAmbientSeconds`. With reduce motion on, the clock is parked on its last frame, loops stop, and the finished screen fades in. Previews also show the last frame.
+The entrance runs on one `SceneClock` (`common/SceneClock.kt`, 2.2 s): flash 0–0.55 s, glow and word slam 0.08–0.68 s, rings and confetti burst, the player drops in at 0.45 s, crown or cloud at 1.0 s, name, badge, numbers and Continue rise from 0.8 s to 1.4 s, the duel numbers count up from 1.2 s. A loss shakes the camera (0.05–0.65 s). Looping decoration (falling confetti, spinning gold ring, throbbing glow, rain) runs on `rememberAmbientSeconds`. With reduce motion on, the clock is parked on its last frame, loops stop, and the finished screen fades in. Previews also show the last frame.
 
 Badges by game: Tap War FASTEST THUMBS / OUT-TAPPED (TAPS), Color Clash QUICKEST EYE / SAW THE WRONG COLOR (PTS), Simon Says LOST THE BEAT, Shape Master OUT OF SHAPE.
 
@@ -164,7 +164,7 @@ A 1 vs 1 reaction game on one phone laid flat. Each half shows two coloured dots
 - **Wrong tap:** no points lost. That half shakes, turns red and sits out for 0.65 s. The rival gets the new dots at once.
 - New dots can't be tapped for 0.25 s, so a late tap never counts against the new round. The rival's points never shorten a sit-out.
 - A tap that misses both dots does nothing.
-- 10 seconds. Level at zero: the clock goes away and the next point wins, so this game never ends in a tie.
+- 10 seconds. Level when time runs out is a tie.
 - Every finger is read on its own (`onTouchDown`), so both players can tap at once.
 
 ### Dealing a round (`ClashDealer.kt`, `ClashSpots.kt`)
@@ -177,7 +177,7 @@ A 1 vs 1 reaction game on one phone laid flat. Each half shows two coloured dots
 
 ### Phases (`ColorClashPhase`)
 
-`COUNTDOWN` → `REVEAL` → `PLAY` → (`LAST_POINT` when level) → `OVER`. The board holds for 0.8 s after the end, then the results.
+`COUNTDOWN` → `REVEAL` → `PLAY` → `OVER`. The board holds for 0.8 s after the end, then the results.
 
 ### State model (`ColorClashState`)
 
@@ -185,7 +185,7 @@ A 1 vs 1 reaction game on one phone laid flat. Each half shows two coloured dots
 |---|---|
 | `sides` | A `ClashSide` for each seat: player, score, `sittingOut`, and the `effect` of their last tap |
 | `round` | The `ClashRound`: id, target colour and each half's dots. Null until `PLAY` |
-| `secondsLeft` / `clock` *(computed)* | Seconds left / what to show, null once the clock no longer matters |
+| `secondsLeft` / `clock` *(computed)* | Seconds left / what to show, null once the game is over |
 | `dotsFor(seat)` *(computed)* | The dots a player sees: none while sitting out or when the game isn't on |
 
 ### Drawing
@@ -203,7 +203,7 @@ The results show both players' points (`ColorClashResult.kt`). Continue hands ba
 | File | Role |
 |---|---|
 | `ColorClashScreen.kt` | Screen, countdown, hints and the results gate |
-| `ColorClashViewModel.kt` / `ColorClashState.kt` | Clock, taps, locks, last point |
+| `ColorClashViewModel.kt` / `ColorClashState.kt` | Clock, taps, locks |
 | `ClashRound.kt`, `ClashColor.kt`, `ClashDealer.kt`, `ClashSpots.kt` | The rounds |
 | `ClashHalf.kt` | One player's half and its backdrop |
 | `ClashDotView.kt` / `ClashDotDrawing.kt` | The dots / how they are drawn (also the middle circle and the intro art) |
@@ -489,7 +489,7 @@ Nothing needs doing on the question-packs side: the Mini-games pack has no rows 
 |---|---|
 | `color_clash` | `"Color Clash"` / `"Choque de Colores"` |
 | `color_clash_tagline` / `color_clash_summary` | intro pitch / "How it works" text |
-| `color_clash_start_hint` / `_last_point` | the hint on each half at the start / when level at zero |
+| `color_clash_start_hint` | the hint on each half at the start |
 | `color_clash_point` | `"+1"` |
 | `color_clash_<colour>` / `_tap_color` / `_wrong` | screen-reader text for the dots, the middle circle and a wrong tap |
 | `hot_potato` | `"Hot potato"` |
