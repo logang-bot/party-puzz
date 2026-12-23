@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 
 private const val PHASE_ENTER_MS = 320
 private const val PHASE_EXIT_MS = 220
@@ -42,13 +43,17 @@ internal fun GameDealSection(
     onQuizAnswered: (Int) -> Unit,
     onMiniGameStarted: () -> Unit,
     onModeEventDismissed: () -> Unit,
-    onGiveDrinksTargetSelected: (String) -> Unit,
+    onOutcomeTargetSelected: (String) -> Unit,
     onCameraRequested: () -> Unit,
     onCameraRequestDismissed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier) {
-        SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
+        SharedTransitionLayout(
+            modifier = Modifier
+                .fillMaxSize()
+                .alpha(if (uiState.isOutcomeRevealed) 0f else 1f)
+        ) {
             AnimatedContent(
                 targetState = uiState.dealPhase,
                 transitionSpec = {
@@ -105,7 +110,7 @@ internal fun GameDealSection(
             OutcomeOverlay(
                 uiState = uiState,
                 onModeEventDismissed = onModeEventDismissed,
-                onGiveDrinksTargetSelected = onGiveDrinksTargetSelected
+                onOutcomeTargetSelected = onOutcomeTargetSelected
             )
         }
 

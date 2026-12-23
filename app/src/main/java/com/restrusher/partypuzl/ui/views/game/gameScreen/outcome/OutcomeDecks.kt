@@ -15,9 +15,17 @@ internal fun barRewardDeck(players: List<Player>, currentPlayer: Player?): List<
 internal fun barPunishmentDeck(): List<BarEvent> =
     barPunishmentFlavours.map { BarEvent.FlavourPunishment(it) } + BarModeState.takeDrinksEvent()
 
-internal fun couplesRewardDeck(): List<CouplesEvent> =
-    couplesRewardFlavours.map { CouplesEvent.FlavourReward(it) } +
-            listOf(CouplesEvent.GiveAKiss, CouplesEvent.ChooseKissers, CouplesEvent.ChooseLovers)
+/** Offers the servant only when there is somebody other than [currentPlayer] to serve. */
+internal fun couplesRewardDeck(
+    players: List<Player> = emptyList(),
+    currentPlayer: Player? = null
+): List<CouplesEvent> {
+    val candidates = players.filter { it.id != currentPlayer?.id }.map { it.nickName }
+    val servant = CouplesEvent.PickServant(candidates).takeIf { candidates.isNotEmpty() }
+    return couplesRewardFlavours.map { CouplesEvent.FlavourReward(it) } +
+            listOf(CouplesEvent.GiveAKiss, CouplesEvent.ChooseKissers, CouplesEvent.ChooseLovers) +
+            listOfNotNull(servant)
+}
 
 internal fun couplesPunishmentDeck(
     players: List<Player>,

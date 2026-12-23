@@ -1,10 +1,12 @@
 package com.restrusher.partypuzl.ui.views.game.gameScreen.outcome
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.restrusher.partypuzl.R
 import com.restrusher.partypuzl.ui.views.game.gameScreen.BarEvent
 import com.restrusher.partypuzl.ui.views.game.gameScreen.CouplesEvent
+import com.restrusher.partypuzl.ui.views.game.gameScreen.SERVANT_MINUTES
 
 /**
  * The one place an outcome turns into words.
@@ -28,9 +30,17 @@ internal fun couplesMessage(event: CouplesEvent): String = when (event) {
     is CouplesEvent.ActOfLove ->
         stringResource(R.string.couples_event_act_of_love, event.requesterPlayerName)
     is CouplesEvent.ChooseLovers -> stringResource(R.string.couples_event_chose_lovers)
+    is CouplesEvent.PickServant ->
+        stringResource(R.string.couples_event_pick_servant, servantDurationLabel())
+    is CouplesEvent.ServantChosen ->
+        stringResource(R.string.couples_event_servant_chosen, event.servantName, servantDurationLabel())
     is CouplesEvent.FlavourReward -> stringResource(event.textRes)
     is CouplesEvent.FlavourPunishment -> stringResource(event.textRes)
 }
+
+@Composable
+private fun servantDurationLabel(): String =
+    pluralStringResource(R.plurals.sticky_dare_duration_minutes, SERVANT_MINUTES, SERVANT_MINUTES)
 
 @Composable
 internal fun barMessage(event: BarEvent): String = when (event) {

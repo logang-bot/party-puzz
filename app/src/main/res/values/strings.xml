@@ -53,11 +53,14 @@
     <string name="bar_event_give_drinks_choose">Give %1$d sip(s) to:</string>
 
     <!-- Couples mode event dialog -->
-    <string name="couples_event_give_a_kiss">You can give a kiss to whoever you choose!</string>
-    <string name="couples_event_chose_kissers">You choose who the kissers will be!</string>
-    <string name="couples_event_make_love_declaration">Make a love declaration to %1$s!</string>
-    <string name="couples_event_act_of_love">Do whatever %1$s tells you to do!</string>
-    <string name="couples_event_chose_lovers">You choose who will make a love declaration!</string>
+    <string name="couples_event_give_a_kiss">Give your partner a slow kiss</string>
+    <string name="couples_event_chose_kissers">Choose who kisses who next</string>
+    <string name="couples_event_make_love_declaration">Make a love declaration to %1$s</string>
+    <string name="couples_event_act_of_love">Do whatever %1$s tells you to do</string>
+    <string name="couples_event_chose_lovers">Choose who makes a love declaration next</string>
+    <string name="couples_event_pick_servant">Choose who will be at your service for %1$s</string>
+    <string name="couples_event_servant_chosen">%1$s is at your service for %2$s. They do whatever you ask</string>
+    <string name="couples_servant_present_continuous">serving %1$s</string>
 
     <!-- Reward / punishment flavour decks — Bar and Couples. The reel cycles these alongside
          the mechanical events, and lands on whichever one actually fired. -->
@@ -82,8 +85,12 @@
     <string name="couples_reward_slow_dance">Slow dance together for 30 seconds</string>
     <string name="couples_reward_pick_the_song">Pick the next song — everyone dances</string>
     <string name="couples_reward_shoulder_massage">Get a shoulder massage from your partner</string>
+    <string name="couples_reward_choose_who_to_kiss">Choose someone to kiss</string>
+    <string name="couples_reward_choose_long_kiss">Choose someone for a long, slow kiss</string>
 
     <string name="couples_punishment_kiss_from_the_left">Receive a kiss from the player to your left</string>
+    <string name="couples_punishment_kiss_from_the_right">Receive a kiss from the player to your right</string>
+    <string name="couples_punishment_kiss_from_the_front">Receive a kiss from the player in front of you</string>
     <string name="couples_punishment_worst_pickup_line">Try your worst pickup line on your partner</string>
     <string name="couples_punishment_last_person_texted">Reveal the last person you texted</string>
     <string name="couples_punishment_partner_posts_status">Let your partner post a status update for you</string>
@@ -188,6 +195,12 @@
     <string name="outcome_rolling_punishment">Rolling a punishment…</string>
     <string name="outcome_reward">Reward</string>
     <string name="outcome_punishment">Punishment</string>
+    <string name="outcome_kicker">%1$s · %2$s</string>
+    <string name="outcome_label_couples_reward">Sweet reward</string>
+    <string name="outcome_label_couples_punishment">Love\'s a gamble</string>
+    <string name="outcome_label_bar_reward">Your call</string>
+    <string name="outcome_label_bar_punishment">Pay the forfeit</string>
+    <string name="outcome_done">Done</string>
     <string name="cancel_dare">Cancel dare</string>
     <string name="exit_game_title">Exit game?</string>
     <string name="exit_game_message">Are you sure you want to exit the current game?</string>

@@ -93,7 +93,7 @@ Bar events are rendered by the shared outcome overlay, not by a bespoke dialog. 
 
 **Theme:**
 
-| Category | Gradient | Tone | Icon |
+| Category | Gradient | Tone | Reel badge |
 |---|---|---|---|
 | Reward (`NoAction`, `GiveDrinks`, `GiveDrinksPickTarget`, `FlavourReward`) | `AccentYellow` → `AccentPink` | `AccentYellow` | `ic_sports_bar` |
 | Punishment (`TakeDrinks`, `FlavourPunishment`) | `OutcomePunishCrimson` → `OutcomePunishMidnight` | `OutcomePunishCrimson` | `ic_whatshot` |
@@ -104,22 +104,24 @@ Bar events are rendered by the shared outcome overlay, not by a bespoke dialog. 
 
 ```
 [gradient badge + icon]   ← pops in with a bouncy spring
-REWARD / PUNISHMENT       ← kicker, tone-coloured
+REWARD · YOUR CALL        ← or PUNISHMENT · PAY THE FORFEIT
 "Take 3 sip(s)!"        ← message, italic headline
-"Tap to dismiss"          ← or the target buttons
+[ DONE > ]                ← or the target buttons
 ```
 
 ### Content per event type
 
 | Event | Message | Interaction |
 |---|---|---|
-| `FlavourReward` / `FlavourPunishment` | The line itself | Tap to dismiss |
-| `NoAction` | "Nothing happens — carry on!" | Tap to dismiss |
-| `TakeDrinks` | "Take X sip(s)!" | Tap to dismiss |
-| `GiveDrinks` | "Give X sip(s) to PlayerName!" | Tap to dismiss |
+| `FlavourReward` / `FlavourPunishment` | The line itself | Done |
+| `NoAction` | "Nothing happens — carry on!" | Done |
+| `TakeDrinks` | "Take X sip(s)!" | Done |
+| `GiveDrinks` | "Give X sip(s) to PlayerName!" | Done |
 | `GiveDrinksPickTarget` | "Give X sip(s) to:" | One button per candidate |
 
-Tapping a player button calls `onGiveDrinksTargetSelected(name)`, which transitions the active event to `GiveDrinks(amount, name)` in place. `outcomeStage` stays `REVEALED`, so the reel does not spin again.
+The design labels these "Round's on them" and "Bottoms up"; both break the [responsible-drinking rules](#responsible-drinking-rules-play-policy), so the app uses "Your call" and "Pay the forfeit". The design's bar deck (tequila, chugging) is not used for the same reason.
+
+Tapping a player button calls `onOutcomeTargetSelected(name)`, which transitions the active event to `GiveDrinks(amount, name)` in place. `outcomeStage` stays `REVEALED`, so the reel does not spin again.
 
 > The animated `DrinksFillIndicator` beer glass was removed in the game screen redesign. Drink counts are carried by the message copy.
 
@@ -162,7 +164,7 @@ The ViewModel delegates event construction to `BarModeState` factory methods. It
 | `cancelStickyDare(id)` (modified) | Cancel button in dares sheet | `TakeDrinks` (bar mode only, after dare removed) |
 | `onMiniGameOutcome(outcome)` | Continue on the mini-game results screen | `GiveDrinks` / `TakeDrinks` / `NoAction` based on winner |
 | `onChallengeDismissed()` (modified) | Quiz card tap after answer | `GiveDrinksPickTarget` (correct) / `TakeDrinks` (wrong) |
-| `onGiveDrinksTargetSelected(name)` | Player button in pick-target dialog | transitions `GiveDrinksPickTarget` → `GiveDrinks` |
+| `onOutcomeTargetSelected(name)` | Player button in pick-target dialog | transitions `GiveDrinksPickTarget` → `GiveDrinks` |
 | `onModeEventDismissed()` | Tap on the landed outcome | clears event via handler, returns the turn to the deal picker |
 
 Mode-specific event logic is fully delegated to `BarModeHandler` — see [game-mode-handler.md](game-mode-handler.md).
@@ -201,7 +203,7 @@ Several keys still carry their old names (`*_drinks`, `*_tequila_shot`, `*_chug`
 | `bar_event_no_action` | `"Nothing happens — carry on!"` | `"¡No pasa nada — sigan!"` |
 | `bar_event_take_drinks` | `"Take %1$d sip(s)!"` | `"¡Toma %1$d sorbo(s)!"` |
 | `bar_event_give_drinks` | `"Give %1$d sip(s) to %2$s!"` (`%1$d` = amount, `%2$s` = target player name) | `"¡Da %1$d sorbo(s) a %2$s!"` |
-| `bar_event_give_drinks_choose` | `"Give %1$d sip(s) to:"`, the header for the pick-target variant | `"¡Da %1$d sorbo(s) a:"` |
+| `bar_event_give_drinks_choose` | `"Give %1$d sip(s) to:"`, the header for the pick-target variant | `"Da %1$d sorbo(s) a:"` |
 | `skip` | `"Skip"` | |
 | `finish` | `"Finish"` | |
 | `give` | `"Give"` | |

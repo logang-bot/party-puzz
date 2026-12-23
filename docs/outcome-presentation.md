@@ -16,14 +16,14 @@ handler produces an event
           │                                   │
    OutcomeSpinContent                 OutcomeRevealContent
    (slot reel cycling                 (pop-in badge, kicker,
-    every outcome the                  message, tap to dismiss)
+    every outcome the                  message, Done button)
     mode can produce)
 ```
 
 | Stage | Composable | Interaction |
 |---|---|---|
 | `SPINNING` | `OutcomeSpinContent` | None — taps are ignored |
-| `REVEALED` | `OutcomeRevealContent` | Tap anywhere to dismiss, except while picking who takes the sips |
+| `REVEALED` | `OutcomeRevealContent` | The Done button only. While picking who takes the sips, the player buttons take its place |
 
 `OUTCOME_SPIN_DURATION_MS` (2200 ms) lives in `GameScreenState.kt` so the UI does not have to depend on the ViewModel. The reel animates for that duration minus a 250 ms hold, so it visibly settles before the reveal replaces it.
 
@@ -39,12 +39,12 @@ Now a roll builds a **deck** of every outcome it could land on, and the fired ou
 |---|---|
 | Bar reward | `barRewardFlavours` (6) + `giveDrinksPickTargetEvent(...)` |
 | Bar punishment | `barPunishmentFlavours` (7) + `takeDrinksEvent()` |
-| Couples reward | `couplesRewardFlavours` (6) + `GiveAKiss` + `ChooseKissers` + `ChooseLovers` |
-| Couples punishment | `couplesPunishmentFlavours` (7) + `MakeALoveDeclaration(target)` + `ActOfLove(target)` |
+| Couples reward | `couplesRewardFlavours` (8) + `GiveAKiss` + `ChooseKissers` + `ChooseLovers` + `PickServant(candidates)` |
+| Couples punishment | `couplesPunishmentFlavours` (9) + `MakeALoveDeclaration(target)` + `ActOfLove(target)` |
 
 The deck lives on the mode state — `BarModeState.deck` / `CouplesModeState.deck` — set by the handler in the same `copy` that sets `activeEvent`, so the two can never disagree. `clearEvent` empties both. Because the deck is `GameScreenState`, it dies with `GameScreenViewModel` when the game screen is popped: there is no cache to go stale and no reset call to forget.
 
-**Flavour outcomes** are the design's flat lines (`FlavourReward` / `FlavourPunishment` on both event classes), carrying a `@StringRes` and no mechanics. Everything else keeps its behaviour — sip counts (1–3), the bar target-picker, the couples artwork. A flavour couples outcome has no image, so `CouplesEvent.imageRes` is nullable and the reveal falls back to the gradient medallion.
+**Flavour outcomes** are the design's flat lines (`FlavourReward` / `FlavourPunishment` on both event classes), carrying a `@StringRes` and no mechanics. Everything else keeps its behaviour — sip counts (1–3), the bar target-picker, the named couples targets.
 
 **Mini-games** roll their own outcome (`GiveDrinks` to the opponent on a win, `NoAction` on a draw, `takeDrinksEvent()` on a loss). `deckLandingOn(deck, fired)` puts it in the deck, *substituting* the generic entry of the same kind rather than joining it — otherwise the reel would offer two different "Take N drinks!" lines.
 
@@ -76,7 +76,7 @@ The reel is **deliberately unreadable until it slows**. That is the point of a s
 
 | Knob | Value | Why |
 |---|---|---|
-| `FULL_SPINS` | 2 | 14-26 rows of travel, over decks of 7 to 9 entries |
+| `FULL_SPINS` | 2 | 14-35 rows of travel, over decks of 7 to 12 entries |
 | `reelLanding` | `CubicBezierEasing(0.12f, 0.75f, 0.06f, 1f)` | Front-loads almost all the travel, then decelerates hard. A symmetric ease-in-out spreads its speed evenly and never reads as a slot machine — every row gets the same glance |
 | Rows composed | `visibleItems + 1` | A sliding window, not the whole strip. `ReelWindowSpec.itemIndexAt()` maps each slot to its item, and the window is positioned so that at the final whole-numbered offset the centre slot holds `targetIndex` |
 | Translation | `graphicsLayer { translationY }` | Draw phase. The previous `Modifier.offset { }` re-laid-out a 20-row, 1500 dp-tall column every frame |
@@ -87,13 +87,14 @@ The reel is **deliberately unreadable until it slows**. That is the point of a s
 |---|---|---|---|---|---|
 | Bar reward | 7 | 14-20 | 22-15 ms | 9-14 | 139-149 / 258 / 1039-1171 ms |
 | Bar punishment | 8 | 16-23 | 19-13 ms | 10-17 | 144-151 / 255-259 / 990-1121 ms |
-| Couples reward / punishment | 9 | 18-26 | 17-12 ms | 12-19 | 147-152 / 252-259 / 947-1078 ms |
+| Couples punishment | 11 | 22-32 | 14-10 ms | 16-25 | 151-152 / 245-256 / 876-1005 ms |
+| Couples reward | 12 | 24-35 | 13-9 ms | 17-28 | 151-152 / 241-254 / 847-975 ms |
 
 Worst case the opening row gets 22 ms — well under a readable glance — and the third-from-last gets 139 ms.
 
 So most of the roll is a genuine blur and only the approach resolves. Frame-step the `SlotReel` preview to check it.
 
-> These figures are a function of `reelLanding`, `FULL_SPINS`, the run length and the deck size. Changing the deck size moves them — recheck if a deck grows past 9 entries.
+> These figures are a function of `reelLanding`, `FULL_SPINS`, the run length and the deck size. Changing the deck size moves them — recheck if a deck grows past 12 entries.
 
 ---
 
@@ -103,7 +104,7 @@ So most of the roll is a genuine blur and only the approach resolves. Frame-step
 
 Colours are named tokens from `ui/theme/Color.kt` — see [theming.md](theming.md).
 
-| Mode | Category | Gradient | Tone | Icon |
+| Mode | Category | Gradient | Tone | Reel badge |
 |---|---|---|---|---|
 | Couples | Reward | `AccentPink` → `AccentViolet` | `AccentPink` | `ic_couples` |
 | Couples | Punishment | `OutcomePunishRoseDeep` → `OutcomePunishPlum` | `AccentRose` | `ic_couples` |
@@ -118,27 +119,37 @@ Colours are named tokens from `ui/theme/Color.kt` — see [theming.md](theming.m
 
 Rewards run bright and warm; punishments run dark and saturated. The tone colour is used for the reel frame, the rolling label and the `REWARD` / `PUNISHMENT` kicker. These four palettes are identical in light and dark — the medallion icon on top is `appColors.onAccentSurface`.
 
-When Party Puzl leaves both sub-modes active, `activeOutcomeMode` resolves Couples first — its artwork is the more specific of the two.
+When Party Puzl leaves both sub-modes active, `activeOutcomeMode` resolves Couples first — its look is the more specific of the two.
 
 ---
 
 ## The reveal
 
 ```
-        [ badge ]        ← 92 dp gradient circle + icon (Bar)
-                           or the event's illustration (Couples)
-                           pops in with a bouncy spring
+   ♥                 ♥
+        [ badge ]        ← 92 dp gradient medallion, overshoots and tilts as it lands
+ ♥
+  PUNISHMENT · LOVE'S A GAMBLE   ← kicker, tone-coloured, letter-spaced
 
-        PUNISHMENT       ← kicker, tone-coloured, letter-spaced
+    Make a love          ← message, italic headline
+  declaration to Ana  ♥
 
-    Take 3 sip(s)!     ← message, italic headline
-
-     Tap to dismiss      ← or the target-picker buttons
+      [ DONE > ]         ← or the target-picker buttons
+   ♥             ♥
 ```
 
-Couples events keep their existing illustrations (`img_kiss`, `img_choose_kissers`, `img_love_declaration`, `img_love_act`, `img_lovers`) rather than the generic badge.
+`OutcomeTheme.reveal` (`OutcomeRevealLook`) holds what only this screen shows. The reel never reads it, so its badge icon is separate.
 
-`BarEvent.GiveDrinksPickTarget` is the one outcome that is not tap-to-dismiss: it renders one `DealOptionButton` per candidate. Choosing one swaps the event for `BarEvent.GiveDrinks` in place, keeping `outcomeStage` at `REVEALED` so it does not re-spin. The buttons and the "Tap to dismiss" hint that replaces them sit in one `AnimatedContent` (`OutcomeFooter`), so the panel animates to its new height instead of jumping.
+| Mode | Category | Label | Medallion | Scattered icons | Done text |
+|---|---|---|---|---|---|
+| Couples | Reward | Sweet reward | `ic_couples` | `ic_couples` | white |
+| Couples | Punishment | Love's a gamble | `ic_heart_outline` | `ic_couples` | white |
+| Bar | Reward | Your call | `ic_bar` | `ic_deal_sticky_sparkle` | `BrandInk` |
+| Bar | Punishment | Pay the forfeit | `ic_deal_dare_flame` | `ic_deal_dare_flame` | white |
+
+**Glow.** The page itself paints it: `rememberGameBackground` switches from `Flat` to a `TintedGlow` in the theme's first gradient colour once `isOutcomeRevealed`, so it runs unbroken behind the header and the player row. The overlay is solid during the roll and clears as the outcome lands; the turn underneath is hidden while it is clear.
+
+`BarEvent.GiveDrinksPickTarget` and `CouplesEvent.PickServant` are the outcomes that do not open with Done: each renders one `DealOptionButton` per candidate. Choosing one swaps the event for `BarEvent.GiveDrinks` or `CouplesEvent.ServantChosen` in place (`withOutcomeTarget` in `outcome/OutcomeTarget.kt`), keeping `outcomeStage` at `REVEALED` so it does not re-spin. The buttons and the Done button that replaces them sit in one `AnimatedContent` (`OutcomeFooter`), so the panel animates to its new height instead of jumping.
 
 > The animated beer-glass `DrinksFillIndicator` was removed with this redesign. Drink counts are carried by the message copy.
 
@@ -161,9 +172,9 @@ Dismissal is phase-aware:
 
 The `outcome_reel_bar` / `outcome_reel_couples` arrays are **gone**, and with them the rule that their order had to stay in sync with a hand-written `reelIndex`. The reel derives its target from the deck, so there is no index contract between Kotlin and `strings.xml` left to break.
 
-Flavour copy is 26 individual strings — `bar_reward_*` (6), `bar_punishment_*` (7), `couples_reward_*` (6), `couples_punishment_*` (7) — listed by res id in `outcome/OutcomeFlavours.kt`. That list is the source of truth for deck length, so adding a line means adding it in one place.
+Flavour copy is 30 individual strings — `bar_reward_*` (6), `bar_punishment_*` (7), `couples_reward_*` (8), `couples_punishment_*` (9) — listed by res id in `outcome/OutcomeFlavours.kt`. That list is the source of truth for deck length, so adding a line means adding it in one place.
 
-Other strings: `outcome_reward`, `outcome_punishment`, `outcome_rolling_reward`, `outcome_rolling_punishment`, plus the `bar_event_*` and `couples_event_*` message strings the mechanical outcomes format.
+Other strings: `outcome_reward`, `outcome_punishment`, `outcome_rolling_reward`, `outcome_rolling_punishment`, `outcome_kicker`, `outcome_label_*` (4), `outcome_done`, plus the `bar_event_*` and `couples_event_*` message strings the mechanical outcomes format.
 
 ---
 
@@ -177,7 +188,11 @@ Other strings: `outcome_reward`, `outcome_punishment`, `outcome_rolling_reward`,
 | `outcome/OutcomeMessage.kt` | The only place an outcome becomes text — shared by reel and reveal |
 | `outcome/OutcomeSharedText.kt` | `Modifier.outcomeTextBounds` — the shared key the landed line travels on |
 | `outcome/OutcomeSpinContent.kt` | The roll |
-| `outcome/OutcomeRevealContent.kt` | The landed outcome and its message |
+| `outcome/OutcomeRevealContent.kt` | The landed outcome: kicker and message, laid out around the three pieces below |
+| `outcome/OutcomeTarget.kt` | Who an outcome can be aimed at, and what picking them does |
+| `outcome/OutcomeMedallion.kt` | The badge and its pop |
+| `outcome/OutcomeFlourish.kt` | The scattered icons |
+| `outcome/OutcomeFooter.kt` | Target buttons, then Done |
 | `outcome/SlotReel.kt` | Reel motion and its sliding window. Outcome-only — not shared |
 | `GameDealOverlays.kt` | `OutcomeOverlay` — the overlay itself and its dismissal gating |
 | `GameDealSection.kt` | The `AnimatedVisibility` that mounts it above the phase |

@@ -8,6 +8,7 @@ import com.restrusher.partypuzl.ui.theme.AccentPink
 import com.restrusher.partypuzl.ui.theme.AccentRose
 import com.restrusher.partypuzl.ui.theme.AccentViolet
 import com.restrusher.partypuzl.ui.theme.AccentYellow
+import com.restrusher.partypuzl.ui.theme.BrandInk
 import com.restrusher.partypuzl.ui.theme.OutcomePunishCrimson
 import com.restrusher.partypuzl.ui.theme.OutcomePunishMidnight
 import com.restrusher.partypuzl.ui.theme.OutcomePunishPlum
@@ -37,7 +38,16 @@ internal data class OutcomeTheme(
     val tone: Color,
     @DrawableRes val iconRes: Int,
     @StringRes val kickerRes: Int,
-    @StringRes val rollingRes: Int
+    @StringRes val rollingRes: Int,
+    val reveal: OutcomeRevealLook
+)
+
+/** What only the landed screen shows; the roll never reads it. */
+internal data class OutcomeRevealLook(
+    @StringRes val labelRes: Int,
+    @DrawableRes val iconRes: Int,
+    @DrawableRes val flourishIconRes: Int,
+    val onGradient: Color
 )
 
 private val couplesReward = OutcomeTheme(
@@ -45,7 +55,13 @@ private val couplesReward = OutcomeTheme(
     tone = AccentPink,
     iconRes = R.drawable.ic_couples,
     kickerRes = R.string.outcome_reward,
-    rollingRes = R.string.outcome_rolling_reward
+    rollingRes = R.string.outcome_rolling_reward,
+    reveal = OutcomeRevealLook(
+        labelRes = R.string.outcome_label_couples_reward,
+        iconRes = R.drawable.ic_couples,
+        flourishIconRes = R.drawable.ic_couples,
+        onGradient = Color.White
+    )
 )
 
 private val couplesPunishment = OutcomeTheme(
@@ -53,7 +69,13 @@ private val couplesPunishment = OutcomeTheme(
     tone = AccentRose,
     iconRes = R.drawable.ic_couples,
     kickerRes = R.string.outcome_punishment,
-    rollingRes = R.string.outcome_rolling_punishment
+    rollingRes = R.string.outcome_rolling_punishment,
+    reveal = OutcomeRevealLook(
+        labelRes = R.string.outcome_label_couples_punishment,
+        iconRes = R.drawable.ic_heart_outline,
+        flourishIconRes = R.drawable.ic_couples,
+        onGradient = Color.White
+    )
 )
 
 private val barReward = OutcomeTheme(
@@ -61,7 +83,13 @@ private val barReward = OutcomeTheme(
     tone = AccentYellow,
     iconRes = R.drawable.ic_sports_bar,
     kickerRes = R.string.outcome_reward,
-    rollingRes = R.string.outcome_rolling_reward
+    rollingRes = R.string.outcome_rolling_reward,
+    reveal = OutcomeRevealLook(
+        labelRes = R.string.outcome_label_bar_reward,
+        iconRes = R.drawable.ic_bar,
+        flourishIconRes = R.drawable.ic_deal_sticky_sparkle,
+        onGradient = BrandInk
+    )
 )
 
 private val barPunishment = OutcomeTheme(
@@ -69,7 +97,13 @@ private val barPunishment = OutcomeTheme(
     tone = OutcomePunishCrimson,
     iconRes = R.drawable.ic_whatshot,
     kickerRes = R.string.outcome_punishment,
-    rollingRes = R.string.outcome_rolling_punishment
+    rollingRes = R.string.outcome_rolling_punishment,
+    reveal = OutcomeRevealLook(
+        labelRes = R.string.outcome_label_bar_punishment,
+        iconRes = R.drawable.ic_deal_dare_flame,
+        flourishIconRes = R.drawable.ic_deal_dare_flame,
+        onGradient = Color.White
+    )
 )
 
 internal fun outcomeTheme(mode: OutcomeMode, category: EventCategory): OutcomeTheme = when {
@@ -78,3 +112,11 @@ internal fun outcomeTheme(mode: OutcomeMode, category: EventCategory): OutcomeTh
     category == EventCategory.REWARD -> barReward
     else -> barPunishment
 }
+
+/** The look of the outcome on screen, or null when there is none. */
+internal val GameScreenState.activeOutcomeTheme: OutcomeTheme?
+    get() {
+        val mode = activeOutcomeMode ?: return null
+        val category = activeEventCategory ?: return null
+        return outcomeTheme(mode, category)
+    }

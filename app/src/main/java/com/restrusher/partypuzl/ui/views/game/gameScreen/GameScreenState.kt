@@ -114,6 +114,10 @@ data class GameScreenState(
     val hasActiveModeEvent: Boolean
         get() = barMode.activeEvent != null || couplesMode.activeEvent != null
 
+    /** The roll has landed and its result is on screen. */
+    val isOutcomeRevealed: Boolean
+        get() = hasActiveModeEvent && outcomeStage == OutcomeStage.REVEALED
+
     /** A real reward or punishment — the bar deck's "no action" tie isn't one. */
     val hasRewardOrPunishment: Boolean
         get() = couplesMode.activeEvent != null ||

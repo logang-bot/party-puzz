@@ -23,18 +23,12 @@ couplesMode = CouplesModeState(isActive = GameOptionsSource.currentGameModeNameR
 | `GiveAKiss` | Reward | The active player can give a kiss to whoever they choose |
 | `ChoseKissers` | Reward | The active player chooses who the kissers will be |
 | `ChoseLovers` | Reward | The active player chooses who will make a love declaration |
+| `PickServant(candidates)` | Reward | The active player picks who serves them |
+| `ServantChosen(servantName)` | Reward | That player serves them for 5 minutes, tracked as a sticky dare |
 | `MakeALoveDeclaration(targetPlayerName)` | Punishment | The active player must make a love declaration to a player chosen by the CPU |
 | `ActOfLove(requesterPlayerName)` | Punishment | The active player must do whatever a player chosen by the CPU tells them to |
 
-Each event carries its category as an extension property (`val CouplesEvent.category: EventCategory`) and a dedicated image resource (`val CouplesEvent.imageRes: Int`) — see [game-mode-handler.md](game-mode-handler.md).
-
-| Event | Image resource |
-|---|---|
-| `GiveAKiss` | `img_kiss` |
-| `ChooseKissers` | `img_choose_kissers` |
-| `MakeALoveDeclaration` | `img_love_declaration` |
-| `ActOfLove` | `img_love_act` |
-| `ChooseLovers` | `img_lovers` |
+Each event carries its category as an extension property (`val CouplesEvent.category: EventCategory`) — see [game-mode-handler.md](game-mode-handler.md).
 
 - **Punishment** events are triggered when the player fails or skips a challenge. The target / requester is selected by the CPU from other players according to the **interest-match** rules described below.
 - **Reward** events are triggered when the player succeeds at a challenge.
@@ -113,7 +107,7 @@ user taps Skip / Finish / card (quiz only)
 CouplesModeState.activeEvent set  ──▶  couples event shown on top (card flips)
       │                                 challenge card remains visible behind
       │
-user taps anywhere on the card
+user taps Done
       │
 onModeEventDismissed()
       │
@@ -137,55 +131,22 @@ Couples events are rendered by the **shared outcome overlay**, not by a bespoke 
 
 **Reel:** the roll's own deck — `couplesPunishmentFlavours` plus `MakeALoveDeclaration(target)` and `ActOfLove(target)` for a punishment, `couplesRewardFlavours` plus the three mechanical rewards for a reward — stopping on the entry that actually fired. The old `outcome_reel_couples` label array is gone.
 
-**Flavour outcomes** (`FlavourReward` / `FlavourPunishment`) are the design's flat lines, 6 rewards and 7 punishments, carrying a `@StringRes` and no mechanics. They have no artwork, so `CouplesEvent.imageRes` is **nullable** and the reveal falls back to the gradient medallion Bar mode uses. See [outcome-presentation.md](outcome-presentation.md).
+**Flavour outcomes** (`FlavourReward` / `FlavourPunishment`) are the design's flat lines, 8 rewards and 9 punishments (the design's, plus lines added since), carrying a `@StringRes` and no mechanics. See [outcome-presentation.md](outcome-presentation.md).
 
-**Layout after landing.** Couples is the one mode that keeps per-event artwork: where Bar always pops a gradient medallion, `OutcomeRevealContent` renders a mechanical event's `imageRes` at 160 dp, `ContentScale.Fit`, on the same bouncy spring. A flavour outcome has no image and gets the medallion instead.
+**Layout after landing.** The same as Bar's, in the couples theme. The five per-event illustrations were removed in December 2026; every event now gets the gradient medallion.
 
 ```
-[event-specific image]    ← 160 dp, pops in with a bouncy spring
-REWARD / PUNISHMENT       ← kicker, tone-coloured
-"Make a love declaration to PlayerName!"
-"Tap to dismiss"
-```
-
-All five event types show a single informational message — there are no interactive pickers, unlike Bar's `GiveDrinksPickTarget`. The player taps anywhere to dismiss. The active player and the rest of the party act on the message themselves.
-
-### Content per event type
-
-**GiveAKiss**
-```
-[img_kiss]
-"You can give a kiss to whoever you choose!"
-"Tap to dismiss"
+[gradient medallion]      ← filled heart (reward) or outlined heart (punishment)
+REWARD · SWEET REWARD     ← or PUNISHMENT · LOVE'S A GAMBLE
+"Make a love declaration to PlayerName"
+[ DONE > ]
 ```
 
-**ChooseKissers**
-```
-[img_choose_kissers]
-"You choose who the kissers will be!"
-"Tap to dismiss"
-```
+All events but the servant show a single informational message. Only the Done button closes the screen.
 
-**MakeALoveDeclaration**
-```
-[img_love_declaration]
-"Make a love declaration to PlayerName!"    ← PlayerName chosen by CPU
-"Tap to dismiss"
-```
+### The servant
 
-**ActOfLove**
-```
-[img_love_act]
-"Do whatever PlayerName tells you to do!"    ← PlayerName chosen by CPU
-"Tap to dismiss"
-```
-
-**ChooseLovers**
-```
-[img_lovers]
-"You choose who will make a love declaration!"
-"Tap to dismiss"
-```
+`PickServant(candidates)` shows one button per other player, like Bar's `GiveDrinksPickTarget`. Tapping one swaps it for `ServantChosen(servantName)`, and Done then starts a sticky dare on the servant for `SERVANT_MINUTES` (5). `servantDare()` in `ServantDare.kt` builds it, so the pill, avatar clock and dares sheet track it with no extra code. Cancelling it from the sheet punishes the servant. The entry is left out of the deck when nobody else is playing.
 
 ---
 
@@ -230,7 +191,7 @@ The ViewModel's couples-mode surface area (shared with all modes via the handler
 | `cancelStickyDare(id)` (modified) | Cancel button in dares sheet | punishment event (dare's player as target) |
 | `onMiniGameOutcome(outcome)` | Continue on the mini-game results screen | reward (win) / punishment (loss) / silent reset (tie) |
 | `onChallengeDismissed()` (modified) | Quiz card tap after answer | reward (correct) or punishment (wrong) |
-| `onModeEventDismissed()` | Tap on the landed outcome | clears event, returns the turn to the deal picker |
+| `onModeEventDismissed()` | Done on the landed outcome | clears event, returns the turn to the deal picker |
 
 ---
 
@@ -238,7 +199,7 @@ The ViewModel's couples-mode surface area (shared with all modes via the handler
 
 | File | Role |
 |---|---|
-| `CouplesEvent.kt` | Sealed class + `imageRes` / `category` extension properties |
+| `CouplesEvent.kt` | Sealed class + `category` extension property |
 | `CouplesModeState.kt` | State data class + `punishmentEvent()` / `rewardEvent()` factory methods |
 | `GameModeHandler.kt` | `CouplesModeHandler` implementation — all event construction logic |
 | `GameScreenState.kt` | Holds `val couplesMode: CouplesModeState` |
@@ -252,11 +213,14 @@ The ViewModel's couples-mode surface area (shared with all modes via the handler
 
 | Key | EN value |
 |---|---|
-| `couples_event_give_a_kiss` | `"You can give a kiss to whoever you choose!"` |
-| `couples_event_chose_kissers` | `"You choose who the kissers will be!"` |
-| `couples_event_make_love_declaration` | `"Make a love declaration to %1$s!"` (`%1$s` = target player name) |
-| `couples_event_act_of_love` | `"Do whatever %1$s tells you to do!"` (`%1$s` = requester player name) |
-| `couples_event_chose_lovers` | `"You choose who will make a love declaration!"` |
+| `couples_event_give_a_kiss` | `"Give your partner a slow kiss"` |
+| `couples_event_chose_kissers` | `"Choose who kisses who next"` |
+| `couples_event_make_love_declaration` | `"Make a love declaration to %1$s"` (`%1$s` = target player name) |
+| `couples_event_act_of_love` | `"Do whatever %1$s tells you to do"` (`%1$s` = requester player name) |
+| `couples_event_pick_servant` | `"Choose who will be at your service for %1$s"` (`%1$s` = duration) |
+| `couples_event_servant_chosen` | `"%1$s is at your service for %2$s. They do whatever you ask"` |
+| `couples_servant_present_continuous` | `"serving %1$s"`, used by the sticky dare pill |
+| `couples_event_chose_lovers` | `"Choose who makes a love declaration next"` |
 
 
 ---

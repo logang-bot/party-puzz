@@ -36,12 +36,16 @@ internal val couplesRewardFlavours: List<Int> = listOf(
     R.string.couples_reward_feed_each_other,
     R.string.couples_reward_slow_dance,
     R.string.couples_reward_pick_the_song,
-    R.string.couples_reward_shoulder_massage
+    R.string.couples_reward_shoulder_massage,
+    R.string.couples_reward_choose_who_to_kiss,
+    R.string.couples_reward_choose_long_kiss
 )
 
 @StringRes
 internal val couplesPunishmentFlavours: List<Int> = listOf(
     R.string.couples_punishment_kiss_from_the_left,
+    R.string.couples_punishment_kiss_from_the_right,
+    R.string.couples_punishment_kiss_from_the_front,
     R.string.couples_punishment_worst_pickup_line,
     R.string.couples_punishment_last_person_texted,
     R.string.couples_punishment_partner_posts_status,

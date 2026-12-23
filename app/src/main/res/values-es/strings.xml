@@ -51,14 +51,17 @@
     <string name="bar_event_no_action">¡No pasa nada — sigan!</string>
     <string name="bar_event_take_drinks">¡Toma %1$d sorbo(s)!</string>
     <string name="bar_event_give_drinks">¡Da %1$d sorbo(s) a %2$s!</string>
-    <string name="bar_event_give_drinks_choose">¡Da %1$d sorbo(s) a:</string>
+    <string name="bar_event_give_drinks_choose">Da %1$d sorbo(s) a:</string>
 
     <!-- Couples mode event dialog -->
-    <string name="couples_event_give_a_kiss">¡Puedes darle un beso a quien tú elijas!</string>
-    <string name="couples_event_chose_kissers">¡Tú decides quiénes se besan!</string>
-    <string name="couples_event_make_love_declaration">¡Hazle una declaración de amor a %1$s!</string>
-    <string name="couples_event_act_of_love">¡Haz lo que %1$s te diga!</string>
-    <string name="couples_event_chose_lovers">¡Tú decides quién hace la declaración de amor!</string>
+    <string name="couples_event_give_a_kiss">Dale un beso lento a tu pareja</string>
+    <string name="couples_event_chose_kissers">Elige quién besa a quién</string>
+    <string name="couples_event_make_love_declaration">Hazle una declaración de amor a %1$s</string>
+    <string name="couples_event_act_of_love">Haz lo que %1$s te diga</string>
+    <string name="couples_event_chose_lovers">Elige quién hará una declaración de amor</string>
+    <string name="couples_event_pick_servant">Elige quién estará a tu servicio durante %1$s</string>
+    <string name="couples_event_servant_chosen">%1$s está a tu servicio durante %2$s. Hará lo que le pidas</string>
+    <string name="couples_servant_present_continuous">sirviendo a %1$s</string>
 
     <!-- Mazos de recompensa / castigo — Bar y Parejas -->
     <string name="bar_reward_skip_next_drink">Sáltate tu próximo sorbo</string>
@@ -77,17 +80,21 @@
     <string name="bar_punishment_wrong_hand_shot">Usa solo tu mano no dominante durante la próxima ronda</string>
 
     <string name="couples_reward_whisper_something_sweet">Susúrrale algo dulce al oído</string>
-    <string name="couples_reward_cuddle_break">Pide una pausa de mimos de 60 segundos</string>
-    <string name="couples_reward_feed_each_other">Dense de comer un bocado de algo dulce</string>
-    <string name="couples_reward_slow_dance">Bailen juntos y lento por 30 segundos</string>
+    <string name="couples_reward_cuddle_break">Disfruta de 60 segundos de mimos</string>
+    <string name="couples_reward_feed_each_other">Dense en la boca un bocado de algo dulce</string>
+    <string name="couples_reward_slow_dance">Bailen pegados y lento durante 30 segundos</string>
     <string name="couples_reward_pick_the_song">Elige la próxima canción — todos bailan</string>
     <string name="couples_reward_shoulder_massage">Recibe un masaje de hombros de tu pareja</string>
+    <string name="couples_reward_choose_who_to_kiss">Elige a quién darle un beso</string>
+    <string name="couples_reward_choose_long_kiss">Elige a quién darle un beso largo y lento</string>
 
-    <string name="couples_punishment_kiss_from_the_left">Recibe un beso del jugador a tu izquierda</string>
-    <string name="couples_punishment_worst_pickup_line">Úsale tu peor piropo a tu pareja</string>
-    <string name="couples_punishment_last_person_texted">Revela a la última persona a la que escribiste</string>
+    <string name="couples_punishment_kiss_from_the_left">Recibe un beso de la persona a tu izquierda</string>
+    <string name="couples_punishment_kiss_from_the_right">Recibe un beso de la persona a tu derecha</string>
+    <string name="couples_punishment_kiss_from_the_front">Recibe un beso de la persona que tienes enfrente</string>
+    <string name="couples_punishment_worst_pickup_line">Dile a tu pareja tu peor frase de ligue</string>
+    <string name="couples_punishment_last_person_texted">Revela quién es la última persona a la que le escribiste</string>
     <string name="couples_punishment_partner_posts_status">Deja que tu pareja publique un estado por ti</string>
-    <string name="couples_punishment_last_selfie">Muestra a todos la última selfie de tu galería</string>
+    <string name="couples_punishment_last_selfie">Muéstrales a todos la última selfie de tu galería</string>
     <string name="couples_punishment_most_used_emoji">Confiesa tu emoji más usado, en voz alta y con drama</string>
     <string name="couples_punishment_partner_impression">Haz tu mejor imitación de tu pareja</string>
 
@@ -95,7 +102,7 @@
     <string name="standard_description">El modo clásico donde cada jugador compite por su cuenta — ¡que gane el mejor!</string>
     <string name="bar_description">Hecho para noches de juegos con amigos — rondas de locos desafíos y sorbos (¡cualquier bebida sirve!)</string>
     <string name="couples_description">Refuerza tu amor con tu pareja jugando en equipo</string>
-    <string name="party_puzz_description">La mezcla definitiva — cada ronda es una sorpresa que combina todos los modos de juego en una experiencia impredecible!</string>
+    <string name="party_puzz_description">¡La mezcla definitiva — cada ronda es una sorpresa que combina todos los modos de juego en una experiencia impredecible!</string>
 
 
     <!-- Image Descriptions -->
@@ -184,10 +191,16 @@
     <string name="deal_blurb_quiz">Responde antes de que se te adelanten.</string>
     <string name="deal_blurb_sticky_dare">Te acompaña durante varias rondas.</string>
     <string name="deal_blurb_mini_game">Un reto rápido para todos.</string>
-    <string name="outcome_rolling_reward">Girando una recompensa…</string>
-    <string name="outcome_rolling_punishment">Girando un castigo…</string>
+    <string name="outcome_rolling_reward">Sorteando una recompensa…</string>
+    <string name="outcome_rolling_punishment">Sorteando un castigo…</string>
     <string name="outcome_reward">Recompensa</string>
     <string name="outcome_punishment">Castigo</string>
+    <string name="outcome_kicker">%1$s · %2$s</string>
+    <string name="outcome_label_couples_reward">Dulce recompensa</string>
+    <string name="outcome_label_couples_punishment">El amor es un juego de azar</string>
+    <string name="outcome_label_bar_reward">Tú mandas</string>
+    <string name="outcome_label_bar_punishment">Paga la prenda</string>
+    <string name="outcome_done">Listo</string>
     <string name="cancel_dare">Cancelar reto</string>
     <string name="exit_game_title">¿Salir del juego?</string>
     <string name="exit_game_message">¿Estás seguro de que quieres salir del juego actual?</string>
@@ -236,7 +249,7 @@
         <item>¿Alguna vez dejaste a alguien plantado?</item>
         <item>¿Cuál es la cosa más infantil que todavía haces?</item>
         <item>¿Con quién de los que están aquí cambiarías tu vida?</item>
-        <item>¿Por qué cosa más ridícula has llorado?</item>
+        <item>¿Cuál es la cosa más ridícula por la que has llorado?</item>
         <item>¿Alguna vez has hecho trampa en un juego?</item>
         <item>¿Qué es lo más comprometedor que tienes en el teléfono ahora mismo?</item>
         <item>¿Cuál es la cosa más rara que has comido?</item>
@@ -245,11 +258,11 @@
         <item>¿Alguna vez enviaste un mensaje al contacto equivocado?</item>
         <item>¿Cuál es el peor regalo que has recibido?</item>
         <item>¿De qué cosa aparentas saber pero no tienes ni idea?</item>
-        <item>¿En qué cosa más tonta has gastado dinero?</item>
-        <item>¿Quién fue tu beso más incómodo?</item>
+        <item>¿Cuál es la cosa más tonta en la que has gastado dinero?</item>
+        <item>¿Con quién fue tu beso más incómodo?</item>
         <item>¿Cuál es la canción más vergonzosa de la que te sabes toda la letra?</item>
         <item>¿Alguna vez fingiste reírte de un chiste que no entendiste?</item>
-        <item>¿Cuál es el peor hábito que tendrías vergüenza de que alguien descubriera?</item>
+        <item>¿Qué mal hábito te daría más vergüenza que alguien descubriera?</item>
         <item>¿Cuál es la mentira piadosa que más repites?</item>
         <item>¿Alguna vez le diste like a tu propia foto desde una cuenta secundaria?</item>
         <item>¿Hay algo que hayas hecho y que te daría vergüenza que tus padres supieran?</item>
@@ -258,7 +271,7 @@
         <item>¿Alguna vez has hablado mal de alguien que está en este cuarto ahora mismo?</item>
         <item>¿Cuál es la cosa más egoísta que has hecho en tu vida?</item>
         <item>Si pudieras borrar un recuerdo de tu vida, ¿cuál sería?</item>
-        <item>¿Qué es algo que nunca le has contado a tu mejor amigo?</item>
+        <item>¿Qué es lo que nunca le has contado a tu mejor amigo?</item>
         <item>¿Qué es lo más vergonzoso que has hecho para llamar la atención de alguien?</item>
         <item>¿Cuál es la peor frase de ligue que has usado o que te han dicho?</item>
         <item>¿Cuál es tu serie o película de placer culpable más vergonzosa?</item>
@@ -313,17 +326,17 @@
         <item>Ponte algo en la cabeza como si fuera un sombrero y úsalo el resto del juego</item>
         <item>Intenta caminar por el cuarto con el teléfono equilibrado en la cabeza</item>
         <item>Haz 15 burpees ahora mismo</item>
-        <item>Habla como si fuera un tráiler de película durante 30 segundos</item>
+        <item>Habla como el narrador de un tráiler de película durante 30 segundos</item>
         <item>Dale al grupo una reseña de 5 estrellas de esta fiesta — en voz alta y en serio</item>
         <item>Intercambia sitio con alguien que el grupo elija durante las próximas 2 rondas</item>
         <item>Describe a cada persona del grupo con exactamente una palabra — empezando por tu derecha</item>
         <item>Di algo genuinamente amable sobre cada una de las personas del grupo</item>
         <item>Haz un duelo de miradas con la persona de tu derecha — el que pierda hace 10 sentadillas</item>
-        <item>Muérdete un gajo de limón sin hacer ninguna cara</item>
+        <item>Muerde un gajo de limón sin hacer ninguna cara</item>
         <item>Deja que el grupo te dibuje algo en el brazo con un bolígrafo</item>
     </string-array>
 
-    <!-- Retos persistentes — texto, frase del marcador y cuánto dura cada uno -->
+    <!-- Retos pegajosos — texto, frase del marcador y cuánto dura cada uno -->
     <string-array name="sticky_dares">
         <item>Durante 1 minuto el jugador debe hablar con acento argentino</item>
         <item>Durante 2 minutos el jugador debe terminar cada frase con "¿o qué?"</item>
@@ -331,11 +344,11 @@
         <item>Durante 3 minutos el jugador debe hablar con acento extranjero</item>
         <item>Durante 2 minutos el jugador debe hablar solo en susurros</item>
         <item>Durante 5 minutos el jugador debe hablar en tercera persona</item>
-        <item>Durante 3 minutos el jugador debe responder todo con una pregunta</item>
+        <item>Durante 3 minutos el jugador debe responder a todo con una pregunta</item>
         <item>Durante 2 minutos el jugador debe hablar con voz de robot</item>
         <item>Durante 3 minutos el jugador debe narrar todo lo que hace como comentarista deportivo</item>
         <item>Durante 5 minutos el jugador debe empezar cada frase con "La verdad es que…"</item>
-        <item>Durante 2 minutos el jugador debe hacer un pulgar arriba cada vez que alguien habla</item>
+        <item>Durante 2 minutos el jugador debe levantar el pulgar cada vez que alguien habla</item>
         <item>Durante 2 minutos el jugador debe comunicarse solo con gestos</item>
         <item>Durante 3 minutos el jugador debe hablar con acento español de España</item>
         <item>Durante 2 minutos el jugador debe llamar a todos por un nombre equivocado</item>
@@ -355,11 +368,11 @@
         <item>hablando con acento extranjero</item>
         <item>hablando solo en susurros</item>
         <item>hablando en tercera persona</item>
-        <item>respondiendo todo con una pregunta</item>
+        <item>respondiendo a todo con una pregunta</item>
         <item>hablando con voz de robot</item>
         <item>narrando todo como comentarista deportivo</item>
         <item>empezando cada frase con "La verdad es que…"</item>
-        <item>haciendo un pulgar arriba cada vez que alguien habla</item>
+        <item>levantando el pulgar cada vez que alguien habla</item>
         <item>comunicándose solo con gestos</item>
         <item>hablando con acento español de España</item>
         <item>llamando a todos por un nombre equivocado</item>
@@ -686,8 +699,8 @@
     <string name="app_purchased">App comprada</string>
     <string name="app_purchased_subtitle">¡Gracias por tu apoyo!</string>
 
-    <string name="rewarded_ad_title">Desbloquea prompts picantes</string>
-    <string name="rewarded_ad_subtitle">Mira un clip corto · 120 prompts adicionales + retos +18</string>
+    <string name="rewarded_ad_title">Desbloquea preguntas picantes</string>
+    <string name="rewarded_ad_subtitle">Mira un clip corto · 120 preguntas adicionales + retos +18</string>
     <string name="watch">Ver</string>
 
 
@@ -713,7 +726,7 @@
     <string name="pack_disabled_content_description">%1$s desactivado</string>
     <string name="pack_manage">Gestionar</string>
     <string name="pack_write_first">Escribe tu primer paquete</string>
-    <string name="pack_write_first_subtitle">Verdad o Reto para tu grupo, retos persistentes para la despedida — tu sala, tus preguntas.</string>
+    <string name="pack_write_first_subtitle">Verdad o Reto para tu grupo, retos pegajosos para la despedida — tu sala, tus preguntas.</string>
 
     <!-- Paquetes personalizados · gestor -->
     <string name="custom_packs_title">Tus paquetes</string>
@@ -785,7 +798,7 @@
     <string name="custom_pack_add">Añadir</string>
     <string name="custom_pack_add_entry">Añadir una entrada</string>
     <string name="custom_pack_entries_empty_title">Aquí todavía no hay nada</string>
-    <string name="custom_pack_entries_empty_subtitle">Añade una verdad o reto, un reto persistente o una pregunta de trivia.</string>
+    <string name="custom_pack_entries_empty_subtitle">Añade una verdad o reto, un reto pegajoso o una pregunta de trivia.</string>
     <string name="custom_entry_delete_title">¿Eliminar esta entrada?</string>
     <string name="custom_entry_delete_message">Se quitará del paquete definitivamente.</string>
 
@@ -797,7 +810,7 @@
     <string name="custom_entry_type_truth">Verdad</string>
     <string name="custom_entry_type_dare">Reto</string>
     <string name="custom_entry_type_truth_or_dare_hint">Una consigna, resuelta al momento.</string>
-    <string name="custom_entry_type_sticky">Reto persistente</string>
+    <string name="custom_entry_type_sticky">Reto pegajoso</string>
     <string name="custom_entry_type_sticky_hint">Corre con temporizador — acompaña al jugador hasta que termina.</string>
     <string name="custom_entry_type_trivia">Pregunta de trivia</string>
     <string name="custom_entry_type_trivia_hint">De dos a cuatro opciones, una es la correcta.</string>

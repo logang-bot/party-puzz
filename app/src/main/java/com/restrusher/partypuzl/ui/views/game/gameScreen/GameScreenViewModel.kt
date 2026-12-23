@@ -13,6 +13,7 @@ import com.restrusher.partypuzl.data.packs.QuestionPackContentLoader
 import com.restrusher.partypuzl.data.preferences.UserPreferencesRepository
 import com.restrusher.partypuzl.data.repositories.interfaces.PartyPhotoRepository
 import com.restrusher.partypuzl.ui.common.hasCameraPermission
+import com.restrusher.partypuzl.ui.views.game.gameScreen.outcome.withOutcomeTarget
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
@@ -111,6 +112,10 @@ class GameScreenViewModel @Inject constructor(
      * appears on the choice screen or in the surprise reel.
      */
     fun onMiniGameAborted() = advanceToNextTurn()
+
+    fun onOutcomeTargetSelected(targetName: String) {
+        _uiState.update { it.withOutcomeTarget(targetName) }
+    }
 
     fun onMiniGameStarted() {
         _uiState.update { it.copy(isMiniGamePlaying = true) }
@@ -243,23 +248,10 @@ class GameScreenViewModel @Inject constructor(
         applyOutcome { modeHandler.applyPunishment(it, it.selectedPlayer) }
     }
 
-    fun onGiveDrinksTargetSelected(targetName: String) {
-        val currentEvent = _uiState.value.barMode.activeEvent as? BarEvent.GiveDrinksPickTarget ?: return
-        _uiState.update {
-            it.copy(
-                barMode = it.barMode.copy(
-                    activeEvent = BarEvent.GiveDrinks(
-                        amount = currentEvent.amount,
-                        targetPlayerName = targetName
-                    )
-                )
-            )
-        }
-    }
-
     fun onModeEventDismissed() {
         outcomeJob?.cancel()
         val state = _uiState.value
+        startServantDare(state)
         // A dare cancelled from the sticky-dares sheet punishes mid-turn — clear it and stay put,
         // otherwise the current player would silently lose their turn.
         if (state.isCancelledDareOutcome || state.dealPhase != GameDealPhase.CHALLENGE_SHOWN) {
@@ -279,6 +271,16 @@ class GameScreenViewModel @Inject constructor(
             return
         }
         advanceToNextTurn()
+    }
+
+    private fun startServantDare(state: GameScreenState) {
+        val event = state.couplesMode.activeEvent as? CouplesEvent.ServantChosen ?: return
+        trackStickyDare(context.servantDare(event.servantName, state.selectedPlayer?.nickName.orEmpty()))
+    }
+
+    private fun trackStickyDare(dare: ActiveStickyDare) {
+        _uiState.update { it.copy(activeStickyDares = it.activeStickyDares + dare) }
+        startStickyDareTimer(dare.id)
     }
 
     fun onChallengeDismissed() {
@@ -310,7 +312,7 @@ class GameScreenViewModel @Inject constructor(
             totalSeconds = state.stickyDareDurationSeconds ?: 60,
             remainingSeconds = state.stickyDareDurationSeconds ?: 60
         )
-        _uiState.update { it.copy(activeStickyDares = it.activeStickyDares + dare) }
+        trackStickyDare(dare)
         if (state.pendingCameraRequest) {
             _uiState.update {
                 it.copy(
@@ -324,7 +326,6 @@ class GameScreenViewModel @Inject constructor(
         } else {
             advanceToNextTurn()
         }
-        startStickyDareTimer(dare.id)
     }
 
     private fun dismissTruthOrDare(state: GameScreenState) {

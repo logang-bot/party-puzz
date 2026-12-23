@@ -170,7 +170,7 @@ fun GameScreen(
                     }
                 },
                 onModeEventDismissed = viewModel::onModeEventDismissed,
-                onGiveDrinksTargetSelected = viewModel::onGiveDrinksTargetSelected,
+                onOutcomeTargetSelected = viewModel::onOutcomeTargetSelected,
                 onCameraRequested = {
                     if (hasCameraPermission(context)) isCameraOpen = true
                     else viewModel.onCameraRequestDismissed()

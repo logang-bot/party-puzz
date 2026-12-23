@@ -69,6 +69,19 @@ class OutcomeDeckTest {
     }
 
     @Test
+    fun `the couples reward deck offers everyone else as a servant`() {
+        val deck = CouplesModeHandler().applyReward(turn).couplesMode.deck
+        assertEquals(1, deck.count { it == CouplesEvent.PickServant(listOf("Bruno", "Cleo")) })
+    }
+
+    @Test
+    fun `the servant is left out when nobody else is playing`() {
+        val alone = turn.copy(players = players.take(1))
+        val deck = CouplesModeHandler().applyReward(alone).couplesMode.deck
+        assertTrue(deck.none { it is CouplesEvent.PickServant })
+    }
+
+    @Test
     fun `couples mini-game outcomes land inside their own deck`() {
         results().forEach { result ->
             val state = CouplesModeHandler().applyMiniGameResult(turn.copy(miniGameResult = result))

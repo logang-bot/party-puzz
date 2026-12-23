@@ -26,6 +26,7 @@ import com.restrusher.partypuzl.ui.theme.BrandTealShade
 import com.restrusher.partypuzl.ui.theme.PageBackground
 import com.restrusher.partypuzl.ui.theme.TintStrength
 import com.restrusher.partypuzl.ui.theme.appBackground
+import com.restrusher.partypuzl.ui.views.game.gameScreen.outcome.activeOutcomeTheme
 
 /** The turn phases reach the page base higher up than a normal screen does. */
 private const val TURN_BASE_STOP = 0.55f
@@ -36,13 +37,16 @@ private const val BACKGROUND_FADE_MS = 500
 private const val PHOTO_GLOW_CENTER_Y = 0.2f
 private const val PHOTO_BASE_STOP = 0.7f
 
+private const val OUTCOME_GLOW_CENTER_Y = 0.1f
+private const val OUTCOME_BASE_STOP = 0.65f
+
 /**
  * Background for the game screen, which changes with the turn rather than staying put.
  *
  * Picking a deal washes the screen in the game mode's colour, so Bar, Couples and Party Puzl each
  * feel like their own room; revealing a challenge switches the wash to that deal's own accent, so
- * a truth and a dare do not look alike. Reward/punishment drops to the flat base, because the
- * medallion it spins carries all the colour the moment needs.
+ * a truth and a dare do not look alike. Reward/punishment spins over the flat base, then blooms in
+ * the outcome's own colour once it lands.
  *
  * The mode palette is the same one the mode cards and party cards use, from [gameModeTheme].
  */
@@ -56,8 +60,15 @@ internal fun rememberGameBackground(
     // shared truth-or-dare pink — a truth reads teal, a dare reads pink.
     val dealTint = uiState.truthOrDareChoice?.accent?.tone ?: uiState.dealType?.accent?.tone
     val introAccent = uiState.miniGame?.accent?.primary?.takeIf { uiState.isMiniGameIntroShown }
-    return remember(uiState.dealPhase, uiState.hasActiveModeEvent, uiState.showCameraRequest, modeTint, dealTint, introAccent) {
+    val outcomeTint = uiState.activeOutcomeTheme?.gradient?.first()?.takeIf { uiState.isOutcomeRevealed }
+    return remember(uiState.dealPhase, uiState.hasActiveModeEvent, uiState.showCameraRequest, modeTint, dealTint, introAccent, outcomeTint) {
         when {
+            outcomeTint != null -> PageBackground.TintedGlow(
+                tint = outcomeTint,
+                strength = TintStrength.Strong,
+                centerYRatio = OUTCOME_GLOW_CENTER_Y,
+                baseStop = OUTCOME_BASE_STOP,
+            )
             uiState.hasActiveModeEvent -> PageBackground.Flat
             uiState.showCameraRequest -> PageBackground.TintedGlow(
                 tint = modeTint,

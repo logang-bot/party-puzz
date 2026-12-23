@@ -66,7 +66,7 @@ internal class CouplesModeHandler : GameModeHandler {
         state.rollCouplesOutcome(couplesPunishmentDeck(state.players, currentPlayer))
 
     override fun applyReward(state: GameScreenState) =
-        state.rollCouplesOutcome(couplesRewardDeck())
+        state.rollCouplesOutcome(couplesRewardDeck(state.players, state.selectedPlayer))
 
     override fun applyMiniGameResult(state: GameScreenState): GameScreenState =
         when (val result = state.miniGameResult) {
