@@ -3,7 +3,6 @@ package com.restrusher.partypuzl.ui.views.game.miniGames.shapeMaster
 import androidx.compose.ui.geometry.Offset
 import com.restrusher.partypuzl.data.local.appData.appDataSource.GamePlayersList
 import com.restrusher.partypuzl.testutil.TestPlayers
-import com.restrusher.partypuzl.ui.views.game.miniGames.common.MiniGameShape
 import com.restrusher.partypuzl.ui.views.game.miniGames.results.ResultDetails
 import org.junit.After
 import org.junit.Assert.assertEquals
