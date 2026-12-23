@@ -280,6 +280,12 @@ See [minigames.md](minigames.md).
 
 ---
 
+### The pack label
+
+Truth, dare, sticky dare and quiz prompts carry a small pill above the heading (`DealPackPill`) naming the pack they came from, with the icon and accent that pack has on the setup screen. Mini-games are not prompts, so they never show it. `dealPack` is set when the challenge is dealt and cleared with the turn. If the pack can't be looked up it stays null and the pill is simply left out.
+
+---
+
 ## Presentation
 
 The glass card that used to hold every prompt is gone. Challenge content renders full-bleed on the screen background, which is tinted by the deal or mode in play — `rememberGameBackground(uiState)` in `GameScreenTheme.kt` picks a `PageBackground` per deal phase, reusing the `gameModeTheme()` palette. Because that content sits on the page rather than on a card, its ink is `colorScheme.onBackground`. See [game-mode-visual-identity.md](game-mode-visual-identity.md) and [theming.md](theming.md).
@@ -301,6 +307,7 @@ The glass card that used to hold every prompt is gone. Challenge content renders
 | `roundNumber` | `Int` | 1-based; incremented when the round queue refills. Tracked but not currently surfaced in the UI |
 | `selectedPlayer` | `Player?` | Player whose turn it is |
 | `dealType` | `GameDealType?` | Which deal the player chose |
+| `dealPack` | `DealPack?` | Pack the current prompt came from; null for mini-games |
 | `heroDealType` | `GameDealType` | Last category played, opens the next turn's hero slot |
 | `promotedDealType` | `GameDealType?` | Category this player tapped into the hero slot; cleared when the turn advances |
 | `pickerHeroDealType` | `GameDealType` (computed) | `promotedDealType`, else `resolvedHeroDealType` — what the picker draws |
@@ -346,6 +353,8 @@ The glass card that used to hold every prompt is gone. Challenge content renders
 | `GameScreenState.kt` | State, enums (`GameDealPhase`, `GameDealType`, `TruthOrDareChoice`, `OutcomeStage`), `QuizQuestion`, `OUTCOME_SPIN_DURATION_MS` |
 | `TriviaShuffle.kt` | `TriviaPrompt.toQuizQuestion()` — shuffles the options when a quiz is dealt |
 | `QuizChallengeContent.kt` | The quiz deal: question and the `AnswerGrid` of option tiles |
+| `DealPackPill.kt` | The pack label above a prompt |
+| `DealPack.kt`, `DealPackSource.kt` | A pack's name, icon and accent, and the lookup by pack id |
 | `AnswerTileEntrance.kt` | `BubbleInTile` — the staggered fade-and-pop entrance of the answer tiles |
 | `GameScreenViewModel.kt` | Turn machine, challenge content loading, sticky dare countdown jobs, outcome staging |
 | `GameDealSection.kt` | Phase router; `SharedTransitionLayout` for the reveal; challenge, outcome and camera layering |

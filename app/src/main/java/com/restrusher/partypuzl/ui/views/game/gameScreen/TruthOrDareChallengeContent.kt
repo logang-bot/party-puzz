@@ -53,6 +53,10 @@ internal fun TruthOrDareChallengeContent(
                 .fillMaxSize()
                 .padding(horizontal = 28.dp)
         ) {
+            uiState.dealPack?.let { pack ->
+                DealPackPill(pack = pack)
+                Spacer(Modifier.height(18.dp))
+            }
             Text(
                 text = stringResource(accent.labelRes).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
@@ -109,6 +113,7 @@ private fun TruthOrDareTruthLightPreview() {
             TruthOrDareChallengeContent(
                 uiState = GameScreenState(
                     selectedPlayer = previewPlayer,
+                    dealPack = previewDealPack,
                     truthOrDareChoice = TruthOrDareChoice.TRUTH,
                     challengeText = "What is the pettiest reason you have ever ended a friendship?"
                 ),
@@ -126,6 +131,7 @@ private fun TruthOrDareDareDarkPreview() {
             TruthOrDareChallengeContent(
                 uiState = GameScreenState(
                     selectedPlayer = previewPlayer,
+                    dealPack = previewDealPack,
                     truthOrDareChoice = TruthOrDareChoice.DARE,
                     challengeText = "Do a handstand for 10 seconds",
                     barMode = BarModeState(isActive = true)

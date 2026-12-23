@@ -1,5 +1,8 @@
 package com.restrusher.partypuzl.data.models
 
+/** A [prompt] together with the pack it came from, so the game screen can name that pack. */
+data class PackPrompt<T>(val packId: String, val prompt: T)
+
 /** One sticky dare with its parallel metadata already zipped together. */
 data class StickyDarePrompt(
     val text: String,
@@ -38,10 +41,10 @@ fun triviaPromptOf(question: String, options: List<String?>, correctLetter: Char
  * mid-game.
  */
 data class EnabledPackContent(
-    val truths: List<String> = emptyList(),
-    val dares: List<String> = emptyList(),
-    val stickyDares: List<StickyDarePrompt> = emptyList(),
-    val trivia: List<TriviaPrompt> = emptyList(),
+    val truths: List<PackPrompt<String>> = emptyList(),
+    val dares: List<PackPrompt<String>> = emptyList(),
+    val stickyDares: List<PackPrompt<StickyDarePrompt>> = emptyList(),
+    val trivia: List<PackPrompt<TriviaPrompt>> = emptyList(),
     val hasMiniGames: Boolean = false
 ) {
     /**

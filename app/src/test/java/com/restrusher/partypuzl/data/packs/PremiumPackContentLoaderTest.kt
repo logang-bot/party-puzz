@@ -2,6 +2,7 @@ package com.restrusher.partypuzl.data.packs
 
 import com.restrusher.partypuzl.data.local.entities.QuestionPackEntity
 import com.restrusher.partypuzl.data.models.PackCategory
+import com.restrusher.partypuzl.data.models.PackPrompt
 import com.restrusher.partypuzl.data.models.PackTier
 import com.restrusher.partypuzl.data.models.StickyDarePrompt
 import com.restrusher.partypuzl.data.packBank.PackBankContent
@@ -31,14 +32,15 @@ class PremiumPackContentLoaderTest {
     fun `only enabled premium packs are dealt`() = runTest {
         givenPacks(premium("spicy", enabled = true), premium("nsfw", enabled = false))
         givenBank("spicy" to RemotePackPrompts(truths = listOf("a")), "nsfw" to RemotePackPrompts(truths = listOf("b")))
-        assertEquals(listOf("a"), loader.load().truths)
+        assertEquals(listOf(PackPrompt("spicy", "a")), loader.load().truths)
     }
 
     @Test
     fun `sticky dares get a localised duration label`() = runTest {
         givenPacks(premium("spicy", enabled = true))
         givenBank("spicy" to RemotePackPrompts(stickyDares = listOf(RemoteStickyDare("s", "doing s", 180))))
-        assertEquals(listOf(StickyDarePrompt("s", "doing s", "3 minutes", 180)), loader.load().stickyDares)
+        val expected = PackPrompt("spicy", StickyDarePrompt("s", "doing s", "3 minutes", 180))
+        assertEquals(listOf(expected), loader.load().stickyDares)
     }
 
     @Test

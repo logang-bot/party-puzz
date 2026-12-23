@@ -214,11 +214,11 @@ A pack unlocked by ad is switched **on** immediately, and its meta line reads "U
 3. Resolves each row's text through `QuestionPromptResolver` and pools it by category.
 4. Reads `getPlayableEntries()` — the same idea over `custom_entries`, joining `custom_packs` too so a pack the user has withdrawn in the manager cannot deal — and pools authored text into the *same* lists, bypassing the resolver. See [custom-packs.md](custom-packs.md).
 
-Because both passes feed one set of pools, the game screen never learns that custom packs exist; it just asks for a deck.
+Both passes feed one set of pools through `DeckBuilder`, so the game screen draws from a single deck. Each prompt is wrapped in a `PackPrompt`, which keeps the id of the pack it came from.
 
 `GameScreenViewModel` calls it once in `init` — packs cannot be toggled mid-game — and stores the result in `packContent`. Two things follow:
 
-- **Prompt draws** — `buildChallengeContent()` reads from `packContent`. Two enabled Icebreakers-and-Confessions packs become one pooled truth list; the game doesn't know which pack a prompt came from.
+- **Prompt draws** — `buildChallengeContent()` reads from `packContent`. Two enabled Icebreakers-and-Confessions packs become one pooled truth list; the drawn `PackPrompt.packId` is looked up in the map `DealPackSource` loads next to the deck, and the result (`GameScreenState.dealPack`) is the label shown above the prompt. See [game-deal-flow.md](game-deal-flow.md#the-pack-label).
 - **Trivia options are shuffled at deal time.** `TriviaPrompt.toQuizQuestion()` (`TriviaShuffle.kt`) shuffles all the options, so the stored key never decides which tile the answer sits under. Without it the key is learnable: Movie Night once shipped `A` correct 67% of the time, and always tapping the left button won two thirds of the paid pack. The shuffle covers official, premium and custom trivia alike, so **an authored key no longer has to be balanced to be fair**. Official keys are still spread across A–D. Premium keys stay on A or B on purpose, for older app versions (see [pack-bank.md](pack-bank.md)). It has to happen when the deal is built, not while rendering; the result is held in state, and re-shuffling on recomposition would move the tiles under the player's thumb.
 - **A trivia prompt is an option list.** `TriviaPrompt(question, options, correctIndex)` holds two to four options. Every source builds it through `triviaPromptOf()` (`PackPrompts.kt`), which drops blank options and returns null when fewer than two remain or the key points at a dropped one, so a malformed row is skipped rather than dealt unanswerable.
 - **Deal availability** — `availableCategories` is written into `GameScreenState.enabledCategories` and `availableDealTypes` filters on it. See [game-deal-flow.md](game-deal-flow.md).
@@ -244,7 +244,9 @@ Because both passes feed one set of pools, the game screen never learns that cus
 | `data/packs/QuestionPromptResolver.kt` | Source + index → text (the only `R.array` map) |
 | `data/packs/QuestionPackSeeder.kt` | Keeps both tables in sync with the catalog — skips `PackTier.CUSTOM` |
 | `data/packs/QuestionPackContentLoader.kt` | Enabled packs → playable deck |
-| `data/models/PackPrompts.kt` | `EnabledPackContent` and the empty-pool rule |
+| `data/packs/DeckBuilder.kt` | Pools official and authored prompts, each tagged with its pack |
+| `ui/views/game/gameScreen/DealPackSource.kt` | Pack id → name, icon and accent for the in-game label |
+| `data/models/PackPrompts.kt` | `PackPrompt`, `EnabledPackContent` and the empty-pool rule |
 | `data/local/appData/appDataSource/SessionUnlocksSource.kt` | Rewarded-ad unlocks |
 | `ui/views/gameConfig/ui/QuestionPacksSection.kt` | The three groups — Official, Premium, Custom |
 | `ui/views/gameConfig/ui/CustomPackGroup.kt` | The Custom group's rows, count and Manage link |

@@ -6,16 +6,19 @@ import org.junit.Test
 
 class EnabledPackContentTest {
 
-    private val sticky = StickyDarePrompt("Talk like a pirate", "talking like a pirate", "5 min", 300)
-    private val trivia = TriviaPrompt("2 + 2?", listOf("4", "5"), 0)
+    private val truth = PackPrompt("pack", "t")
+    private val dare = PackPrompt("pack", "d")
+    private val sticky =
+        PackPrompt("pack", StickyDarePrompt("Talk like a pirate", "talking like a pirate", "5 min", 300))
+    private val trivia = PackPrompt("pack", TriviaPrompt("2 + 2?", listOf("4", "5"), 0))
 
     @Test
     fun `truth or dare needs both halves`() {
-        assertTrue(EnabledPackContent(truths = listOf("t")).isEmpty)
-        assertTrue(EnabledPackContent(dares = listOf("d")).isEmpty)
+        assertTrue(EnabledPackContent(truths = listOf(truth)).isEmpty)
+        assertTrue(EnabledPackContent(dares = listOf(dare)).isEmpty)
         assertEquals(
             setOf(PackCategory.TRUTH_OR_DARE),
-            EnabledPackContent(truths = listOf("t"), dares = listOf("d")).availableCategories
+            EnabledPackContent(truths = listOf(truth), dares = listOf(dare)).availableCategories
         )
     }
 

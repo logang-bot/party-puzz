@@ -8,6 +8,7 @@ import com.restrusher.partypuzl.data.models.CustomEntryType
 import com.restrusher.partypuzl.data.models.DEFAULT_STICKY_DURATION_SECONDS
 import com.restrusher.partypuzl.data.models.EnabledPackContent
 import com.restrusher.partypuzl.data.models.PackCategory
+import com.restrusher.partypuzl.data.models.PackPrompt
 import com.restrusher.partypuzl.data.models.PackTier
 import com.restrusher.partypuzl.data.models.QuestionSource
 import com.restrusher.partypuzl.data.models.TriviaPrompt
@@ -50,10 +51,13 @@ class QuestionPackContentLoaderTest {
     fun `downloaded premium prompts join the same deck`() = runTest {
         givenQuestions(question(QuestionSource.OFFICIAL_TRUTHS, 0))
         every { resolver.textAt(QuestionSource.OFFICIAL_TRUTHS, 0) } returns "truth"
-        coEvery { premiumLoader.load() } returns EnabledPackContent(truths = listOf("premium"), dares = listOf("dare"))
+        coEvery { premiumLoader.load() } returns EnabledPackContent(
+            truths = listOf(PackPrompt("premium_nsfw", "premium")),
+            dares = listOf(PackPrompt("premium_nsfw", "dare"))
+        )
         val content = loader.loadEnabledContent()
-        assertEquals(listOf("truth", "premium"), content.truths)
-        assertEquals(listOf("dare"), content.dares)
+        assertEquals(listOf(PackPrompt("pack", "truth"), PackPrompt("premium_nsfw", "premium")), content.truths)
+        assertEquals(listOf(PackPrompt("premium_nsfw", "dare")), content.dares)
     }
 
     @Test
@@ -71,8 +75,8 @@ class QuestionPackContentLoaderTest {
         every { resolver.textAt(QuestionSource.OFFICIAL_TRUTHS, 0) } returns "truth"
         every { resolver.textAt(QuestionSource.OFFICIAL_DARES, 1) } returns "dare"
         val content = loader.loadEnabledContent()
-        assertEquals(listOf("truth"), content.truths)
-        assertEquals(listOf("dare"), content.dares)
+        assertEquals(listOf(PackPrompt("pack", "truth")), content.truths)
+        assertEquals(listOf(PackPrompt("pack", "dare")), content.dares)
     }
 
     @Test
@@ -87,8 +91,8 @@ class QuestionPackContentLoaderTest {
     fun `custom truths and dares join the official pools`() = runTest {
         givenEntries(entry(CustomEntryType.TRUTH, "my truth"), entry(CustomEntryType.DARE, "my dare"))
         val content = loader.loadEnabledContent()
-        assertEquals(listOf("my truth"), content.truths)
-        assertEquals(listOf("my dare"), content.dares)
+        assertEquals(listOf(PackPrompt("custom", "my truth")), content.truths)
+        assertEquals(listOf(PackPrompt("custom", "my dare")), content.dares)
         assertTrue(PackCategory.TRUTH_OR_DARE in content.availableCategories)
     }
 
@@ -99,7 +103,8 @@ class QuestionPackContentLoaderTest {
             entry(CustomEntryType.TRIVIA, "no option b").copy(optionA = "a", correctOption = "A"),
             entry(CustomEntryType.TRIVIA, "no answer").copy(optionA = "a", optionB = "b")
         )
-        assertEquals(listOf(TriviaPrompt("complete", listOf("a", "b"), 1)), loader.loadEnabledContent().trivia)
+        val expected = PackPrompt("custom", TriviaPrompt("complete", listOf("a", "b"), 1))
+        assertEquals(listOf(expected), loader.loadEnabledContent().trivia)
     }
 
     @Test
@@ -114,16 +119,26 @@ class QuestionPackContentLoaderTest {
             TriviaPrompt("four", listOf("a", "b", "c", "d"), 2),
             TriviaPrompt("three", listOf("a", "b", "d"), 2)
         )
-        assertEquals(expected, loader.loadEnabledContent().trivia)
+        assertEquals(expected, loader.loadEnabledContent().trivia.map { it.prompt })
     }
 
     @Test
     fun `a custom sticky dare falls back to the default duration and reuses its text`() = runTest {
         givenEntries(entry(CustomEntryType.STICKY_DARE, "hop on one leg"))
-        val sticky = loader.loadEnabledContent().stickyDares.single()
+        val sticky = loader.loadEnabledContent().stickyDares.single().prompt
         assertEquals(DEFAULT_STICKY_DURATION_SECONDS, sticky.durationSeconds)
         assertEquals("hop on one leg", sticky.presentContinuous)
         assertEquals("label", sticky.durationLabel)
+    }
+
+    @Test
+    fun `two packs sharing the same text each keep their own prompt`() = runTest {
+        givenEntries(
+            entry(CustomEntryType.TRUTH, "same").copy(packId = "first"),
+            entry(CustomEntryType.TRUTH, "same").copy(packId = "second")
+        )
+        val expected = listOf(PackPrompt("first", "same"), PackPrompt("second", "same"))
+        assertEquals(expected, loader.loadEnabledContent().truths)
     }
 
     @Test

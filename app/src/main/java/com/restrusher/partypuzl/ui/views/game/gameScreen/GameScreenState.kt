@@ -60,6 +60,8 @@ data class GameScreenState(
     // Current deal
     val dealType: GameDealType? = null,
     val challengeText: String? = null,
+    /** The pack the current prompt came from. Null for mini-games, which are not prompts. */
+    val dealPack: DealPack? = null,
     // Deal picker — the last category played party-wide is promoted to the hero card
     val heroDealType: GameDealType = GameDealType.TRUTH_OR_DARE,
     // The category this player moved into the hero slot, for this turn only

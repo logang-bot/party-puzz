@@ -1,6 +1,7 @@
 package com.restrusher.partypuzl.data.packs
 
 import com.restrusher.partypuzl.data.models.EnabledPackContent
+import com.restrusher.partypuzl.data.models.PackPrompt
 import com.restrusher.partypuzl.data.models.PackTier
 import com.restrusher.partypuzl.data.models.StickyDarePrompt
 import com.restrusher.partypuzl.data.packBank.PackBankRepository
@@ -26,8 +27,8 @@ class PremiumPackContentLoader @Inject constructor(
         val content = packBankRepository.content.value
         val language = currentPackLanguage()
         return enabledPremiumPackIds()
-            .mapNotNull { content.promptsFor(it, language) }
-            .fold(EnabledPackContent()) { deck, prompts -> deck + prompts.toDeck() }
+            .mapNotNull { packId -> content.promptsFor(packId, language)?.toDeck(packId) }
+            .fold(EnabledPackContent(), EnabledPackContent::plus)
     }
 
     private suspend fun enabledPremiumPackIds(): List<String> =
@@ -35,11 +36,11 @@ class PremiumPackContentLoader @Inject constructor(
             .filter { it.tier == PackTier.PREMIUM && it.isEnabled }
             .map { it.id }
 
-    private fun RemotePackPrompts.toDeck() = EnabledPackContent(
-        truths = truths,
-        dares = dares,
-        stickyDares = stickyDares.map { it.toPrompt() },
-        trivia = trivia
+    private fun RemotePackPrompts.toDeck(packId: String) = EnabledPackContent(
+        truths = truths.map { PackPrompt(packId, it) },
+        dares = dares.map { PackPrompt(packId, it) },
+        stickyDares = stickyDares.map { PackPrompt(packId, it.toPrompt()) },
+        trivia = trivia.map { PackPrompt(packId, it) }
     )
 
     private fun RemoteStickyDare.toPrompt() = StickyDarePrompt(

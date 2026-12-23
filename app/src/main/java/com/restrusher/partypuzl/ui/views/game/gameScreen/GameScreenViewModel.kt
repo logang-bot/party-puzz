@@ -35,6 +35,7 @@ class GameScreenViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val partyPhotoRepository: PartyPhotoRepository,
     private val questionPackContentLoader: QuestionPackContentLoader,
+    private val dealPackSource: DealPackSource,
     private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
@@ -67,6 +68,8 @@ class GameScreenViewModel @Inject constructor(
      * toggled mid-game, so there is no reason to observe it.
      */
     private var packContent: EnabledPackContent = EnabledPackContent()
+
+    private var dealPacks: Map<String, DealPack> = emptyMap()
 
     /** Completes once [packContent] has narrowed the picker, gating the first turn's picker. */
     private val packContentResolved = CompletableDeferred<Unit>()
@@ -132,6 +135,9 @@ class GameScreenViewModel @Inject constructor(
             val content = withContext(Dispatchers.IO) {
                 runCatching { questionPackContentLoader.loadEnabledContent() }
                     .getOrDefault(EnabledPackContent())
+            }
+            dealPacks = withContext(Dispatchers.IO) {
+                runCatching { dealPackSource.load() }.getOrDefault(emptyMap())
             }
             resolvePacks(content)
         }
@@ -216,6 +222,7 @@ class GameScreenViewModel @Inject constructor(
                 surpriseDealType = null,
                 truthOrDareChoice = choice,
                 challengeText = content.challengeText,
+                dealPack = content.packId?.let(dealPacks::get),
                 quizQuestion = content.quizQuestion,
                 stickyDarePresentContinuous = content.presentContinuous,
                 stickyDareDurationLabel = content.durationLabel,
@@ -425,6 +432,7 @@ class GameScreenViewModel @Inject constructor(
         surpriseDealType = null,
         isSurpriseDealLocked = false,
         challengeText = null,
+        dealPack = null,
         truthOrDareChoice = null,
         quizQuestion = null,
         selectedAnswerIndex = null,
@@ -494,6 +502,7 @@ class GameScreenViewModel @Inject constructor(
     )
 
     private data class ChallengeContent(
+        val packId: String? = null,
         val challengeText: String? = null,
         val quizQuestion: QuizQuestion? = null,
         val presentContinuous: String? = null,
@@ -506,9 +515,7 @@ class GameScreenViewModel @Inject constructor(
         when (request.dealType) {
             GameDealType.TRUTH_OR_DARE -> buildTruthOrDareContent(request.truthOrDareChoice)
             GameDealType.STICKY_DARE -> buildStickyDareContent(request)
-            GameDealType.QUIZ -> ChallengeContent(
-                quizQuestion = packContent.trivia.randomOrNull()?.toQuizQuestion()
-            )
+            GameDealType.QUIZ -> buildQuizContent()
             GameDealType.MINI_GAME -> ChallengeContent(
                 miniGame = MiniGame.entries
                     .takeIf { packContent.hasMiniGames }
@@ -518,11 +525,12 @@ class GameScreenViewModel @Inject constructor(
         }
 
     private fun buildTruthOrDareContent(choice: TruthOrDareChoice?): ChallengeContent {
-        val texts = when (choice) {
+        val prompts = when (choice) {
             TruthOrDareChoice.TRUTH -> packContent.truths
             else -> packContent.dares
         }
-        return ChallengeContent(challengeText = texts.randomOrNull())
+        val drawn = prompts.randomOrNull()
+        return ChallengeContent(packId = drawn?.packId, challengeText = drawn?.prompt)
     }
 
     private fun buildStickyDareContent(request: ChallengeRequest): ChallengeContent {
@@ -534,14 +542,20 @@ class GameScreenViewModel @Inject constructor(
             .toSet()
         // Prefer a dare this player isn't already serving; fall back to the whole pool if they
         // somehow hold all of them.
-        val eligible = dares.filter { it.presentContinuous !in activePcTexts }
-        val dare = (eligible.ifEmpty { dares }).random()
+        val eligible = dares.filter { it.prompt.presentContinuous !in activePcTexts }
+        val (packId, dare) = (eligible.ifEmpty { dares }).random()
         return ChallengeContent(
+            packId = packId,
             challengeText = dare.text,
             presentContinuous = dare.presentContinuous,
             durationLabel = dare.durationLabel,
             durationSeconds = dare.durationSeconds
         )
+    }
+
+    private fun buildQuizContent(): ChallengeContent {
+        val drawn = packContent.trivia.randomOrNull()
+        return ChallengeContent(packId = drawn?.packId, quizQuestion = drawn?.prompt?.toQuizQuestion())
     }
 
     override fun onCleared() {

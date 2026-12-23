@@ -44,6 +44,10 @@ internal fun StickyDareChallengeContent(
                 .fillMaxSize()
                 .padding(horizontal = 24.dp)
         ) {
+            uiState.dealPack?.let { pack ->
+                DealPackPill(pack = pack)
+                Spacer(Modifier.height(18.dp))
+            }
             Text(
                 text = stringResource(R.string.sticky_dare_title),
                 style = MaterialTheme.typography.titleMedium,
@@ -99,6 +103,7 @@ private fun StickyDareLightPreview() {
             StickyDareChallengeContent(
                 uiState = GameScreenState(
                     selectedPlayer = previewPlayer,
+                    dealPack = previewDealPack,
                     challengeText = "Speak in an accent for the rest of the game"
                 ),
                 onSkipped = {},
@@ -116,6 +121,7 @@ private fun StickyDareDarkPreview() {
             StickyDareChallengeContent(
                 uiState = GameScreenState(
                     selectedPlayer = previewPlayer,
+                    dealPack = previewDealPack,
                     challengeText = "Speak in an accent for the rest of the game",
                     barMode = BarModeState(isActive = true)
                 ),

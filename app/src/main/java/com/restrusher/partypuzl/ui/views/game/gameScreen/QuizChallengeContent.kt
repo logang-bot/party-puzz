@@ -50,6 +50,10 @@ internal fun QuizChallengeContent(
                 .fillMaxSize()
                 .padding(horizontal = 24.dp)
         ) {
+            uiState.dealPack?.let { pack ->
+                DealPackPill(pack = pack)
+                Spacer(Modifier.height(16.dp))
+            }
             Text(
                 text = stringResource(R.string.quiz_title),
                 style = MaterialTheme.typography.titleMedium,
@@ -149,6 +153,7 @@ private fun QuizUnansweredLightPreview() {
             QuizChallengeContent(
                 uiState = GameScreenState(
                     selectedPlayer = previewPlayer,
+                    dealPack = previewDealPack,
                     quizQuestion = previewQuestion
                 ),
                 onAnswerSelected = {},
@@ -166,6 +171,7 @@ private fun QuizAnsweredDarkPreview() {
             QuizChallengeContent(
                 uiState = GameScreenState(
                     selectedPlayer = previewPlayer,
+                    dealPack = previewDealPack,
                     quizQuestion = previewQuestion,
                     selectedAnswerIndex = 0
                 ),
