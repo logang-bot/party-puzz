@@ -37,7 +37,7 @@ import com.restrusher.partypuzl.ui.views.game.miniGames.common.rememberReduceMot
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.rememberSceneClock
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.riseIn
 
-/** The entrance is over by now: bars filled, Continue in place. */
+/** The entrance is over by now: numbers counted up, Continue in place. */
 private const val SCENE_SECONDS = 2.2f
 
 /** The height the layout is drawn for, between the system bars; shorter screens scale it down. */
@@ -67,7 +67,7 @@ fun MiniGameResultScreen(spec: MiniGameResultSpec, onContinue: () -> Unit, modif
                     ResultNameBadge(spec.title(), spec.badge, NameBadgeColors(glow, tone.badge), clock)
                     Spacer(Modifier.height(18.dp).weight(0.3f, fill = false))
                     when (val details = spec.details) {
-                        is ResultDetails.Scores -> ResultScoreCard(details, clock)
+                        is ResultDetails.Scores -> ResultDuelNumbers(details, clock)
                         is ResultDetails.Safe -> ResultSafeRow(details, tone.background, clock)
                     }
                     Spacer(Modifier.weight(1f))

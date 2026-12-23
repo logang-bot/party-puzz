@@ -44,7 +44,7 @@ private val previewState = GameScreenState(
     selectedPlayer = introPreviewPlayers[0],
     miniGameOpponent = introPreviewPlayers[1],
     players = introPreviewPlayers,
-    miniGame = MiniGame.FOLLOW_THE_SPOT
+    miniGame = MiniGame.COLOR_CLASH
 )
 
 @Preview(name = "MiniGameChallengeContent", showBackground = true, widthDp = 360, heightDp = 720)
@@ -54,7 +54,7 @@ private fun MiniGameChallengeContentPreview() {
         MiniGameChallengeContent(
             uiState = previewState,
             onStarted = {},
-            modifier = Modifier.fillMaxSize().appBackground(PageBackground.MiniGameIntro(MiniGame.FOLLOW_THE_SPOT.accent.primary))
+            modifier = Modifier.fillMaxSize().appBackground(PageBackground.MiniGameIntro(MiniGame.COLOR_CLASH.accent.primary))
         )
     }
 }

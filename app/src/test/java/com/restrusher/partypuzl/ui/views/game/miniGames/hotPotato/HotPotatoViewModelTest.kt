@@ -3,6 +3,7 @@ package com.restrusher.partypuzl.ui.views.game.miniGames.hotPotato
 import com.restrusher.partypuzl.data.local.appData.appDataSource.GamePlayersList
 import com.restrusher.partypuzl.testutil.MainDispatcherRule
 import com.restrusher.partypuzl.testutil.TestPlayers
+import com.restrusher.partypuzl.ui.views.game.miniGames.common.MiniGameChance
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -134,7 +135,7 @@ class HotPotatoViewModelTest {
     }
 
     private fun createViewModel(starter: String) =
-        HotPotatoViewModel(starter, HotPotatoChance(Random(7), mainRule.dispatcher.scheduler.timeSource))
+        HotPotatoViewModel(starter, MiniGameChance(Random(7), mainRule.dispatcher.scheduler.timeSource))
 
     private fun TestScope.finishCountdown() = advanceTimeBy(4_401)
 

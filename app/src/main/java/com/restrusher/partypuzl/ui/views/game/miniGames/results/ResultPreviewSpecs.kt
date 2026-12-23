@@ -17,7 +17,7 @@ internal val previewDuelLoseSpec = duelResultSpec(previewDuelStandings.copy(show
 
 internal val previewTieSpec = duelResultSpec(
     previewDuelStandings.copy(rival = DuelSide(previewRoster[1], 142)),
-    DuelResultStyle.FOLLOW_THE_SPOT,
+    DuelResultStyle.COLOR_CLASH,
 )
 
 internal val previewGroupLoseSpec = groupResultSpec(

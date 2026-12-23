@@ -3,8 +3,8 @@ package com.restrusher.partypuzl.ui.views.game.miniGames.results
 import androidx.annotation.StringRes
 import com.restrusher.partypuzl.R
 import com.restrusher.partypuzl.data.models.Player
-import com.restrusher.partypuzl.ui.theme.playerTint
 import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGame
+import com.restrusher.partypuzl.ui.views.game.miniGames.common.rosterTint
 
 /** What each two-player game says on the results screen. */
 enum class DuelResultStyle(
@@ -14,11 +14,11 @@ enum class DuelResultStyle(
     @StringRes val unitRes: Int,
 ) {
     TAP_WAR(MiniGame.TAP_WAR, R.string.tap_war_win_badge, R.string.tap_war_lose_badge, R.string.tap_war_unit),
-    FOLLOW_THE_SPOT(
-        MiniGame.FOLLOW_THE_SPOT,
-        R.string.follow_the_spot_win_badge,
-        R.string.follow_the_spot_lose_badge,
-        R.string.follow_the_spot_unit,
+    COLOR_CLASH(
+        MiniGame.COLOR_CLASH,
+        R.string.color_clash_win_badge,
+        R.string.color_clash_lose_badge,
+        R.string.color_clash_unit,
     ),
 }
 
@@ -48,7 +48,7 @@ private fun winnerSpec(ranked: List<DuelSide>, style: DuelResultStyle) = MiniGam
     prop = style.miniGame,
 )
 
-/** [ranked] is winner first; the loser leads the screen and the score card. */
+/** [ranked] is winner first; the loser leads the screen and the numbers. */
 private fun loserSpec(ranked: List<DuelSide>, style: DuelResultStyle) = MiniGameResultSpec(
     kind = ResultKind.LOSE,
     heroes = listOf(ranked.last().player),
@@ -72,8 +72,6 @@ internal fun winBadge(textRes: Int) = ResultBadge(textRes, R.drawable.ic_deal_tr
 
 internal fun loseBadge(textRes: Int) = ResultBadge(textRes, R.drawable.ic_spice_spicy_flame)
 
-/** [player] with [score], coloured by their place in [roster] (their own id when not in it). */
-fun duelSide(player: Player, score: Int, roster: List<Player>): DuelSide {
-    val index = roster.indexOfFirst { it.nickName == player.nickName }.takeIf { it >= 0 } ?: player.id
-    return DuelSide(ResultPlayer(player, playerTint(index)), score)
-}
+/** [player] with [score], in the colour they have all game long. */
+fun duelSide(player: Player, score: Int, roster: List<Player>): DuelSide =
+    DuelSide(ResultPlayer(player, rosterTint(player, roster)), score)

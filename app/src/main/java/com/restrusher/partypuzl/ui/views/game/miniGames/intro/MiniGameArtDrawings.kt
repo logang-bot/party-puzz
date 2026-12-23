@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -21,6 +22,9 @@ import com.restrusher.partypuzl.ui.theme.SimonBlueTint
 import com.restrusher.partypuzl.ui.theme.SimonGreenTint
 import com.restrusher.partypuzl.ui.theme.SimonRedTint
 import com.restrusher.partypuzl.ui.theme.SimonYellowTint
+import com.restrusher.partypuzl.ui.views.game.miniGames.colorClash.ClashColor
+import com.restrusher.partypuzl.ui.views.game.miniGames.colorClash.drawClashDot
+import com.restrusher.partypuzl.ui.views.game.miniGames.colorClash.drawClashGlow
 
 private const val ART_BOX = 150f
 
@@ -52,17 +56,13 @@ private fun DrawScope.drawTapMarks() {
     }
 }
 
-internal fun DrawScope.drawFollowTheSpotArt(accent: MiniGameAccent) {
-    drawPhoneFrame(accent.primary)
-    drawLine(Color.White.copy(alpha = 0.25f), at(36f, 75f), at(114f, 75f), 2f * unit)
-    drawSpot(at(92f, 108f), accent.primary)
-    drawSpot(at(56f, 38f), accent.secondary)
-}
-
-private fun DrawScope.drawSpot(center: Offset, color: Color) {
-    drawCircle(color.copy(alpha = 0.25f), 17f * unit, center)
-    drawCircle(color, 11f * unit, center)
-    drawCircle(Color.White.copy(alpha = 0.6f), 4f * unit, center - Offset(3f * unit, 3f * unit))
+/** Two dots, the one to tap ringed. */
+internal fun DrawScope.drawColorClashArt() {
+    drawClashDot(ClashColor.BLUE, at(47f, 99f), 41f * unit)
+    drawClashGlow(ClashColor.RED, at(100f, 52f), 35f * unit)
+    drawClashDot(ClashColor.RED, at(100f, 52f), 35f * unit)
+    val dashes = PathEffect.dashPathEffect(floatArrayOf(3f * unit, 9f * unit))
+    drawCircle(Color.White.copy(alpha = 0.75f), 46f * unit, at(100f, 52f), style = Stroke(3.5f * unit, cap = StrokeCap.Round, pathEffect = dashes))
 }
 
 private val simonTiles = listOf(SimonGreenTint, SimonRedTint, SimonBlueTint, SimonYellowTint)

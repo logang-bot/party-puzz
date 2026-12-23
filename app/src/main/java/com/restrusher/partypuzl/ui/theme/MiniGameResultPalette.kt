@@ -43,9 +43,8 @@ val ResultTieTone = ResultTone(
     floor = BrandTealDeep,
 )
 
-val ResultLoserBar = Color(0xFF6D7F8B)
+val ResultLoserRipple = Color(0xFF7F909C)
 val ResultLoserRing = Color(0xFF5B7CFF)
-val ResultScoreCardFill = Color(0xFF0B1F24).copy(alpha = 0.72f)
 val ResultConfettiPink = Color(0xFFFF6FB0)
 
 val CrownGold = Color(0xFFFFC93C)

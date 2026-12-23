@@ -32,7 +32,7 @@ internal fun MiniGameArt(
     Canvas(modifier = modifier.size(size)) {
         when (miniGame) {
             MiniGame.TAP_WAR -> drawTapWarArt(miniGame.accent)
-            MiniGame.FOLLOW_THE_SPOT -> drawFollowTheSpotArt(miniGame.accent)
+            MiniGame.COLOR_CLASH -> drawColorClashArt()
             MiniGame.SIMON_SAYS -> drawSimonArt()
             MiniGame.HOT_POTATO -> drawPotatoArt(miniGame.accent)
             MiniGame.SHAPE_MASTER -> Unit

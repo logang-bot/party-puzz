@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.restrusher.partypuzl.data.local.appData.appDataSource.GamePlayersList
+import com.restrusher.partypuzl.ui.views.game.miniGames.common.COUNTDOWN_REVEAL_MS
+import com.restrusher.partypuzl.ui.views.game.miniGames.common.MiniGameChance
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -13,20 +15,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.random.Random
 import kotlin.time.TimeMark
-import kotlin.time.TimeSource
-
-/** Where the game gets its luck and its time, so tests can fix both. */
-internal class HotPotatoChance(
-    val random: Random = Random,
-    val timeSource: TimeSource = TimeSource.Monotonic
-)
 
 @HiltViewModel
 class HotPotatoViewModel internal constructor(
     starterName: String?,
-    private val chance: HotPotatoChance
+    private val chance: MiniGameChance
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(initialState(starterName))
@@ -37,7 +31,7 @@ class HotPotatoViewModel internal constructor(
     private var fuseJob: Job? = null
 
     @Inject
-    constructor(savedStateHandle: SavedStateHandle) : this(savedStateHandle[STARTER_NAME_ARG], HotPotatoChance())
+    constructor(savedStateHandle: SavedStateHandle) : this(savedStateHandle[STARTER_NAME_ARG], MiniGameChance())
 
     init {
         viewModelScope.launch {
@@ -78,7 +72,7 @@ class HotPotatoViewModel internal constructor(
 
     private suspend fun reveal() {
         _uiState.update { it.copy(phase = HotPotatoPhase.REVEAL) }
-        delay(REVEAL_DURATION_MS)
+        delay(COUNTDOWN_REVEAL_MS)
     }
 
     private fun startGame() {
@@ -112,7 +106,6 @@ class HotPotatoViewModel internal constructor(
 
     companion object {
         internal const val TOSS_DURATION_MS = 600L
-        internal const val REVEAL_DURATION_MS = 400L
         private const val STARTER_NAME_ARG = "starterName"
         private const val COUNTDOWN_START = 3
         private const val COUNTDOWN_STEP_MS = 1_000L

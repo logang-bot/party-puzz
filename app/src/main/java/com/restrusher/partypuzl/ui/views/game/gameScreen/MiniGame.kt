@@ -2,7 +2,7 @@ package com.restrusher.partypuzl.ui.views.game.gameScreen
 
 import androidx.annotation.StringRes
 import com.restrusher.partypuzl.R
-import com.restrusher.partypuzl.ui.theme.FollowTheSpotAccent
+import com.restrusher.partypuzl.ui.theme.ColorClashAccent
 import com.restrusher.partypuzl.ui.theme.HotPotatoAccent
 import com.restrusher.partypuzl.ui.theme.MiniGameAccent
 import com.restrusher.partypuzl.ui.theme.ShapeMasterAccent
@@ -17,9 +17,9 @@ enum class MiniGame(
     val minPlayers: Int,
     val isGlobal: Boolean = false
 ) {
-    FOLLOW_THE_SPOT(
-        R.string.follow_the_spot, R.string.follow_the_spot_tagline, R.string.follow_the_spot_summary,
-        FollowTheSpotAccent, minPlayers = 2
+    COLOR_CLASH(
+        R.string.color_clash, R.string.color_clash_tagline, R.string.color_clash_summary,
+        ColorClashAccent, minPlayers = 2
     ),
     HOT_POTATO(
         R.string.hot_potato, R.string.hot_potato_tagline, R.string.hot_potato_summary,

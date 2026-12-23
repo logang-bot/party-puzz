@@ -53,7 +53,7 @@ import com.restrusher.partypuzl.ui.views.game.gameScreen.GameScreen
 import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGame
 import com.restrusher.partypuzl.ui.views.game.gameScreen.putMiniGameOutcome
 import com.restrusher.partypuzl.ui.views.game.miniGames.shapeMaster.ShapeMasterScreen
-import com.restrusher.partypuzl.ui.views.game.miniGames.followTheSpot.FollowTheSpotScreen
+import com.restrusher.partypuzl.ui.views.game.miniGames.colorClash.ColorClashScreen
 import com.restrusher.partypuzl.ui.views.game.miniGames.hotPotato.HotPotatoScreen
 import com.restrusher.partypuzl.ui.views.game.miniGames.simonSays.SimonSaysScreen
 import com.restrusher.partypuzl.ui.views.game.miniGames.tapWar.TapWarScreen
@@ -79,7 +79,7 @@ fun HomeNavigation(
     val pageTint = remember { PageTintState() }
 
     val isFullScreenRoute = currentScreen?.hasRoute(GameScreen::class) == true ||
-            currentScreen?.hasRoute(FollowTheSpotRoute::class) == true ||
+            currentScreen?.hasRoute(ColorClashRoute::class) == true ||
             currentScreen?.hasRoute(HotPotatoRoute::class) == true ||
             currentScreen?.hasRoute(TapWarRoute::class) == true ||
             currentScreen?.hasRoute(SimonSaysRoute::class) == true ||
@@ -262,8 +262,8 @@ fun HomeNavigation(
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
-                        composable<FollowTheSpotRoute> {
-                            FollowTheSpotScreen(
+                        composable<ColorClashRoute> {
+                            ColorClashScreen(
                                 onGameFinished = { outcome ->
                                     navController.previousBackStackEntry?.savedStateHandle?.putMiniGameOutcome(outcome)
                                     navController.popBackStack()

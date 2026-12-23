@@ -52,7 +52,7 @@ data class CustomPackEditorRoute(val packId: String)
 data class CreateCustomEntryRoute(val packId: String, val entryId: String? = null)
 
 @Serializable
-data class FollowTheSpotRoute(
+data class ColorClashRoute(
     val player1Name: String,
     val player1PhotoPath: String?,
     val player1AvatarName: String?,

@@ -10,6 +10,8 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalInspectionMode
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.math.pow
 
 /**
@@ -28,14 +30,19 @@ class SceneClock internal constructor(private val time: State<Float>) {
     fun delayedBy(delay: Float): SceneClock = SceneClock(derivedStateOf { time.value - delay })
 }
 
-/** A clock that runs from 0 to [totalSeconds] once. [frozen], or a preview, parks it on the last frame. */
+/**
+ * A clock that runs from 0 to [totalSeconds] once. [frozen], or a preview, parks it on the last
+ * frame. [fullSpeed] keeps it running with reduce motion on, for scripts that are only fades then.
+ */
 @Composable
-internal fun rememberSceneClock(totalSeconds: Float, frozen: Boolean = false): SceneClock {
+internal fun rememberSceneClock(totalSeconds: Float, frozen: Boolean = false, fullSpeed: Boolean = false): SceneClock {
     val parked = frozen || LocalInspectionMode.current
     val time = remember { Animatable(if (parked) totalSeconds else 0f) }
     LaunchedEffect(parked) {
         if (parked) time.snapTo(totalSeconds)
-        else time.animateTo(totalSeconds, tween((totalSeconds * 1000).toInt(), easing = LinearEasing))
+        else withContext(if (fullSpeed) FullSpeedMotion else EmptyCoroutineContext) {
+            time.animateTo(totalSeconds, tween((totalSeconds * 1000).toInt(), easing = LinearEasing))
+        }
     }
     return remember { SceneClock(time.asState()) }
 }

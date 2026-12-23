@@ -172,9 +172,6 @@
     <string name="quiz_title">Trivia</string>
     <string name="tap_to_dismiss">Toca para cerrar</string>
     <string name="tap_to_reveal">Toca para revelar</string>
-    <string name="pass_the_phone_to">Pásale el teléfono a</string>
-    <string name="tap_when_ready">Toca cuando estés listo</string>
-    <string name="round_number">Ronda %1$d</string>
     <string name="its_your_turn">Es tu turno</string>
     <string name="surprise_me">Sorpréndeme · reparte por mí</string>
     <string name="deal_kicker_truth">Suéltalo</string>
@@ -448,9 +445,19 @@
     </plurals>
 
     <!-- Mini-games -->
-    <string name="follow_the_spot">Sigue el punto</string>
-    <string name="follow_the_spot_tagline">Ojos rápidos, dedos más rápidos.</string>
-    <string name="follow_the_spot_summary">Dos jugadores comparten un teléfono. Aparece un punto en tu mitad de la pantalla: tócalo antes de que se mueva. Gana quien consiga más toques en 10 segundos.</string>
+    <string name="color_clash">Choque de Colores</string>
+    <string name="color_clash_tagline">Dos puntos. Un solo color correcto.</string>
+    <string name="color_clash_summary">Pon el teléfono plano entre dos jugadores. Cada mitad muestra dos puntos, y el centro muestra qué color tocar. El primero que acierta suma. Si tocas el equivocado, tu lado se congela un momento. Gana quien sume más.</string>
+    <string name="color_clash_start_hint">TOCA EL COLOR DEL CENTRO</string>
+    <string name="color_clash_last_point">¡EMPATE! EL PRÓXIMO PUNTO GANA</string>
+    <string name="color_clash_point">+1</string>
+    <string name="color_clash_tap_color">Toca %1$s</string>
+    <string name="color_clash_wrong">Color equivocado</string>
+    <string name="color_clash_red">Rojo</string>
+    <string name="color_clash_blue">Azul</string>
+    <string name="color_clash_yellow">Amarillo</string>
+    <string name="color_clash_green">Verde</string>
+    <string name="color_clash_purple">Morado</string>
     <string name="hot_potato">Papa Caliente</string>
     <string name="hot_potato_tagline">Que no te agarre cuando explote.</string>
     <string name="hot_potato_summary">Toca dos veces para pasar la papa y entrega el teléfono. Puede explotar en cualquier momento y su color es solo de adorno. Quien la tenga en el ¡bum! pierde.</string>
@@ -538,9 +545,9 @@
     <string name="tap_war_win_badge">PULGARES MÁS RÁPIDOS</string>
     <string name="tap_war_lose_badge">LE GANARON A TOQUES</string>
     <string name="tap_war_unit">TOQUES</string>
-    <string name="follow_the_spot_win_badge">OJO DE ÁGUILA</string>
-    <string name="follow_the_spot_lose_badge">PERDIÓ EL PUNTO</string>
-    <string name="follow_the_spot_unit">ACIERTOS</string>
+    <string name="color_clash_win_badge">OJO VELOZ</string>
+    <string name="color_clash_lose_badge">VIO OTRO COLOR</string>
+    <string name="color_clash_unit">PTS</string>
     <string name="simon_says_lose_badge">PERDIÓ EL RITMO</string>
     <string name="shape_master_lose_badge">FUERA DE FORMA</string>
     <string name="tap_to_exit">Toca para salir</string>

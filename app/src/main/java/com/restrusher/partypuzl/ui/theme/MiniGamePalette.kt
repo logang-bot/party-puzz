@@ -16,7 +16,7 @@ val TapWarAccent = MiniGameAccent(Color(0xFFD9F27A), BrandTeal)
 val ShapeMasterAccent = MiniGameAccent(BrandTeal, BrandTealSoft)
 val SimonSaysAccent = MiniGameAccent(AccentViolet, AccentSky)
 val HotPotatoAccent = MiniGameAccent(AccentCoral, AccentYellow)
-val FollowTheSpotAccent = MiniGameAccent(Color(0xFFFF6FB0), AccentSky)
+val ColorClashAccent = MiniGameAccent(Color(0xFFFF6B8A), Color(0xFF2468E8))
 
 val MiniGameSceneBase = Color(0xFF0B1F24)
 val MiniGameSceneRaised = Color(0xFF0F2A30)

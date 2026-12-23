@@ -35,7 +35,7 @@ class MiniGameResultSpecTest {
 
     @Test
     fun `a drawn duel shows both players and no badge`() {
-        val spec = duelResultSpec(standings(challenger = 9, rival = 9), DuelResultStyle.FOLLOW_THE_SPOT)
+        val spec = duelResultSpec(standings(challenger = 9, rival = 9), DuelResultStyle.COLOR_CLASH)
         assertEquals(ResultKind.TIE, spec.kind)
         assertEquals(listOf(TestPlayers.alice, TestPlayers.bruno), spec.heroes.map { it.player })
         assertNull(spec.badge)
@@ -65,6 +65,11 @@ class MiniGameResultSpecTest {
     fun `simon's stat is the round, without a percent`() {
         val standings = GroupStandings(roster = roster, losers = listOf(TestPlayers.bruno), stat = 6)
         assertEquals("6", (groupResultSpec(standings, GroupResultStyle.SIMON_SAYS).details as ResultDetails.Safe).statValue)
+    }
+
+    @Test
+    fun `a score counts up from nothing to its value`() {
+        assertEquals(listOf(0, 75, 100), listOf(0f, 0.5f, 1f).map { countedUpTo(100, it) })
     }
 
     private fun standings(challenger: Int, rival: Int, showLoser: Boolean = false) = DuelStandings(

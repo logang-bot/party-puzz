@@ -29,7 +29,7 @@ data class ResultPlayer(val player: Player, val tint: PlayerTint, val note: Stri
 data class ResultBadge(@StringRes val textRes: Int, @DrawableRes val iconRes: Int)
 
 sealed interface ResultDetails {
-    /** Both sides of a duel as bars, so the other result is never a mystery. */
+    /** Both sides of a duel, so the other result is never a mystery. */
     data class Scores(val rows: List<ScoreRow>, @StringRes val unitRes: Int) : ResultDetails
 
     /** A game everyone plays: one stat about the loss, and who got away. */

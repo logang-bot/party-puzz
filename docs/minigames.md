@@ -1,6 +1,6 @@
 # Mini-Games
 
-> All five phases of the redesign are built. See [minigames-redesign.md](minigames-redesign.md) for what is left to check.
+> Phases 1–6 of the redesign are built; Tap War's new look (phase 7) is next. See [minigames-redesign.md](minigames-redesign.md) for what is left to check.
 
 Mini-games are short competitive sub-games that can appear as a deal type inside the main game loop. They are launched as full-screen routes from `GameScreen` and return a result that the active game mode handler can use to trigger rewards or punishments.
 
@@ -25,7 +25,7 @@ Current entries:
 
 | Entry | `minPlayers` | `isGlobal` |
 |---|---|---|
-| `FOLLOW_THE_SPOT` | 2 | `false` |
+| `COLOR_CLASH` | 2 | `false` |
 | `HOT_POTATO` | 2 | `true` |
 | `TAP_WAR` | 2 | `false` |
 | `SIMON_SAYS` | 2 | `true` |
@@ -61,7 +61,7 @@ Intro shows challenger VS the rival the game picked (state.miniGameOpponent)
          │
   GameScreen calls onNavigateToMiniGame(MiniGameDuel(miniGame, challenger, rival, showLoser = isModeActive))
          │
-  duelRouteFor(duel) → FollowTheSpotRoute / TapWarRoute (carries showLoser)
+  duelRouteFor(duel) → ColorClashRoute / TapWarRoute (carries showLoser)
          │
   game ends → 1.2 s beat → results screen (winner, or the loser when showLoser)
          │
@@ -111,16 +111,16 @@ One animated screen every mini-game ends on (Hot Potato keeps its own until its 
 
 | Piece | File | Notes |
 |---|---|---|
-| What to show | `MiniGameResultSpec.kt` | `kind` (WIN / LOSE / TIE), `heroes`, `badge`, `prop` (the game's art, for a winner only), `details` (score bars or the safe list) |
-| Duel specs | `DuelResultSpec.kt` | `duelResultSpec(DuelStandings, DuelResultStyle)`: winner (or loser with `showLoser`) plus both scores; equal scores give the TIE layout (both avatars, "Tie!", no badge). `duelSide` colours a player by their roster place |
+| What to show | `MiniGameResultSpec.kt` | `kind` (WIN / LOSE / TIE), `heroes`, `badge`, `prop` (the game's art, for a winner only), `details` (both scores or the safe list) |
+| Duel specs | `DuelResultSpec.kt` | `duelResultSpec(DuelStandings, DuelResultStyle)`: winner (or loser with `showLoser`) plus both scores; equal scores give the TIE layout (both avatars, "Tie!", no badge). `duelSide` colours a player by their roster place (`rosterTint`); there are 8 colours, one per player of a full game |
 | Group specs | `GroupResultSpec.kt` | `groupResultSpec(GroupStandings, GroupResultStyle)`: the loser(s), a stat (LOST IN ROUND n / LOWEST SCORE x%) and everyone else as safe |
 | Layout | `MiniGameResultScreen.kt` | Word, heroes, name + badge, score card or safe row, Continue |
-| Pieces | `ResultHeadline`, `ResultBurst`, `ResultBackdrop`, `ResultHeroes`, `ResultAvatar`, `ResultCrown` (crown + rain cloud), `ResultNameBadge`, `ResultScoreCard`, `ResultSafeRow`, `ResultMotion` | |
+| Pieces | `ResultHeadline`, `ResultBurst`, `ResultBackdrop`, `ResultHeroes`, `ResultAvatar`, `ResultCrown` (crown + rain cloud), `ResultNameBadge`, `ResultDuelNumbers` (photos with ripples and numbers that count up), `ResultSafeRow`, `ResultMotion` | |
 | When it shows | `MiniGameResultGate.kt` | Once the game has ended, after a 1.2 s beat (or straight away on a tap) |
 
-The entrance runs on one `SceneClock` (`common/SceneClock.kt`, 2.2 s): flash 0–0.55 s, glow and word slam 0.08–0.68 s, rings and confetti burst, the player drops in at 0.45 s, crown (with the prop) or cloud at 1.0 s, name, badge, numbers and Continue rise from 0.8 s to 1.4 s, bars grow from 1.25 s. A loss shakes the camera (0.05–0.65 s). Looping decoration (falling confetti, spinning gold ring, throbbing glow, wobbling prop, rain) runs on `rememberAmbientSeconds`. With reduce motion on, the clock is parked on its last frame, loops stop, and the finished screen fades in. Previews also show the last frame.
+The entrance runs on one `SceneClock` (`common/SceneClock.kt`, 2.2 s): flash 0–0.55 s, glow and word slam 0.08–0.68 s, rings and confetti burst, the player drops in at 0.45 s, crown (with the prop) or cloud at 1.0 s, name, badge, numbers and Continue rise from 0.8 s to 1.4 s, the duel numbers count up from 1.2 s. A loss shakes the camera (0.05–0.65 s). Looping decoration (falling confetti, spinning gold ring, throbbing glow, wobbling prop, rain) runs on `rememberAmbientSeconds`. With reduce motion on, the clock is parked on its last frame, loops stop, and the finished screen fades in. Previews also show the last frame.
 
-Badges by game: Tap War FASTEST THUMBS / OUT-TAPPED (TAPS), Follow the Spot SHARPEST EYES / LOST THE SPOT (HITS), Simon Says LOST THE BEAT, Shape Master OUT OF SHAPE.
+Badges by game: Tap War FASTEST THUMBS / OUT-TAPPED (TAPS), Color Clash QUICKEST EYE / SAW THE WRONG COLOR (PTS), Simon Says LOST THE BEAT, Shape Master OUT OF SHAPE.
 
 ---
 
@@ -152,51 +152,72 @@ Reusable full-screen countdown overlay used by all mini-games that have a pre-ga
 
 ---
 
-## Follow The Spot
+## Color Clash
 
-A 2-player reaction game. Both players hold the phone at opposite ends. A spot appears somewhere on each player's half — the first to tap it scores a point. The player with the most taps after 10 seconds wins.
+A 1 vs 1 reaction game on one phone laid flat. Each half shows two coloured dots, and the circle in the middle shows which colour to tap. The first right tap scores. The scene is always dark.
 
 ### Mechanics
 
-- Screen is split horizontally: Player 2 on top (rotated 180°), Player 1 on bottom.
-- A coloured circle (the "spot") appears at a random position on each player's half.
-- Tapping the spot moves it to a new random position and scores 1 point.
-- A 3-second countdown precedes the game; during countdown both halves are blurred.
-- A cycling border animation (4 pastel colours, 600 ms per step) runs while the game is active.
-- When time runs out `isGameRunning` becomes `false`; the divider shows "Tap to exit".
+- The challenger plays the bottom half and the rival the top one, turned 180° (`DuelSeat`).
+- 3-2-1-Go first. No colour shows until it has cleared (0.4 s `REVEAL`), so both players start even.
+- **Right tap:** +1, then both halves get new dots and a new colour.
+- **Wrong tap:** no points lost. That half shakes, turns red and sits out for 0.65 s. The rival gets the new dots at once.
+- New dots can't be tapped for 0.25 s, so a late tap never counts against the new round. The rival's points never shorten a sit-out.
+- A tap that misses both dots does nothing.
+- 10 seconds. Level at zero: the clock goes away and the next point wins, so this game never ends in a tie.
+- Every finger is read on its own (`onTouchDown`), so both players can tap at once.
 
-### State model (`FollowTheSpotState`)
+### Dealing a round (`ClashDealer.kt`, `ClashSpots.kt`)
+
+- Five colours: red, blue, yellow, green, purple.
+- Each half gets the colour to tap plus **its own** random other colour, so the halves can differ.
+- Red + green and blue + purple never share a half (colour blindness).
+- The colour to tap was on neither half in the round before.
+- Dots (radius 43) stay within x 66–330 and y 106–268 of a half, measured from the band. They are at least 114 apart, and at least 96 from where that player just tapped. After 200 tries they go to the far column.
+
+### Phases (`ColorClashPhase`)
+
+`COUNTDOWN` → `REVEAL` → `PLAY` → (`LAST_POINT` when level) → `OVER`. The board holds for 0.8 s after the end, then the results.
+
+### State model (`ColorClashState`)
 
 | Field | Purpose |
 |---|---|
-| `player1` / `player2` | `Player?` built from route args |
-| `player1Score` / `player2Score` | Tap counts |
-| `timeRemaining` | Seconds left (counts down from 10) |
-| `player1SpotNormX/Y` / `player2SpotNormX/Y` | Normalised 0..1 coordinates |
-| `isGameRunning` | `true` between Go and time-up |
-| `isCountingDown` | `true` during the 3-2-1-Go sequence |
-| `countdownValue` | 3 → 0 |
+| `sides` | A `ClashSide` for each seat: player, score, `sittingOut`, and the `effect` of their last tap |
+| `round` | The `ClashRound`: id, target colour and each half's dots. Null until `PLAY` |
+| `secondsLeft` / `clock` *(computed)* | Seconds left / what to show, null once the clock no longer matters |
+| `dotsFor(seat)` *(computed)* | The dots a player sees: none while sitting out or when the game isn't on |
+
+### Drawing
+
+- `DuelScene` lays both halves and the 80 dp band out on a 396 × 818 dp stage, shrunk for smaller phones. Backdrops run to the screen's edges. Nothing is drawn over the rival's half.
+- The big red cross is stacked soft strokes, not a blur, so it looks the same before Android 12.
+- **Reduce motion:** no shake, pop, ring or pieces. The red half, the cross and the "+1" still fade, and the band still drains.
 
 ### Result
 
-When the timer runs out `hasEnded` is set and the results screen follows (`FollowTheSpotResult.kt`: hits on each side). Continue hands back `MiniGameOutcome.Duel(player1Score, player2Score)`; `modeHandler.applyMiniGameResult` then resolves winner → reward, loser → punishment, tie → no event.
+The results show both players' points (`ColorClashResult.kt`). Continue hands back `MiniGameOutcome.Duel(challenger, rival)`.
 
 ### Key files
 
 | File | Role |
 |---|---|
-| `FollowTheSpotScreen.kt` | Screen + `FollowTheSpotContent` composable |
-| `SpotBoard.kt` | Single player half: tappable spot, border animation, `DividerEdge` enum |
-| `GameDivider.kt` | Centre strip: timer progress bar, player chips, scores, "Tap to exit" |
-| `FollowTheSpotState.kt` | State data class |
-| `FollowTheSpotViewModel.kt` | Countdown + game timer jobs, spot randomisation |
-| `FollowTheSpotRoute` (`HomeScreenRoutes.kt`) | `data class` carrying both players' display info |
+| `ColorClashScreen.kt` | Screen, countdown, hints and the results gate |
+| `ColorClashViewModel.kt` / `ColorClashState.kt` | Clock, taps, locks, last point |
+| `ClashRound.kt`, `ClashColor.kt`, `ClashDealer.kt`, `ClashSpots.kt` | The rounds |
+| `ClashHalf.kt` | One player's half and its backdrop |
+| `ClashDotView.kt` / `ClashDotDrawing.kt` | The dots / how they are drawn (also the middle circle and the intro art) |
+| `ClashHitEffect.kt`, `ClashShards.kt`, `ClashWrongEffect.kt` | What a right and a wrong tap look like |
+| `ClashBand.kt`, `ClashTargetDisc.kt` | Photos, scores and the colour to tap |
+| `miniGames/common/duel/` | The parts Tap War will share: `DuelSeat`, `DuelScene`, `DuelHalfGlow`, `DuelHalfHeader`, `DuelHint`, `DrainingBand`, `onTouchDown` |
+| `ui/theme/ColorClashPalette.kt` | Dot, wrong-tap and band colours |
+| `ColorClashRoute` (`HomeScreenRoutes.kt`) | `data class` carrying both players' display info and `showLoser` |
 
 ---
 
 ## Tap War
 
-A 2-player tug-of-war game. The screen is split horizontally (portrait, same orientation as Follow the Spot). A progress bar starts centred; each tap on your half pushes it toward the opponent's edge. The player whose side the bar reaches first loses.
+A 2-player tug-of-war game. The screen is split horizontally (portrait, same orientation as Color Clash). A progress bar starts centred; each tap on your half pushes it toward the opponent's edge. The player whose side the bar reaches first loses.
 
 ### Mechanics
 
@@ -456,7 +477,7 @@ The results show the loser(s), LOWEST SCORE x%, and everyone else as safe with t
 5. End the game on `MiniGameResultGate` / `MiniGameResultScreen`, with a `DuelResultStyle` or `GroupResultStyle` entry for its badge and numbers.
 6. Hand back a `MiniGameOutcome` (`Duel` or `Losers`): `GameScreen` and the mode handlers already handle both.
 7. Add string resources to `values/strings.xml` and `values-es/strings.xml` — at minimum `<name>_tagline` and `<name>_summary` for the intro.
-8. Use `MiniGameCountdownOverlay` for the pre-game countdown.
+8. Use `CountdownCover` for the pre-game countdown, and `MiniGameChance` for luck and time that tests can fix.
 
 Nothing needs doing on the question-packs side: the Mini-games pack has no rows and the setup screen reports `MiniGame.entries.size`, so a new entry shows up in its prompt count automatically.
 
@@ -466,8 +487,11 @@ Nothing needs doing on the question-packs side: the Mini-games pack has no rows 
 
 | Key | EN value |
 |---|---|
-| `follow_the_spot` | `"Follow the spot"` |
-| `follow_the_spot_tagline` / `follow_the_spot_summary` | intro pitch / "How it works" text |
+| `color_clash` | `"Color Clash"` / `"Choque de Colores"` |
+| `color_clash_tagline` / `color_clash_summary` | intro pitch / "How it works" text |
+| `color_clash_start_hint` / `_last_point` | the hint on each half at the start / when level at zero |
+| `color_clash_point` | `"+1"` |
+| `color_clash_<colour>` / `_tap_color` / `_wrong` | screen-reader text for the dots, the middle circle and a wrong tap |
 | `hot_potato` | `"Hot potato"` |
 | `hot_potato_tagline` / `hot_potato_summary` | intro pitch / "How it works" text |
 | `hot_potato_double_tap` | `"Double-tap to pass"` |

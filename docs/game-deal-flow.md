@@ -98,8 +98,6 @@ The photo and name are **shared elements**, not two copies that cross-fade. `Gam
 
 Because the intro holds the screen for well over two seconds, it also covers the pack load with room to spare. `onPlayerPickFinished()` awaits `packContentResolved` before opening the picker, so the picker's first frame already has the right hero card — previously it composed against the default and the real hero cross-faded in a frame later, which read as an unexplained flick of the hero card on entering the screen.
 
-> An earlier iteration opened each turn on a split-screen "pass the phone" hand-off. That design was pulled — it is reserved for the Follow The Spot mini-game redesign. `PassThePhoneContent.kt` is kept in the package, unused, as the starting point for that work.
-
 ---
 
 ## Deal Choice
@@ -357,7 +355,6 @@ The glass card that used to hold every prompt is gone. Challenge content renders
 | `DeceleratingRun.kt` | The cube-of-progress step ramp, shared with the "Surprise me" ring |
 | `PlayerRevealTransition.kt` | `PlayerRevealScopes` and the two shared keys that carry the photo and name |
 | `GameScreen.kt` | Root screen composable; background, top bar, bottom sheet visibility |
-| `PassThePhoneContent.kt` | Split-screen hand-off — **not in the flow**; parked for the Follow The Spot redesign |
 | `DealChoiceContent.kt` | The picker's frame: `CurrentPlayerHeader`, `DealPicker`, "Surprise me" |
 | `DealPicker.kt` | Hero slot and compact row, and the shared-bounds promotion between them |
 | `DealCategoryCards.kt` | `DealHeroCard` and `DealCompactCard` |

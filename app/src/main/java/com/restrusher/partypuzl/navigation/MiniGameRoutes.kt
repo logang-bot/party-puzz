@@ -5,13 +5,13 @@ import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGameDuel
 
 /** The route that plays [duel], or null for a game that isn't a duel. */
 internal fun duelRouteFor(duel: MiniGameDuel): Any? = when (duel.miniGame) {
-    MiniGame.FOLLOW_THE_SPOT -> followTheSpotRoute(duel)
+    MiniGame.COLOR_CLASH -> colorClashRoute(duel)
     MiniGame.TAP_WAR -> tapWarRoute(duel)
     else -> null
 }
 
-private fun followTheSpotRoute(duel: MiniGameDuel): FollowTheSpotRoute = with(duel) {
-    FollowTheSpotRoute(
+private fun colorClashRoute(duel: MiniGameDuel): ColorClashRoute = with(duel) {
+    ColorClashRoute(
         challenger.nickName, challenger.photoPath, challenger.avatarName,
         rival.nickName, rival.photoPath, rival.avatarName,
         showLoser = showLoser

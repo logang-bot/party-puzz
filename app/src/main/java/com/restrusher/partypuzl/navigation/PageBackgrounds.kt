@@ -61,7 +61,7 @@ internal fun pageBackgroundFor(
 
         // The game shell and the mini-games paint their own; the shell behind them is flat.
         destination.hasRoute(GameScreen::class) ||
-                destination.hasRoute(FollowTheSpotRoute::class) ||
+                destination.hasRoute(ColorClashRoute::class) ||
                 destination.hasRoute(HotPotatoRoute::class) ||
                 destination.hasRoute(TapWarRoute::class) ||
                 destination.hasRoute(SimonSaysRoute::class) ||

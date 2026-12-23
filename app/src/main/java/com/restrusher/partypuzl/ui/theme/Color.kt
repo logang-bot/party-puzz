@@ -40,10 +40,7 @@ val OutcomePunishPlum = Color(0xFF3A1030)
 val OutcomePunishCrimson = Color(0xFFFF2E63)
 val OutcomePunishMidnight = Color(0xFF1A0B2E)
 
-/**
- * Mini-game accent cycle. Shared by Follow the Spot, Hot Potato and Tap War,
- * which each used to carry their own identical copy of this list.
- */
+/** The colours Tap War's borders cycle through. */
 val MiniGameAccents = listOf(
     Color(0xFFFF80AB),
     Color(0xFF80D8FF),

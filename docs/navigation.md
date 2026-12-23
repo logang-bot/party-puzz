@@ -15,7 +15,7 @@ Navigation uses Jetpack Navigation Compose with **type-safe serializable routes*
 | `CreatePlayerScreen` | `data class` | `playerId: Int = -1` (default = create mode), `isCouplesMode: Boolean = false` |
 | `LoadingScreen` | `data object` | — (declared but **not registered in the graph** — see below) |
 | `GameScreen` | `data object` | — |
-| `FollowTheSpotRoute` | `data class` | `player1Name`, `player1PhotoPath?`, `player1AvatarName?`, `player2Name`, `player2PhotoPath?`, `player2AvatarName?` |
+| `ColorClashRoute` | `data class` | `player1Name`, `player1PhotoPath?`, `player1AvatarName?`, `player2Name`, `player2PhotoPath?`, `player2AvatarName?` |
 | `HotPotatoRoute` | `data class` | `starterName: String?`, who holds the potato first (the ViewModel reads the roster from `GamePlayersList`) |
 | `SimonSaysRoute` | `data class` | `starterName: String?`, who plays first (the ViewModel reads the roster from `GamePlayersList`) |
 | `TapWarRoute` | `data class` | `player1Name`, `player1PhotoPath?`, `player1AvatarName?`, `player2Name`, `player2PhotoPath?`, `player2AvatarName?` |
@@ -37,7 +37,7 @@ HomeScreen
             ├─► CreatePlayerScreen  (create new player)
             ├─► CreatePlayerScreen(playerId)  (edit existing player)
             └─► GameScreen
-                            ├─► FollowTheSpotRoute / TapWarRoute  (2-player mini-games)
+                            ├─► ColorClashRoute / TapWarRoute  (2-player mini-games)
                             │       └─► back to GameScreen  (MiniGameOutcome.Duel via SavedStateHandle)
                             └─► HotPotatoRoute / SimonSaysRoute / ShapeMasterRoute  (global)
                                     └─► back to GameScreen  (MiniGameOutcome.Losers via SavedStateHandle)
@@ -60,14 +60,14 @@ SettingsScreen
 ```kotlin
 val isFullScreenRoute =
     currentScreen?.hasRoute(GameScreen::class)         == true ||
-    currentScreen?.hasRoute(FollowTheSpotRoute::class) == true ||
+    currentScreen?.hasRoute(ColorClashRoute::class) == true ||
     currentScreen?.hasRoute(HotPotatoRoute::class)     == true ||
     currentScreen?.hasRoute(TapWarRoute::class)        == true ||
     currentScreen?.hasRoute(SimonSaysRoute::class)     == true ||
     currentScreen?.hasRoute(ShapeMasterRoute::class)  == true
 ```
 
-- **Full-screen routes** (`GameScreen`, `FollowTheSpotRoute`, `HotPotatoRoute`, `TapWarRoute`, `SimonSaysRoute`, `ShapeMasterRoute`): app bar is hidden with a slide-up + fade-out exit animation.
+- **Full-screen routes** (`GameScreen`, `ColorClashRoute`, `HotPotatoRoute`, `TapWarRoute`, `SimonSaysRoute`, `ShapeMasterRoute`): app bar is hidden with a slide-up + fade-out exit animation.
 - **All other routes**: app bar is visible with a slide-down + fade-in enter animation.
 
 The app bar title is managed via a `var appBarTitle` state in `HomeNavigation`. Screens that need a title call the `setAppBarTitle` lambda passed to them (e.g. `GameConfigScreen`, `CreatePlayerScreen`).
