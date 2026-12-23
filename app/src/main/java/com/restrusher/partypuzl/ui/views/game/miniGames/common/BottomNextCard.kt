@@ -1,11 +1,13 @@
 package com.restrusher.partypuzl.ui.views.game.miniGames.common
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,8 +39,23 @@ private val CardShape = RoundedCornerShape(20.dp)
 
 /** Who the phone goes to [next], and the few players after them. */
 @Composable
-internal fun BottomNextCard(next: Player, then: List<Player>, modifier: Modifier = Modifier) {
+internal fun BottomNextCard(
+    next: Player,
+    then: List<Player>,
+    modifier: Modifier = Modifier,
+    @StringRes labelRes: Int = R.string.mini_game_next_up
+) {
+    BottomCard(modifier) {
+        BottomCardPlayer(next, labelRes, Modifier.weight(1f))
+        if (then.isNotEmpty()) ThenStack(then)
+    }
+}
+
+/** The dark card along the bottom of a game scene. */
+@Composable
+internal fun BottomCard(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
+        content = content,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
@@ -47,46 +64,50 @@ internal fun BottomNextCard(next: Player, then: List<Player>, modifier: Modifier
             .background(MiniGameSceneBase.copy(alpha = 0.82f), CardShape)
             .border(1.dp, MiniGameSceneLine, CardShape)
             .padding(horizontal = 16.dp)
-    ) {
-        NextPlayer(next, Modifier.weight(1f))
-        if (then.isNotEmpty()) ThenStack(then)
-    }
+    )
 }
 
 @Composable
-private fun NextPlayer(player: Player, modifier: Modifier = Modifier) {
+internal fun BottomCardPlayer(player: Player, @StringRes labelRes: Int, modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier) {
-        CardLabel(stringResource(R.string.mini_game_next_up))
+        BottomCardLabel(stringResource(labelRes))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CirclePlayerAvatar(player = player, size = 40.dp)
-            Text(
-                text = player.nickName,
-                style = TextStyle(fontFamily = displayFontFamily, fontSize = 20.sp, color = MiniGameSceneInk),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            BottomCardText(player.nickName)
         }
     }
 }
 
 @Composable
+internal fun BottomCardText(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = TextStyle(fontFamily = displayFontFamily, fontSize = 20.sp, color = MiniGameSceneInk),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+    )
+}
+
+@Composable
+internal fun BottomCardLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text.uppercase(),
+        style = TextStyle(fontFamily = bodyFontFamily, fontSize = 10.5.sp, lineHeight = 1.2.em, letterSpacing = 0.2.em, color = MiniGameSceneInkMuted),
+        modifier = modifier
+    )
+}
+
+@Composable
 private fun ThenStack(players: List<Player>, modifier: Modifier = Modifier) {
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier) {
-        CardLabel(stringResource(R.string.mini_game_then))
+        BottomCardLabel(stringResource(R.string.mini_game_then))
         Row(horizontalArrangement = Arrangement.spacedBy((-13).dp)) {
             players.forEach { player ->
                 CirclePlayerAvatar(player = player, size = 32.dp, modifier = Modifier.background(MiniGameSceneRaised, CircleShape).padding(2.dp))
             }
         }
     }
-}
-
-@Composable
-private fun CardLabel(text: String) {
-    Text(
-        text = text.uppercase(),
-        style = TextStyle(fontFamily = bodyFontFamily, fontSize = 10.5.sp, lineHeight = 1.2.em, letterSpacing = 0.2.em, color = MiniGameSceneInkMuted)
-    )
 }
 
 @Preview(name = "BottomNextCard", showBackground = true, backgroundColor = 0xFF0B1F24, widthDp = 400)

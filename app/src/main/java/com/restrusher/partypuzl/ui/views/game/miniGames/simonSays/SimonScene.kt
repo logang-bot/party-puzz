@@ -87,7 +87,7 @@ private fun DrawScope.drawPlayerWash(tint: PlayerTint) {
 private fun SimonFooter(next: Player, state: SimonSaysState, onPass: () -> Unit, modifier: Modifier = Modifier) {
     if (state.phase == SimonSaysPhase.CLEAR) {
         AccentPillButton(
-            text = stringResource(R.string.simon_says_pass_to, next.nickName.substringBefore(" ")),
+            text = stringResource(R.string.mini_game_pass_to, next.nickName.substringBefore(" ")),
             color = BrandTeal,
             onClick = onPass,
             trailingIconRes = R.drawable.ic_keyboard_arrow_right,

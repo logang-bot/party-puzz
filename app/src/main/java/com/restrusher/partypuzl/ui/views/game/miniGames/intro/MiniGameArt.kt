@@ -25,7 +25,7 @@ internal fun MiniGameArt(
     modifier: Modifier = Modifier,
     size: Dp = 140.dp
 ) {
-    if (miniGame == MiniGame.CIRCLE_MASTER) {
+    if (miniGame == MiniGame.SHAPE_MASTER) {
         ShapeCluster(size = size, modifier = modifier)
         return
     }
@@ -35,7 +35,7 @@ internal fun MiniGameArt(
             MiniGame.FOLLOW_THE_SPOT -> drawFollowTheSpotArt(miniGame.accent)
             MiniGame.SIMON_SAYS -> drawSimonArt()
             MiniGame.HOT_POTATO -> drawPotatoArt(miniGame.accent)
-            MiniGame.CIRCLE_MASTER -> Unit
+            MiniGame.SHAPE_MASTER -> Unit
         }
     }
 }

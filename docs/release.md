@@ -165,7 +165,7 @@ Install from the internal testing track on a real device and verify:
 - [ ] **A process kill mid-game reopens on Home** — start a game, press Home, run `adb shell am kill com.restrusher.partypuzl`, reopen from Recents. The app lands on Home (not an empty game), and the party is on Parties. Rotating during a game still keeps it. See [navigation.md](navigation.md#process-restart-opens-on-home)
 - [ ] Force-stop and relaunch: the custom pack and its entries survive (regression test for the seeder's `tier != 'CUSTOM'` guard)
 - [ ] Settings → Open-source licenses lists the libraries, and tapping one shows its licence text. An empty list means the generated `aboutlibraries.json` went missing; see [open-source-licenses.md](open-source-licenses.md)
-- [ ] **R8:** visit every screen, play every game mode and Circle Master, and take a photo. Random avatars show on the player, game config, party card and party detail. Theme and language survive a restart. Keep `adb logcat` open for `ClassNotFoundException`, `NoSuchMethodException` or `SerializationException`, which mean a keep rule is missing. See [builds.md](builds.md#r8-code-shrinking)
+- [ ] **R8:** visit every screen, play every game mode and Shape Master, and take a photo. Random avatars show on the player, game config, party card and party detail. Theme and language survive a restart. Keep `adb logcat` open for `ClassNotFoundException`, `NoSuchMethodException` or `SerializationException`, which mean a keep rule is missing. See [builds.md](builds.md#r8-code-shrinking)
 
 ### 5. Promote to production
 

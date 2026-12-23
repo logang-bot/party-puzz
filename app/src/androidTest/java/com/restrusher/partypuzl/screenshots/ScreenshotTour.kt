@@ -1,13 +1,13 @@
 package com.restrusher.partypuzl.screenshots
 
 import com.restrusher.partypuzl.R
-import com.restrusher.partypuzl.navigation.CircleMasterRoute
 import com.restrusher.partypuzl.navigation.CreatePlayerScreen
 import com.restrusher.partypuzl.navigation.CustomPackEditorRoute
 import com.restrusher.partypuzl.navigation.GameConfigScreen
 import com.restrusher.partypuzl.navigation.PartiesScreen
 import com.restrusher.partypuzl.navigation.PartyDetailScreen
 import com.restrusher.partypuzl.navigation.SettingsScreen
+import com.restrusher.partypuzl.navigation.ShapeMasterRoute
 import com.restrusher.partypuzl.navigation.SimonSaysRoute
 import com.restrusher.partypuzl.navigation.TapWarRoute
 import org.junit.After
@@ -60,11 +60,9 @@ class ScreenshotTour(private val variant: TourArgs) {
     @Test
     fun miniGames() {
         driver.launch(firstShotNumber = 5)
-        driver.navigate(CircleMasterRoute)
-        driver.settle(COUNTDOWN_MS)
-        driver.drawCircle()
-        driver.settle(TourDriver.LONG_SETTLE_MS)
-        driver.capture("minigame_circle_master")
+        driver.navigate(ShapeMasterRoute())
+        driver.settle(SHAPE_LANDED_MS)
+        driver.capture("minigame_shape_master")
         driver.navigate(tapWarRoute())
         driver.settle(COUNTDOWN_MS)
         driver.capture("minigame_tap_war")
@@ -120,6 +118,7 @@ class ScreenshotTour(private val variant: TourArgs) {
     }
 
     companion object {
+        private const val SHAPE_LANDED_MS = 3_000L
         private const val COUNTDOWN_MS = 4_500L
         private const val SIMON_FIRST_FLASH_MS = 700L
         private const val CARD_REVEAL_MS = 2_500L

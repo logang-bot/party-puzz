@@ -1,23 +1,16 @@
 package com.restrusher.partypuzl.ui.views.game.miniGames.simonSays
 
 import android.content.res.Configuration
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,13 +30,10 @@ import com.restrusher.partypuzl.ui.theme.SimonWrongText
 import com.restrusher.partypuzl.ui.theme.bodyFontFamily
 import com.restrusher.partypuzl.ui.theme.displayFontFamily
 import com.restrusher.partypuzl.ui.theme.playerTint
-import com.restrusher.partypuzl.ui.views.game.miniGames.common.CirclePlayerAvatar
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.Dimming
+import com.restrusher.partypuzl.ui.views.game.miniGames.common.RingedPhoto
 import com.restrusher.partypuzl.ui.views.game.miniGames.common.dimmed
-import com.restrusher.partypuzl.ui.views.game.miniGames.common.loopPhase
 import com.restrusher.partypuzl.ui.views.game.miniGames.intro.introPreviewPlayers
-
-private const val RING_TURN_SECONDS = 6f
 
 private val OutDimming = Dimming(saturation = 0.2f, brightness = 0.8f)
 
@@ -70,22 +60,6 @@ internal fun SimonHeader(player: Player, phase: SimonSaysPhase, tint: PlayerTint
             )
         }
     }
-}
-
-@Composable
-private fun RingedPhoto(player: Player, tint: PlayerTint, seconds: () -> Float, modifier: Modifier = Modifier) {
-    Box(contentAlignment = Alignment.Center, modifier = modifier.size(72.dp)) {
-        Canvas(Modifier.fillMaxSize()) {
-            rotate(loopPhase(seconds(), RING_TURN_SECONDS) * 360f) { drawPhotoRing(tint) }
-        }
-        CirclePlayerAvatar(player = player, size = 62.dp)
-    }
-}
-
-private fun DrawScope.drawPhotoRing(tint: PlayerTint) {
-    val glow = size.minDimension * 0.85f
-    drawCircle(Brush.radialGradient(0.5f to tint.primary.copy(alpha = 0.47f), 1f to Color.Transparent, center = center, radius = glow), glow)
-    drawCircle(Brush.sweepGradient(listOf(tint.primary, tint.secondary, tint.primary), center))
 }
 
 private fun SimonSaysPhase.hintRes(): Int = when (this) {

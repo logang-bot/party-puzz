@@ -1,6 +1,6 @@
 # Mini-Games
 
-> A redesign is in progress (only Shape Master is still to come). See [minigames-redesign.md](minigames-redesign.md).
+> All five phases of the redesign are built. See [minigames-redesign.md](minigames-redesign.md) for what is left to check.
 
 Mini-games are short competitive sub-games that can appear as a deal type inside the main game loop. They are launched as full-screen routes from `GameScreen` and return a result that the active game mode handler can use to trigger rewards or punishments.
 
@@ -29,7 +29,7 @@ Current entries:
 | `HOT_POTATO` | 2 | `true` |
 | `TAP_WAR` | 2 | `false` |
 | `SIMON_SAYS` | 2 | `true` |
-| `CIRCLE_MASTER` | 2 | `true` |
+| `SHAPE_MASTER` | 2 | `true` |
 
 ### How a mini-game deal is triggered
 
@@ -120,7 +120,7 @@ One animated screen every mini-game ends on (Hot Potato keeps its own until its 
 
 The entrance runs on one `SceneClock` (`common/SceneClock.kt`, 2.2 s): flash 0–0.55 s, glow and word slam 0.08–0.68 s, rings and confetti burst, the player drops in at 0.45 s, crown (with the prop) or cloud at 1.0 s, name, badge, numbers and Continue rise from 0.8 s to 1.4 s, bars grow from 1.25 s. A loss shakes the camera (0.05–0.65 s). Looping decoration (falling confetti, spinning gold ring, throbbing glow, wobbling prop, rain) runs on `rememberAmbientSeconds`. With reduce motion on, the clock is parked on its last frame, loops stop, and the finished screen fades in. Previews also show the last frame.
 
-Badges by game: Tap War FASTEST THUMBS / OUT-TAPPED (TAPS), Follow the Spot SHARPEST EYES / LOST THE SPOT (HITS), Simon Says LOST THE BEAT, Circle Master OUT OF SHAPE.
+Badges by game: Tap War FASTEST THUMBS / OUT-TAPPED (TAPS), Follow the Spot SHARPEST EYES / LOST THE SPOT (HITS), Simon Says LOST THE BEAT, Shape Master OUT OF SHAPE.
 
 ---
 
@@ -360,83 +360,85 @@ The results show the loser, LOST IN ROUND n, and everyone else as safe (`SimonSa
 
 ---
 
-## Circle Master
+## Shape Master
 
-A global mini-game (all registered players participate). Each player takes a turn drawing a circle around a fixed center dot on screen. When they lift their finger, a score (0–100 %) is computed based on how close the path is to a perfect circle. After every player has drawn, the one with the lowest score loses (Bar mode: takes a sip).
+A global mini-game: the game picks one of eight shapes, and each player draws it once around the dot with one finger. The lowest score loses. The scene is always dark, lit with the current player's colours.
 
 ### Mechanics
 
-- All players read from `GamePlayersList.PlayersList` at ViewModel init — no route args needed.
-- 3-second countdown before the first player's turn (`MiniGameCountdownOverlay`).
-- Each player's turn proceeds through three sub-phases: **DRAWING → SCORE_REVEAL → PASS**.
-- In **DRAWING**: a red center dot is shown; the player draws by dragging a finger around it. Lifting the finger ends the draw and triggers scoring.
-- In **SCORE_REVEAL**: the drawn path is frozen on the canvas and the score percentage is shown. The whole screen is tappable to continue.
-- In **PASS** (when more players remain): next player's photo + pass instruction are shown. Tapping advances to the next player's DRAWING turn.
-- After the last player draws and acknowledges their score, the game transitions to **WINNER**.
-- In **WINNER**: all scores are shown sorted highest-to-lowest, with the winner's name and score highlighted. Tapping the screen returns to `GameScreen`.
+- Players come from `GamePlayersList.PlayersList` at ViewModel init. `ShapeMasterRoute.starterName` says who draws first (an unknown name falls back to the first player). Turns then follow roster order.
+- **The shape** is chosen at init, all equally likely, but never the last game's (`ShapeMasterMemory`, kept while the app is open). Everyone draws the same one. The spin is only for show.
+- There is no countdown. Each turn waits for the finger to land.
+- Only the first finger draws. Lifting it ends the line.
+- **A line that doesn't count** is drawn again, with a warning: one shorter than 200 dp, or one that leaves the dot outside. A touch the system takes away clears the line without a warning.
+- From the second turn on, the bottom card shows the lowest score so far.
+- Players tied on the lowest score lose together.
 
-### Scoring algorithm
+### Scoring (`ShapeScorer.kt`)
 
-1. Collect touch `Offset` points during the DRAWING phase.
-2. If fewer than 20 points were collected, score = 0 (no valid circle).
-3. Compute the centroid (mean x, mean y) of the path.
-4. Compute each point's Euclidean distance from the centroid (`radii` list).
-5. If the average radius < 10 px (essentially a dot), score = 0.
-6. Compute standard deviation of the radii.
-7. `score = round((1 – clamp(stddev / avgRadius, 0, 1)) × 100)`
+1. Resample the drawing and the perfect shape to 80 evenly spaced points each.
+2. Lay the shape over the drawing with the same centre and size (root mean square radius). The drawing's two end points count half each, because they are the same place: without that, a perfect line scores only 94–97.
+3. Try tilts from −12° to 12° in 3° steps and keep the best.
+4. Measure the average gap between the two lines, both ways, as a share of the size.
+5. `score = round(100 · e^(−5 · gap))`
 
-Higher variance in the radii → lower score. A perfect circle has zero variance → 100 %.
+Size, direction and a tilt of up to 12° cost nothing. The gap at each point also colours the wrong parts of the line red, from 5% of the size up to full red at 14%.
 
-### Score labels
-
-| Range | Label (EN) |
+| Score | Verdict (EN) |
 |---|---|
-| 90–100 | `"Flawless!"` |
-| 75–89 | `"Pretty round!"` |
-| 60–74 | `"Not bad!"` |
-| 40–59 | `"Could be rounder…"` |
-| 0–39 | `"That's no circle…"` |
+| 95–100 | `"Flawless!"` |
+| 86–94 | `"So sharp!"` |
+| 74–85 | `"Pretty good!"` |
+| 55–73 | `"A bit wobbly"` |
+| 0–54 | `"What is that?!"` |
 
-### State model (`CircleMasterState`)
-
-| Field | Type | Purpose |
-|---|---|---|
-| `players` | `List<Player>` | Full roster, copied from `GamePlayersList` at init |
-| `currentPlayerIndex` | `Int` | Index into `players`; advances after each pass |
-| `scores` | `Map<String, Int>` | `nickName → score` accumulated across turns |
-| `phase` | `CircleMasterPhase` | Drives UI layout |
-| `countdownValue` | `Int` | 3 → 0 |
-| `drawnPath` | `List<Offset>` | Points collected during DRAWING; cleared on each new turn |
-| `currentScore` | `Int?` | Score computed at draw-end; `null` during DRAWING |
-| `losers` | `List<Player>` | Everyone on the lowest score, set when entering WINNER; tied players lose together |
-| `currentPlayer` *(computed)* | `Player?` | `players[currentPlayerIndex]` |
-| `nextPlayer` *(computed)* | `Player?` | `players[currentPlayerIndex + 1]` or `null` |
-| `isLastPlayer` *(computed)* | `Boolean` | `currentPlayerIndex >= players.size - 1` |
-
-### Phases (`CircleMasterPhase`)
+### Phases (`ShapeMasterPhase`)
 
 | Phase | Description |
 |---|---|
-| `COUNTDOWN` | 3-2-1-Go overlay; canvas is shown below but not interactive |
-| `DRAWING` | Active player drags to draw; path collected live |
-| `SCORE_REVEAL` | Drawn path frozen; score percentage + label shown; tap anywhere to continue |
-| `PASS` | Next player info shown; tap anywhere to start their turn |
-| `WINNER` | The shared results screen: the loser(s), LOWEST SCORE x%, everyone else as safe with their score |
+| `PICK` | The light runs round the shapes for 2.3 s and lands; 3.7 s in all |
+| `READY` | The dot ripples, waiting for a finger |
+| `DRAW` | The line follows the finger |
+| `SCORED` | The dashed perfect shape, red mistakes, the score counting up (0.9 s), the verdict and "Pass to X" / "See who lost" |
+| `RESULTS` | The shared results screen |
+
+### State model (`ShapeMasterState`)
+
+| Field | Purpose |
+|---|---|
+| `players` / `starterIndex` / `turn` | The roster, who started, and how many have finished |
+| `shape` | The shape everyone draws |
+| `ink` | The current line, in dp from the dot |
+| `result` | The `ShapeScore` of the current line, once scored |
+| `problem` | Why the last line didn't count, until the next one starts |
+| `scores` | Percents so far, in drawing order |
+| `currentPlayer`, `next`, `then`, `lowest`, `losers` *(computed)* | |
+
+### Drawing
+
+- Every scene is laid out on a 396 × 818 dp stage, and `FitToHeight` shrinks it for smaller phones. The dot is at 398 dp from the top.
+- **Reduce motion:** the shape is shown for 1.5 s without the spin, the score appears at once, nothing ripples or slides, and the next player fades in.
 
 ### Result passing
 
-Continue on the results screen (`CircleMasterResult.kt`) hands back `MiniGameOutcome.Losers(losers)`.
+The results show the loser(s), LOWEST SCORE x%, and everyone else as safe with their score (`ShapeMasterResult.kt`). Continue hands back `MiniGameOutcome.Losers(losers)`.
 
 ### Key files
 
 | File | Role |
 |---|---|
-| `CircleMasterScreen.kt` | Screen + `CircleMasterContent`, `DrawingContent`, `PassContent`, `WinnerContent` |
-| `CircleCanvas.kt` | Drawing canvas with `detectDragGestures`; renders center dot and live/frozen path |
-| `CircleMasterState.kt` | State data class + `CircleMasterPhase` enum + computed properties |
-| `CircleMasterViewModel.kt` | Countdown job, `onDrawPoint`, `onDrawEnd`, scoring algorithm, `resolveWinnerLoser` |
-| `CircleMasterRoute` (`HomeScreenRoutes.kt`) | `data object` — no route args; all player data read from `GamePlayersList` |
-| `MiniGameCountdownOverlay.kt` | Shared countdown overlay |
+| `ShapeMasterScreen.kt` | Screen, the pick timer, the slide between turns and the results gate |
+| `ShapeMasterState.kt` / `ShapeMasterViewModel.kt` | Phases, turn order, the line, who loses |
+| `ShapeScorer.kt` / `ShapePathMath.kt` | The score, verdicts and lines that don't count / the geometry behind them |
+| `ShapePicker.kt` / `ShapeSpin.kt` | Which shape / where the light is during the spin |
+| `ShapeScene.kt` | The backdrop and stage |
+| `ShapePickContent.kt` / `ShapePickWheel.kt` | The pick / its ring of shapes |
+| `ShapeDrawContent.kt`, `ShapeDrawHeader.kt`, `ShapeBottomCard.kt` | One player's turn |
+| `ShapeDrawPad.kt` | Touch input |
+| `ShapeBoard.kt` / `ShapeInkDrawing.kt` | The dot, line and corrections / how they are drawn |
+| `ShapeScoredOverlay.kt` | Score, verdict and button |
+| `ShapeText.kt` | The strings for each shape, verdict and hint |
+| `ui/theme/ShapeMasterPalette.kt` | The dot, mistake and verdict colours |
 
 ---
 
@@ -446,7 +448,7 @@ Continue on the results screen (`CircleMasterResult.kt`) hands back `MiniGameOut
 2. Create a `miniGames/<name>/` package with `<Name>State.kt`, `<Name>ViewModel.kt`, `<Name>Screen.kt`.
 3. Add a `@Serializable` route to `HomeScreenRoutes.kt`:
    - Two-player: `data class` carrying player display info.
-   - Global: `data object` (ViewModel reads `GamePlayersList` directly).
+   - Global: `data class` with an optional `starterName` (the ViewModel reads the players from `GamePlayersList`).
 4. In `HomeNavigation.kt`:
    - Add the route to `isFullScreenRoute`.
    - Add a `composable<XxxRoute>` block whose `onGameFinished` calls `putMiniGameOutcome(outcome)` and pops, and whose `onAbortGame` sets `mini_game_aborted`.
@@ -473,6 +475,7 @@ Nothing needs doing on the question-packs side: the Mini-games pack has no rows 
 | `hot_potato_passes` / `hot_potato_seconds` | `"Passes"` / `"Seconds"` |
 | `hot_potato_boom` / `hot_potato_lose_badge` | `"Boom!"` / `"GOT BURNED!"` |
 | `mini_game_next_up` / `mini_game_then` | `"Next up"` / `"Then"`, on the shared next-up card |
+| `mini_game_first_up` / `mini_game_pass_to` | `"First up"` / `"Pass to %1$s"` |
 | `mini_game_intro_round` | `"Round %1$d · Mini-game"` |
 | `mini_game_how_it_works` / `mini_game_hide_details` | `"How it works"` / `"Hide details"` |
 | `mini_game_everyone_starts` | `"Everyone plays · %1$s starts"` |
@@ -493,17 +496,16 @@ Nothing needs doing on the question-packs side: the Mini-games pack has no rows 
 | `simon_says_ready_hint` / `_watch_hint` / `_turn_hint` / `_clear_hint` / `_out_hint` | the line under the player's name, per phase |
 | `simon_says_watch` / `simon_says_of` / `simon_says_correct` | hub text |
 | `simon_says_wrong` | screen-reader label of the cross |
-| `simon_says_pass_to` | `"Pass to %1$s"` |
 | `simon_says_green` / `_red` / `_blue` / `_yellow` | screen-reader names of the tiles |
-| `circle_master` | `"Circle Master"` |
-| `circle_master_tagline` / `circle_master_summary` | intro pitch / "How it works" text |
-| `circle_master_draw_instruction` | `"Draw a circle around the dot!"` |
-| `circle_master_score_perfect` | `"Flawless!"` |
-| `circle_master_score_great` | `"Pretty round!"` |
-| `circle_master_score_not_bad` | `"Not bad!"` |
-| `circle_master_score_try_harder` | `"Could be rounder…"` |
-| `circle_master_score_oops` | `"That's no circle…"` |
-| `circle_master_pass_to` | `"Pass to %1$s and tap here when ready!"` |
+| `shape_master` | `"Shape Master"` |
+| `shape_master_tagline` / `shape_master_summary` | intro pitch / "How it works" text |
+| `shape_<name>` / `shape_draw_<name>` | `"Star"` / `"Draw a star"`, for the eight shapes |
+| `shape_master_which` / `_everyone` | `"Which shape?"` / `"Everyone draws this"` |
+| `shape_master_players` / `_player` | HUD chips |
+| `shape_master_hint_ready` / `_hint_draw` / `_too_small` / `_missed_dot` | the line under the drawing |
+| `shape_master_flawless` / `_sharp` / `_good` / `_wobbly` / `_lost` | verdicts |
+| `shape_master_lowest` / `_last` / `_stay_above` | the bottom card |
+| `shape_master_see_loser` | `"See who lost"` |
 
 All keys have matching `values-es/strings.xml` entries. Taglines and summaries stay mode-neutral ("loses", never "drinks" or "takes a sip"), because the intro shows in every mode. The mode's own outcome screen says what losing means: a sip in Bar Time, a punishment in Couples, nothing in Standard.
 
@@ -511,7 +513,7 @@ All keys have matching `values-es/strings.xml` entries. Taglines and summaries s
 
 ## Related
 
-- [minigames-redesign.md](minigames-redesign.md) — The in-progress mini-games redesign: status, device checklist and the remaining phases
+- [minigames-redesign.md](minigames-redesign.md) — The mini-games redesign: status, decisions and device checklists
 - [game-deal-flow.md](game-deal-flow.md) — Full deal phase sequence and challenge card layout
 - [game-mode-handler.md](game-mode-handler.md) — How results trigger rewards and punishments
 - [navigation.md](navigation.md) — Route definitions and back-stack result passing

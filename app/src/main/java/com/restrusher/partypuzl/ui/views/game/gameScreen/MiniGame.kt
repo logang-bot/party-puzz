@@ -33,8 +33,8 @@ enum class MiniGame(
         R.string.simon_says, R.string.simon_says_tagline, R.string.simon_says_summary,
         SimonSaysAccent, minPlayers = 2, isGlobal = true
     ),
-    CIRCLE_MASTER(
-        R.string.circle_master, R.string.circle_master_tagline, R.string.circle_master_summary,
+    SHAPE_MASTER(
+        R.string.shape_master, R.string.shape_master_tagline, R.string.shape_master_summary,
         ShapeMasterAccent, minPlayers = 2, isGlobal = true
     )
 }

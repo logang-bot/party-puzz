@@ -32,5 +32,5 @@ internal val previewSharedLoseSpec = groupResultSpec(
         percentScores = introPreviewPlayers.zip(listOf(38, 82, 64, 71, 38)).associate { (p, s) -> p.nickName to s },
         stat = 38,
     ),
-    GroupResultStyle.CIRCLE_MASTER,
+    GroupResultStyle.SHAPE_MASTER,
 )

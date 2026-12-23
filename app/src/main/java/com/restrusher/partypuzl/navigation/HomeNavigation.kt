@@ -52,7 +52,7 @@ import com.restrusher.partypuzl.ui.views.createPlayer.CreatePlayerScreen as Crea
 import com.restrusher.partypuzl.ui.views.game.gameScreen.GameScreen
 import com.restrusher.partypuzl.ui.views.game.gameScreen.MiniGame
 import com.restrusher.partypuzl.ui.views.game.gameScreen.putMiniGameOutcome
-import com.restrusher.partypuzl.ui.views.game.miniGames.circleMaster.CircleMasterScreen
+import com.restrusher.partypuzl.ui.views.game.miniGames.shapeMaster.ShapeMasterScreen
 import com.restrusher.partypuzl.ui.views.game.miniGames.followTheSpot.FollowTheSpotScreen
 import com.restrusher.partypuzl.ui.views.game.miniGames.hotPotato.HotPotatoScreen
 import com.restrusher.partypuzl.ui.views.game.miniGames.simonSays.SimonSaysScreen
@@ -83,7 +83,7 @@ fun HomeNavigation(
             currentScreen?.hasRoute(HotPotatoRoute::class) == true ||
             currentScreen?.hasRoute(TapWarRoute::class) == true ||
             currentScreen?.hasRoute(SimonSaysRoute::class) == true ||
-            currentScreen?.hasRoute(CircleMasterRoute::class) == true
+            currentScreen?.hasRoute(ShapeMasterRoute::class) == true
 
     val isHomeScreen = currentScreen?.hasRoute(HomeScreen::class) == true
 
@@ -255,7 +255,7 @@ fun HomeNavigation(
                                     when (miniGame) {
                                         MiniGame.HOT_POTATO -> navController.navigate(HotPotatoRoute(starterName))
                                         MiniGame.SIMON_SAYS -> navController.navigate(SimonSaysRoute(starterName))
-                                        MiniGame.CIRCLE_MASTER -> navController.navigate(CircleMasterRoute)
+                                        MiniGame.SHAPE_MASTER -> navController.navigate(ShapeMasterRoute(starterName))
                                         else -> Unit
                                     }
                                 },
@@ -304,8 +304,8 @@ fun HomeNavigation(
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
-                        composable<CircleMasterRoute> {
-                            CircleMasterScreen(
+                        composable<ShapeMasterRoute> {
+                            ShapeMasterScreen(
                                 onGameFinished = { outcome ->
                                     navController.previousBackStackEntry?.savedStateHandle?.putMiniGameOutcome(outcome)
                                     navController.popBackStack()

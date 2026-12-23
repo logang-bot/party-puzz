@@ -19,7 +19,7 @@ Navigation uses Jetpack Navigation Compose with **type-safe serializable routes*
 | `HotPotatoRoute` | `data class` | `starterName: String?`, who holds the potato first (the ViewModel reads the roster from `GamePlayersList`) |
 | `SimonSaysRoute` | `data class` | `starterName: String?`, who plays first (the ViewModel reads the roster from `GamePlayersList`) |
 | `TapWarRoute` | `data class` | `player1Name`, `player1PhotoPath?`, `player1AvatarName?`, `player2Name`, `player2PhotoPath?`, `player2AvatarName?` |
-| `CircleMasterRoute` | `data object` | — (ViewModel reads all players from `GamePlayersList` directly) |
+| `ShapeMasterRoute` | `data class` | `starterName: String?` (ViewModel reads all players from `GamePlayersList` directly) |
 | `CustomPacksRoute` | `data object` | — |
 | `CreateCustomPackRoute` | `data class` | `packId: String? = null` (null = create, otherwise edit the shell) |
 | `CustomPackEditorRoute` | `data class` | `packId: String` |
@@ -39,7 +39,7 @@ HomeScreen
             └─► GameScreen
                             ├─► FollowTheSpotRoute / TapWarRoute  (2-player mini-games)
                             │       └─► back to GameScreen  (MiniGameOutcome.Duel via SavedStateHandle)
-                            └─► HotPotatoRoute / SimonSaysRoute / CircleMasterRoute  (global)
+                            └─► HotPotatoRoute / SimonSaysRoute / ShapeMasterRoute  (global)
                                     └─► back to GameScreen  (MiniGameOutcome.Losers via SavedStateHandle)
 
 SettingsScreen
@@ -64,10 +64,10 @@ val isFullScreenRoute =
     currentScreen?.hasRoute(HotPotatoRoute::class)     == true ||
     currentScreen?.hasRoute(TapWarRoute::class)        == true ||
     currentScreen?.hasRoute(SimonSaysRoute::class)     == true ||
-    currentScreen?.hasRoute(CircleMasterRoute::class)  == true
+    currentScreen?.hasRoute(ShapeMasterRoute::class)  == true
 ```
 
-- **Full-screen routes** (`GameScreen`, `FollowTheSpotRoute`, `HotPotatoRoute`, `TapWarRoute`, `SimonSaysRoute`, `CircleMasterRoute`): app bar is hidden with a slide-up + fade-out exit animation.
+- **Full-screen routes** (`GameScreen`, `FollowTheSpotRoute`, `HotPotatoRoute`, `TapWarRoute`, `SimonSaysRoute`, `ShapeMasterRoute`): app bar is hidden with a slide-up + fade-out exit animation.
 - **All other routes**: app bar is visible with a slide-down + fade-in enter animation.
 
 The app bar title is managed via a `var appBarTitle` state in `HomeNavigation`. Screens that need a title call the `setAppBarTitle` lambda passed to them (e.g. `GameConfigScreen`, `CreatePlayerScreen`).

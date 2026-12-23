@@ -76,7 +76,10 @@ data class SimonSaysRoute(
 )
 
 @Serializable
-data object CircleMasterRoute
+data class ShapeMasterRoute(
+    /** Who draws first: the player the intro says starts. */
+    val starterName: String? = null
+)
 
 @Serializable
 data class TapWarRoute(

@@ -8,7 +8,7 @@ import com.restrusher.partypuzl.ui.theme.playerTint
 /** What each game everyone plays says on the results screen. */
 enum class GroupResultStyle(@StringRes val badgeRes: Int, @StringRes val statRes: Int) {
     SIMON_SAYS(R.string.simon_says_lose_badge, R.string.mini_game_result_lost_in_round),
-    CIRCLE_MASTER(R.string.circle_master_lose_badge, R.string.mini_game_result_lowest_score),
+    SHAPE_MASTER(R.string.shape_master_lose_badge, R.string.mini_game_result_lowest_score),
 }
 
 /**

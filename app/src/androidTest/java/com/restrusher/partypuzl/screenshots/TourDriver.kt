@@ -64,11 +64,6 @@ class TourDriver(private val args: TourArgs) {
         settle(SHORT_SETTLE_MS)
     }
 
-    fun drawCircle() {
-        val width = device.displayWidth.toFloat()
-        CircleGesture.draw(Circle(width / 2, device.displayHeight * 0.5f, width * 0.3f))
-    }
-
     fun settle(millis: Long) = SystemClock.sleep(millis)
 
     fun capture(name: String) {

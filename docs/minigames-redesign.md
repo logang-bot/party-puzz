@@ -1,4 +1,4 @@
-# Mini-games redesign (work in progress)
+# Mini-games redesign (all phases built)
 
 The plan and progress log for the mini-games redesign. Read it before picking the work up in a new session. [minigames.md](minigames.md) describes how the system works today; this file covers what is done, what to check, and what is left.
 
@@ -17,7 +17,7 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 | Results | Shown **at the end of each mini-game route**. Continue goes back to `GameScreen`, which settles the outcome at once (the punishment spin with a mode on, otherwise the next turn). There is no result panel on the challenge card |
 | Follow the Spot, Tap War | Get the intro and the results only. Their gameplay stays as it is |
 | Hot Potato countdown | Keeps 3-2-1-Go, over the new holder screen. The design has none |
-| Who starts | The player the intro names. Hot Potato and Simon Says do this; **Circle Master still starts with the first player in the roster**, so phase 5 must take the starter too (`onNavigateToGlobalMiniGame` already passes the name) |
+| Who starts | The player the intro names, in every game everyone plays |
 | Look | The game scenes and the results are always dark. The intro supports light and dark |
 | Close (X) on the intro | **Not built.** There is no "skip mini-game" rule today. Ask the user before adding one |
 
@@ -29,9 +29,9 @@ The plan and progress log for the mini-games redesign. Read it before picking th
 | 2. Shared results | ✅ Done, checked by the user | |
 | 3. Hot Potato | ✅ Done, checked by the user | No "Hot Potato" chip in the HUD, and a 40 dp blur during the countdown, after feedback |
 | 4. Simon Says | ✅ Done, checked by the user | No "Simon Says" chip in the HUD, as in Hot Potato. One colour is added every turn, after feedback |
-| 5. Shape Master | ⏳ Not started | Replaces Circle Master |
+| 5. Shape Master | ✅ Done, checked by the user | Replaces Circle Master |
 
-Phases 1–4 are committed and pushed on `main`. Commit only when the user asks.
+All five phases are committed and pushed on `main`. Commit only when the user asks.
 
 ## Phase 2: what to check on a device
 
@@ -42,7 +42,7 @@ Play each game in **Standard** mode and in **Bar** mode (or Couples / Party Puzl
     - A mode shows the loser (rain cloud, blue halo, screen shake, OUT-TAPPED).
 - [ ] **Follow the Spot:** the same checks, with SHARPEST EYES / LOST THE SPOT and HITS. Equal hits show both players with "Tie!" and no badge.
 - [ ] **Simon Says:** after a miss (see phase 4), the results show the loser, LOST IN ROUND n, and the other players marked SAFE with green checks.
-- [ ] **Circle Master:** the results show LOWEST SCORE x% and the safe players with their scores. If two players tie on the lowest score, both appear as losers.
+- [ ] **Shape Master:** the results show LOWEST SCORE x% and the safe players with their scores. If two players tie on the lowest score, both appear as losers.
 - [ ] **Continue:** with a mode on, the punishment or reward spin starts right away. In Standard mode the next turn starts. The intro must not flash up on the way back: `GameScreenState.isMiniGamePlaying` (set by Start) hides it when `GameScreen` re-enters composition.
 - [ ] **Back press inside a game** still skips the turn.
 - [ ] **Reduce motion** (Developer options → Animator duration scale off): no flash, burst, drop or shake; the finished screen fades in.
@@ -69,6 +69,7 @@ Studio previews to look at, light and dark: `MiniGameResultScreen` (win, lose, t
     - Duel routes get `showLoser` from `MiniGameDuel` via `navigation/MiniGameRoutes.kt`.
 - **Added by phase 3, in `miniGames/common/`:** `MiniGameScene` (dark root with the player's colour), `SceneHud` / `SceneChip` / `SceneChipValue`, `GlowPill`, `BottomNextCard`, `SpinningRingAvatar`, `ShockRings`, `FitToHeight`, `fadeInWhen`, `FullSpeedMotion` (plays a fade even with reduce motion on), and `SceneClock.delayedBy`. `DarkSceneTheme` in `ui/theme` gives dark colours to content over a scene.
 - **Added by phase 4:** `FitToHeight(designWidth = …)` for narrow phones, and `MiniGameResultGate(beatMs = …)`.
+- **Added by phase 5:** `RingedPhoto` and `slidingTurn` (moved out of Simon Says), and `BottomCard` / `BottomCardPlayer` / `BottomCardLabel` / `BottomCardText` behind `BottomNextCard`.
 - **A game with its own result** can follow `HotPotatoBoomScreen`: `ResultBackdrop`, `ResultHeadline(showRings = false)`, `ResultNameBadge`, `StatPill`, `SafePlayers`.
 
 ## Phase 3: Hot Potato
@@ -107,38 +108,31 @@ Built from `screens-simon-says.jsx`. The rules, timing and files are in [minigam
 - [ ] A short phone and a 360 dp wide one: nothing overlaps or is cut off.
 - [ ] The Spanish text (it isn't from the design). A wrong tap has no sound of its own, as the design gives none.
 
-## Phase 5: Shape Master (replaces Circle Master)
+## Phase 5: Shape Master (replaced Circle Master)
 
-Design: `screens-shape-master.jsx` (`SM_SHAPES`, `smScore`, `SM_ROUND`, `smOutcome`).
+Built from `screens-shape-master.jsx` (artifact version `1797984293-95e2`). The rules, scoring and files are in [minigames.md](minigames.md#shape-master).
 
-**Renames**
-- `MiniGame.CIRCLE_MASTER` → `SHAPE_MASTER`, package `circleMaster/` → `shapeMaster/`, `CircleMasterRoute` → `ShapeMasterRoute`.
-- Strings: "Shape Master" in EN and ES, a new tagline and summary, and `GroupResultStyle.CIRCLE_MASTER` → `SHAPE_MASTER` (no shape beside the loser, see the results notes above).
-- `MiniGameArt` already draws a shape cluster for it.
+**Different from the design:**
+- The drawing's two end points count half each when scoring. With the design's formula a perfect line scores 94–97, so "Flawless!" was out of reach for a star or a triangle.
+- No "Shape Master" chip in the HUD, as in the other games.
+- The first turn's card shows the next players' photos, not "3 more".
+- The first turn slides in after the pick; the design cuts to it.
+- Spanish name: "Maestro de Formas" (chosen by the user).
 
-**Scoring:** pure `ShapeScorer.kt` and `ShapePathMath.kt`, ported from `smScore`.
-- Resample the drawing to 80 points.
-- Fit the perfect shape at the same centre and size, with tilt up to ±12° in 3° steps.
-- Measure the gap in both directions and score `round(100·e^(-5·err))`.
-- Report the per-point offsets, used to draw the wrong segments in red.
-- An invalid drawing (a line under 200 design-px, scaled, or the dot left outside it) gets a warning and a redraw.
-- Verdicts at 95 / 86 / 74 / 55.
+**Check on a device**, in Standard and in Bar mode, with 2 players and with 4–5:
 
-**ViewModel**
-- Phases: PICK → READY → DRAW → SCORED, then the next player or the results.
-- The shape is picked first, never the same as last game's (a `ShapeMasterMemory` object). The 2.3 s spin is only for show.
-- Later players see the lowest score so far. Tied lowest scores lose together (`losers` already supports this).
-
-**UI files**
-- `ShapePickContent.kt`: eight orbiting chips, the eased spin, the landed pop, EVERYONE DRAWS THIS.
-- `ShapeDrawContent.kt`: the header with the ring avatar, "DRAW A STAR" and the shape tile; the dot with ripples; three-layer glowing ink and a spark at the tip.
-- `ShapeScoredOverlay.kt`: the dashed fit line, red wrong segments, the count-up %, the verdict pill, "Pass to X" / "See who lost".
-- `ShapeBottomCard.kt`: NEXT UP / LOWEST SO FAR / LAST TO DRAW · Stay above x%.
-- `ShapeDrawPad.kt`: pointer input.
-
-**Tests**
-- `CircleMasterViewModelTest` becomes `ShapeMasterViewModelTest`.
-- New `ShapeScorerTest`: a perfect shape scores about 100, a 10° tilt still scores high, a wobble scores lower, and a dot left outside is invalid.
+- [ ] The first player is the one the intro named, and the same shape never comes up in two games running.
+- [ ] The spin slows down and lands on the shape everyone then draws.
+- [ ] The line follows the finger from the first touch, also on a small phone. A second finger does nothing.
+- [ ] A line that is too small, or misses the dot, gets a warning and another go.
+- [ ] Scores feel fair on every shape, and the red parts match the mistakes.
+- [ ] The bottom card shows the lowest score from the second turn on, and "Stay above x%" on the last.
+- [ ] Tied lowest scores lose together.
+- [ ] Continue starts the punishment spin or the next turn. Back during the game still skips the turn, and drawing near the screen's edge doesn't trigger it.
+- [ ] Reduce motion: no spin, ripples or slide; the score shows at once.
+- [ ] A short phone and a 360 dp wide one: nothing overlaps or is cut off.
+- [ ] The Spanish text (it isn't from the design).
+- [ ] Simon Says and Hot Potato look the same as before: some of their pieces are now shared.
 
 ## Conventions for every phase
 

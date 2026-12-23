@@ -54,7 +54,7 @@ class MiniGameResultSpecTest {
             percentScores = mapOf("Alice" to 40, "Bruno" to 75, "Cleo" to 40),
             stat = 40,
         )
-        val spec = groupResultSpec(standings, GroupResultStyle.CIRCLE_MASTER)
+        val spec = groupResultSpec(standings, GroupResultStyle.SHAPE_MASTER)
         val safe = spec.details as ResultDetails.Safe
         assertEquals(listOf(TestPlayers.alice, TestPlayers.cleo), spec.heroes.map { it.player })
         assertEquals(listOf("Bruno" to "75%"), safe.safe.map { it.player.nickName to it.note })

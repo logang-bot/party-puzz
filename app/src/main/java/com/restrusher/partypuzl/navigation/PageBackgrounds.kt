@@ -65,7 +65,7 @@ internal fun pageBackgroundFor(
                 destination.hasRoute(HotPotatoRoute::class) ||
                 destination.hasRoute(TapWarRoute::class) ||
                 destination.hasRoute(SimonSaysRoute::class) ||
-                destination.hasRoute(CircleMasterRoute::class) -> PageBackground.Flat
+                destination.hasRoute(ShapeMasterRoute::class) -> PageBackground.Flat
 
         else -> PageBackground.Tinted(tint)
     }
